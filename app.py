@@ -1,4 +1,6 @@
-import json, os, threading, time, logging
+import json, os, re, threading, time, logging
+from collections import deque
+from urllib.parse import parse_qs, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -6,13 +8,15 @@ from concurrent.futures import ThreadPoolExecutor
 from engine import COINS, initial, step, event
 from execution import ExecutionConfig
 from marketdata import attach_rules, parse_book, parse_product
-from storage import load as load_state, save as save_state
+from protocol import ROLES, MessageBus, ProtocolError, messages_from_journal
+from storage import iter_ledger, load as load_state, save as save_state
 from websocket_feed import CoinbaseWebSocketFeed
 
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.getenv('PENNY_DB','data/penny.sqlite3')); DB.parent.mkdir(parents=True,exist_ok=True)
 LOCK=threading.Lock(); INTERVAL=max(15,int(os.getenv('PENNY_INTERVAL','30')))
-FEED=CoinbaseWebSocketFeed(); STOP=threading.Event()
+FEED=CoinbaseWebSocketFeed(); STOP=threading.Event(); BUS=MessageBus(500)
+MESSAGE_ID=re.compile(r'^msg-[0-9]{12}$'); RECORD_ID=re.compile(r'^ledger-[0-9]{20}$'); REBUILD_RECORDS=2000
 CONFIG=ExecutionConfig(fee_rate=os.getenv('PENNY_FEE_RATE','0.006'),slippage_rate=os.getenv('PENNY_SLIPPAGE_RATE','0.001'),max_quote_age_seconds=int(os.getenv('PENNY_MAX_QUOTE_AGE','90')))
 def load(): return load_state(DB,initial)
 def save(s): save_state(DB,s)
@@ -26,6 +30,26 @@ def fetch_rule(c):
         with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r: raw=json.load(r)
         return c,parse_product(raw,c)
     except Exception as exc: logging.warning('%s rules: %s',c,exc); return c,None
+def publish(records, bus=None):
+    # Conversations are derived from ledger records only; a translation fault never blocks trading.
+    try: messages_from_journal(records, bus or BUS)
+    except (ProtocolError, KeyError, ValueError, ArithmeticError): logging.exception('message translation failed')
+def rebuild_bus(path=None, bus=None):
+    path=path or DB
+    if Path(path).exists(): publish(list(deque(iter_ledger(path),maxlen=REBUILD_RECORDS)),bus)
+def messages_api(url, bus=None):
+    bus=bus or BUS; parts=urlsplit(url); query=parse_qs(parts.query,keep_blank_values=True)
+    if any(len(v)!=1 for v in query.values()): return 400,{'error':'repeated parameter'}
+    query={k:v[0] for k,v in query.items()}
+    if parts.path=='/api/messages/thread':
+        if set(query)!={'id'} or not MESSAGE_ID.match(query['id']): return 400,{'error':'id must be a message id'}
+        return 200,{'messages':bus.thread(query['id'])}
+    if set(query)-{'sender','decision','limit'}: return 400,{'error':'unknown parameter'}
+    sender=query.get('sender'); decision=query.get('decision'); limit=query.get('limit','50')
+    if sender is not None and sender not in ROLES: return 400,{'error':'unknown sender'}
+    if decision is not None and not RECORD_ID.match(decision): return 400,{'error':'decision must be a ledger record id'}
+    if not limit.isdigit() or not 1<=int(limit)<=500: return 400,{'error':'limit must be 1-500'}
+    return 200,{'messages':bus.history(sender=sender,decision_id=decision,limit=int(limit))}
 def worker():
     rules={}; cycles=0
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -39,7 +63,7 @@ def worker():
                     quotes=attach_rules({c:q for c,q in pool.map(fetch,COINS) if q is not None},rules)
                     source='Coinbase public REST fallback'
                 with LOCK:
-                    s=load(); s['source']=source; s['feed_health']=FEED.health(); step(s,quotes,config=CONFIG); save(s)
+                    s=load(); s['source']=source; s['feed_health']=FEED.health(); step(s,quotes,config=CONFIG); records=list(s['_journal']); save(s); publish(records)
             except Exception: logging.exception('worker cycle failed')
             cycles+=1
             time.sleep(INTERVAL)
@@ -50,6 +74,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/api/state':
             with LOCK: s=load()
             self.send(json.dumps(s).encode()); return
+        if urlsplit(self.path).path in ('/api/messages','/api/messages/thread'):
+            code,body=messages_api(self.path); self.send(json.dumps(body).encode(),code=code); return
         if self.path=='/': self.send((ROOT/'web/index.html').read_bytes(),'text/html; charset=utf-8'); return
         self.send(b'Not found','text/plain',404)
     def do_POST(self):
@@ -62,6 +88,6 @@ class Handler(BaseHTTPRequestHandler):
             s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
         self.send(b'{"ok":true}')
 if __name__=='__main__':
-    logging.basicConfig(level=logging.INFO); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
+    logging.basicConfig(level=logging.INFO); rebuild_bus(); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
     try: ThreadingHTTPServer((os.getenv('PENNY_BIND','127.0.0.1'),8080),Handler).serve_forever()
     finally: STOP.set()

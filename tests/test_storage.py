@@ -3,6 +3,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 
 from engine import initial, record
@@ -63,6 +64,19 @@ class StorageTests(unittest.TestCase):
         self.assertEqual([row["sequence"] for row in rows], [1, 2])
         self.assertEqual(rows[1]["decision_id"], rows[0]["record_id"])
 
+
+    def test_operations_close_connections(self):
+        import gc
+        gc.collect()  # discard connections left by tests that call connect() directly
+        with tempfile.TemporaryDirectory() as directory, warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always", ResourceWarning)
+            path = Path(directory) / "closed.sqlite3"
+            state = load(path, initial)
+            record(state, "equity", {"equity": "100", "cash": "100"})
+            save(path, state)
+            list(iter_ledger(path))
+            gc.collect()
+        self.assertFalse([w for w in caught if issubclass(w.category, ResourceWarning)])
 
 if __name__ == "__main__":
     unittest.main()

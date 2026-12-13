@@ -22,7 +22,7 @@
 
 ## Milestone 2: AI employees
 - [x] Structured agent message protocol with provenance, timestamps, inputs and decision IDs (`protocol.py`)
-- [ ] Wire the message bus into the engine loop, HTTP state and office UI
+- [x] Wire the message bus into the engine loop, HTTP API and office UI (decision threads, desk filter)
 - [ ] Scout: market scan, Oracle: verified research, Newton: statistical estimates, Sage: strategy proposals
 - [ ] Guardian: independent deterministic risk gate; Ace: paper fills only
 - [ ] Architect: candidate testing in isolated workspace; Penny: team coordination and compounding

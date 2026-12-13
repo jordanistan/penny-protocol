@@ -42,6 +42,10 @@ Export the scientific ledger as sequence-ordered JSON Lines without changing it:
 python3 storage.py --db data/penny.sqlite3 > penny-ledger.jsonl
 ```
 
+## Employee messages
+
+Each engine cycle's ledger records are translated into structured employee messages (see [Agent profiles](docs/AGENT-PROFILES.md)). Every message cites the ledger record it came from, and only deterministic code can produce Guardian verdicts or Ace executions. The office shows a **Decision threads** panel: click a desk to filter by employee, or click a message to trace its reply chain (for example Newton analysis → Guardian verdict → Ace fill). Read-only JSON is available at `/api/messages?sender=Guardian&decision=<ledger id>&limit=50` and `/api/messages/thread?id=<message id>`. The last 500 messages are kept in memory and rebuilt from the most recent 2,000 ledger records on restart.
+
 ## Performance and risk metrics
 
 Summarize any ledger JSONL (the `storage.py` export or a replay `--ledger-output` file) without modifying it:

@@ -78,3 +78,14 @@
 - Assumption: a decision record's `decision_id` equals its own `record_id` (current engine behavior); replies are omitted if the referenced message has been evicted from the bounded log.
 - Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 77 tests passed in 0.036s (61 prior + 16 new), including engine-generated journals and a 4-thread concurrent post test.
 - Failures encountered: none.
+
+### Message bus wired into the live app (Claude Code, branch `claude/agent-protocol`)
+- `app.py`: the worker copies each cycle's journal before `save` clears it, then publishes messages; translation faults are logged and never block trading. On start, the bus is rebuilt from the latest 2,000 ledger records. New read-only `GET /api/messages` (sender/decision/limit filters, strict allowlisted parameters) and `GET /api/messages/thread`.
+- `web/index.html`: Decision threads panel, desk click-to-filter, click-to-trace reply chains, verdict highlighting and evidence references. All dynamic text is set with `textContent`; polling every 5 s pauses while the tab is hidden.
+- `Dockerfile`: copies `protocol.py` (required now that `app.py` imports it).
+- Fixed pre-existing defect: `storage.py` used `with sqlite3.connect(...)`, which commits but never closes, opening an unclosed connection on every 2-second state poll. Added a `session()` context manager that commits/rolls back and always closes. Remaining ResourceWarnings in the test run come from older tests that call `connect()` directly.
+- Limitation: the idle Sage notice and Penny equity report are emitted every cycle, so 500 retained messages cover about two hours of quiet 30-second cycles. `iter_ledger` still fetches all rows before the tail is taken; acceptable now, worth a bounded query as the ledger grows.
+- Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 83 tests passed (77 prior + 5 app message tests + 1 storage close test).
+- End-to-end (2026-12-12): app served on a spare loopback port against a scratch DB with the live public WebSocket; 3 cycles produced 6 ledger-cited messages; thread, filter and 400-on-bad-sender endpoints and the UI panel verified.
+- Container (2026-12-12): `docker build` passed; read-only, cap-dropped container with writable `/app/data` served messages with no errors; one `docker stats` sample: 28.65 MiB, 0.09% CPU. Image and container removed afterwards.
+- Failures encountered: port 8080 was already in use by the owner's running instance (not touched), so verification used ports 18080/18081. A first container run without a writable `/app/data` failed with SQLite errors as expected for a read-only root; Compose mounts a volume there.
