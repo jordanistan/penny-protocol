@@ -240,3 +240,28 @@
 - Live check (real public data): the startup daily meeting produced 9 messages with 2 open items (Oracle needs the owner to enable research; Newton needs a calibrated probability model, which is backlog) and the staffing gap. Scout reported REST fallback, then the WebSocket. 0 tracebacks.
 - Office movement was checked with a simulated clock: all 8 in the conference room by 15 s, all heading back by 52 s. Headless Chromium runs too few animation frames to show the walk itself.
 - Tests: `tests/test_meeting.py` (roll call, needs from real problems, thread structure, no folding, daily schedule, Scout on change only, endpoint).
+
+## 2026-12-13 — Hired Hex, the red team (Claude Code, branch `claude/red-team`)
+
+- Owner chose to hire the "hacker", scoped as a security tester for our own office. It has no network, shell or file access, and no permission beyond `REPORT`/`CHALLENGE`/`IDLE`.
+- `redteam.py` has 10 core probes; `app.py` adds 2 (control-request origin, API parameters). `allowed_origin()` was factored out of the POST handler so it can be probed.
+- **First sweep: 8 of 10 held. Two real defence-in-depth findings.**
+  - **Guardian** (`guardian.entry_check`) approved crossed and negative-price quotes, and crashed on zero, NaN and non-numeric prices: `ask/bid - 1` is negative for a crossed book and divides by zero for a zero bid.
+  - **Engine** (`engine.step`) paper-bought on a crossed book (bid 102 / ask 101, 1.5 % mid rise) and crashed on zero, NaN and non-numeric prices.
+  - Neither was reachable from live data: both feed parsers validate through `engine.quote()`. The inner layers simply trusted them.
+  - Fix: `guardian.quote_problem()` (never raises). Guardian rejects with "invalid quote: …", and the engine treats such quotes as missing. The strategy sandboxes use the same Guardian check. Sweep after the fix: 12 of 12.
+- Probe bugs found while building:
+  - The engine probe's control run didn't trade: the engine picks the highest-momentum coin, and all coins rose equally. Now only the target coin moves, and a failed control marks the probe invalid instead of passing.
+  - The first crossed quote had too little momentum to test anything.
+- Hiring Hex closed the last staffing gap, which exposed a bug: with no gaps, the meeting crashed on an empty `staffing_gaps` message field. It now says "none", and is tested.
+- Tests (`tests/test_redteam.py`):
+  - every probe holds today;
+  - each probe fails against a planted weakness (12 mocks);
+  - the sweep runs with sockets and DNS forbidden;
+  - a crashing probe counts as a failure;
+  - repeated clean sweeps fold;
+  - failures challenge the right employee;
+  - Hex cannot send VERDICT, EXECUTION, PROPOSAL, ANALYSIS or OBSERVATION;
+  - `quote_problem()` reasons.
+- Office: Hex sits in the server room (two racks instead of four). The conference table moved right and room spots use 22 px spacing, so all 9 staff fit (routing test: 891 routes).
+- Live check: startup sweep 12 of 12, `/api/redteam` served, a 10-message meeting with "Staffing: every duty is covered", 0 tracebacks.

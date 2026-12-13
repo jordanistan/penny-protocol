@@ -61,8 +61,16 @@ class RollCallTests(unittest.TestCase):
         self.assertIn("fed", rows[1][2])
 
     def test_staffing_gap_is_the_uncovered_duty(self):
-        self.assertEqual(meeting.staffing_gaps(), ["continuous adversarial testing of our own defences"])
-        self.assertEqual(meeting.staffing_gaps((("x", "Penny"),)), [])
+        self.assertEqual(meeting.staffing_gaps(), [])  # Hex covers adversarial testing
+        self.assertEqual(meeting.staffing_gaps((("x", "Penny"), ("y", None))), ["y"])
+
+    def test_hex_reports_sweep_and_failures_become_needs(self):
+        pending = needs(meeting.roll_call(initial(), context(), DEFAULT_LIMITS))
+        self.assertEqual(pending["Hex"], [])
+        rows = meeting.roll_call(initial(), context(redteam={"held": 11, "total": 12,
+                                                            "failed": [("control-origin", "Penny")]}), DEFAULT_LIMITS)
+        self.assertIn("11 of 12", rows[-1][2])
+        self.assertEqual(needs(rows)["Hex"], ["owner: fix the failing control-origin defence (Penny)"])
 
 
 class HoldMeetingTests(unittest.TestCase):
@@ -70,7 +78,7 @@ class HoldMeetingTests(unittest.TestCase):
         bus = MessageBus()
         ids = meeting.hold_meeting(initial(), context(research_enabled=False), DEFAULT_LIMITS, bus, NOW)
         log = bus.history()
-        self.assertEqual(len(ids), 9)
+        self.assertEqual(len(ids), 10)
         self.assertEqual([m["sender"] for m in log], ["Penny", *meeting.MEETING_ORDER, "Penny"])
         call = log[0]
         for m in log:
@@ -81,10 +89,11 @@ class HoldMeetingTests(unittest.TestCase):
             self.assertEqual(m["data"]["meeting"], call["data"]["meeting"])
             self.assertTrue(0 < len(m["data"]["say"]) <= 200)  # short spoken line for the office bubble
         self.assertTrue(all(m["in_reply_to"] == call["message_id"] for m in log[1:]))
-        self.assertEqual([int(m["data"]["turn"]) for m in log], list(range(9)))
+        self.assertEqual([int(m["data"]["turn"]) for m in log], list(range(10)))
         closing = log[-1]["summary"]
         self.assertIn("2 open items (see reports from Oracle, Newton)", closing)
-        self.assertIn("Staffing gap: continuous adversarial testing", closing)
+        self.assertIn("Staffing: every duty is covered.", closing)
+        self.assertEqual(log[-1]["data"]["staffing_gaps"], "none")
         self.assertTrue(log[2]["data"]["say"].startswith("research is switched off. Need: owner decision"))
         self.assertEqual([m["message_id"] for m in bus.thread(log[3]["message_id"])],
                          [call["message_id"], log[3]["message_id"]])
@@ -93,7 +102,7 @@ class HoldMeetingTests(unittest.TestCase):
         bus = MessageBus()
         meeting.hold_meeting(initial(), context(), DEFAULT_LIMITS, bus, NOW)
         meeting.hold_meeting(initial(), context(), DEFAULT_LIMITS, bus, NOW)
-        self.assertEqual(len(bus.history()), 18)
+        self.assertEqual(len(bus.history()), 20)
 
 
 class AppMeetingTests(unittest.TestCase):
@@ -120,7 +129,7 @@ class AppMeetingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             bus = MessageBus()
             code, body = app.control("/api/staff-meeting", {}, Path(directory) / "m.sqlite3", bus)
-        self.assertEqual((code, body), (200, {"ok": True, "messages": 9}))
+        self.assertEqual((code, body), (200, {"ok": True, "messages": 10}))
         self.assertIn("0 of 5 quotes fresh", bus.history()[1]["summary"])
 
 
