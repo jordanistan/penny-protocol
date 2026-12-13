@@ -15,7 +15,7 @@ Open <http://localhost:8080>. The container polls every 30 seconds; allow about 
 ## Implemented in v0.1
 
 - Persistent $100 paper wallet, simulated long-only buys/sells, Decimal accounting, equity curve and recent fills.
-- Public Coinbase Exchange REST ticker (BTC, ETH, SOL, LINK, AVAX against USD). No account, API keys or authenticated endpoints. [Ticker documentation](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-ticker).
+- Public Coinbase Exchange batched WebSocket ticker with heartbeat/sequence monitoring (BTC, ETH, SOL, LINK, AVAX against USD), plus REST fallback. No account, API keys or authenticated endpoints. [WebSocket documentation](https://docs.cdp.coinbase.com/exchange/websocket-feed/overview).
 - Eight named **rule-based roles**, animated desks, and live event messages tied to actual engine activity. These are not independent LLM agents yet.
 - No purchases, withdrawals, real order routes, leverage, or live-trading mode. Operator may pause new entries while exits continue.
 - SQLite snapshot persistence, loopback-only Docker publishing, non-root runtime, read-only root filesystem, CPU and memory ceilings. Hidden tabs skip refresh and pause CSS character animation.
@@ -26,7 +26,7 @@ Open <http://localhost:8080>. The container polls every 30 seconds; allow about 
 
 A 12-sample momentum threshold of 0.8%, maximum quoted spread 0.3%, 10% of equity per position (minimum $5), maximum three concurrent positions. The engine assumes 0.6% fee and 0.1% slippage per side in addition to the quoted spread; these are illustrative values, not actual Coinbase account pricing. It attempts exits at +3% or -2.5% net liquidation return, or 60 engine cycles. Stops are not guaranteed. Entry halts on incomplete data, 2% UTC-day loss or 10% peak-to-current equity drawdown. Current positions can still lose money during a halt. Missing quotes are not used for fills; displayed equity may use cached marks and is only an estimate. No order-book depth, exchange precision constraints, partial fills or tax modeling yet. The wallet compounds by using current equity for sizing, not by forcing daily returns. No validated odds or claimed profitable edge.
 
-The starter polls rather than streams to keep dependencies and resource consumption low. Full market WebSocket, replay, out-of-sample validation, authentic multi-agent reasoning and news research are roadmap items. No risk-free strategy is assumed. Limited to recent events/trades/curve points in the snapshot; append-only ledger is a planned upgrade. Resource caps are configured, not measured usage.
+The market adapter uses one small stdlib-only WebSocket thread and falls back to REST polling when all five fresh quotes are not available. Historical replay, out-of-sample validation, authentic multi-agent reasoning and news research are roadmap items. No risk-free strategy is assumed. Resource caps are configured, not measured usage.
 
 ## Tests
 

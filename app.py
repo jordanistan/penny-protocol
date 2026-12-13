@@ -5,10 +5,12 @@ from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
 from engine import COINS, initial, step, quote, event
 from storage import load as load_state, save as save_state
+from websocket_feed import CoinbaseWebSocketFeed
 
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.getenv('PENNY_DB','data/penny.sqlite3')); DB.parent.mkdir(parents=True,exist_ok=True)
 LOCK=threading.Lock(); INTERVAL=max(15,int(os.getenv('PENNY_INTERVAL','30')))
+FEED=CoinbaseWebSocketFeed(); STOP=threading.Event()
 def load(): return load_state(DB,initial)
 def save(s): save_state(DB,s)
 def fetch(c):
@@ -20,9 +22,13 @@ def worker():
     with ThreadPoolExecutor(max_workers=5) as pool:
         while True:
             try:
-                quotes={c:q for c,q in pool.map(fetch,COINS) if q is not None}
+                quotes=FEED.latest()
+                source='Coinbase public WebSocket'
+                if len(quotes)<len(COINS):
+                    quotes={c:q for c,q in pool.map(fetch,COINS) if q is not None}
+                    source='Coinbase public REST fallback'
                 with LOCK:
-                    s=load(); step(s,quotes); save(s)
+                    s=load(); s['source']=source; s['feed_health']=FEED.health(); step(s,quotes); save(s)
             except Exception: logging.exception('worker cycle failed')
             time.sleep(INTERVAL)
 class Handler(BaseHTTPRequestHandler):
@@ -44,4 +50,6 @@ class Handler(BaseHTTPRequestHandler):
             s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
         self.send(b'{"ok":true}')
 if __name__=='__main__':
-    logging.basicConfig(level=logging.INFO); threading.Thread(target=worker,daemon=True).start(); ThreadingHTTPServer((os.getenv('PENNY_BIND','127.0.0.1'),8080),Handler).serve_forever()
+    logging.basicConfig(level=logging.INFO); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
+    try: ThreadingHTTPServer((os.getenv('PENNY_BIND','127.0.0.1'),8080),Handler).serve_forever()
+    finally: STOP.set()

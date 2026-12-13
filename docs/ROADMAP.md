@@ -10,7 +10,7 @@
 
 ## Milestone 1: Scientific simulation
 - [x] Append-only fills, orders, equity and decision ledger with schema migration and export
-- [ ] Coinbase public WebSocket with reconnection, sequence handling, heartbeat and rate limits
+- [x] Coinbase public WebSocket with reconnection, sequence handling, heartbeat and rate limits
 - [ ] Historical replay adapter and deterministic simulation clock; no future leakage
 - [ ] Bid/ask and depth-aware fills, partial fills, quote staleness, precision, minimum size, fee configuration
 - [ ] Cash and buy-and-hold baselines on matching timestamps; compare after fees
