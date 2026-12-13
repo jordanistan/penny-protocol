@@ -184,7 +184,7 @@ def parse_feed(body, source, now):
     if b"<!doctype" in head or b"<!entity" in body.lower():
         raise ResearchError("DOCTYPE/ENTITY declarations are not accepted")
     try:
-        root = ET.fromstring(body)
+        root = ET.fromstring(body)  # nosec B314 - DOCTYPE/ENTITY rejected above; size-capped
     except ET.ParseError as exc:
         raise ResearchError("malformed XML") from exc
     entries = [e for e in root.iter() if _local(e.tag) in ("item", "entry")]

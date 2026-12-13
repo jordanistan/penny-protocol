@@ -37,14 +37,14 @@
 - [x] Click or arrow-key inspection of activity, recent messages, evidence and reply threads
 - [x] Separate sandbox portfolios and strategy competition (`competition.py`, live and replay)
 - [x] Achievements for robust testing, low drawdown and accuracy, not forced trading (`progression.py`); company levels with unlocks
-- [ ] Save/resume, export, replay speed and virtual office upgrades
+- [x] Save/resume (persistent snapshot), ledger export, archived new-company profiles, level-based office upgrades. Accelerated replay visualization is in the backlog
 - [x] Hidden-tab rendering/polling suspension, ≤30 FPS, reduced-motion support, keyboard navigation, screen-reader roster
 
 ## Milestone 4: Performance and release
-- [ ] Benchmark idle/active RAM, CPU, network, storage on Omarchy; target under 256 MB for backend and low idle CPU excluding optional model
-- [ ] Pin dependencies and CI actions by digest/SHA; SBOM, vulnerability scanning, secret scanning
-- [ ] Threat model, test malicious inputs, stale feeds, restart recovery and disk failure
-- [ ] Document installation and backup/restore; publish paper-only release
+- [x] Benchmark idle RAM, CPU and network on Omarchy (docs/PERFORMANCE.md: ~34 MiB, ≤0.13% of a core steady state). Browser CPU and long-run storage growth still to measure
+- [x] Base image and CI actions pinned by digest/SHA, Dependabot, CycloneDX SBOM, Bandit, Trivy, secret/paper-only hygiene tests (CI scanners not yet observed running)
+- [x] Threat model (docs/SECURITY-ARCHITECTURE.md); malicious input, stale feed, outage and restart-rebuild tests. Disk-full behavior is untested
+- [x] Installation and backup/restore documented. Publishing a release awaits owner approval and a GitHub remote
 
 ## Future separate project, not in MVP
 Real Coinbase execution requires explicit authorization, separate credentials with least privilege, an isolated service, order and loss caps, independent review, and emergency halt. No automated migration from game money to real funds.

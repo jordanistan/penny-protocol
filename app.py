@@ -36,12 +36,12 @@ def load(): return load_state(DB,initial)
 def save(s): save_state(DB,s)
 def fetch(c):
     try:
-        with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}/book?level=1',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r:
+        with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}/book?level=1',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r:  # nosec B310 - fixed HTTPS host, allowlisted product
             return c,parse_book(json.load(r))
     except Exception as exc: logging.warning('%s: %s',c,exc); return c,None
 def fetch_rule(c):
     try:
-        with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r: raw=json.load(r)
+        with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r: raw=json.load(r)  # nosec B310 - fixed HTTPS host
         return c,parse_product(raw,c)
     except Exception as exc: logging.warning('%s rules: %s',c,exc); return c,None
 def publish(records, bus=None, model=None, reviews=None):
