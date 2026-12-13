@@ -11,6 +11,7 @@ from engine import COINS, initial, step, event
 from execution import ExecutionConfig
 from marketdata import attach_rules, parse_book, parse_product
 import competition as comp_mod
+import progression
 from protocol import Evidence, Message
 from inference import InferenceError, InferenceService, ReviewScheduler, validate_endpoint
 from research import ResearchGateway, publish_items
@@ -96,6 +97,25 @@ def competition_api(s):
     rows=comp_mod.leaderboard(comp)
     return {'leaderboard':rows,'promotion':[comp_mod.promotion_report(r,rows) for r in rows if not r['benchmark']],
             'disclaimer':'Paper sandboxes on live public data; not evidence of an edge. Promotion needs owner approval and reviewed code.'}
+def cycle(s, quotes, now, bus=None):
+    # One engine cycle. Emergency stop skips every simulated order path, main and sandbox.
+    bus=bus or BUS
+    if s.get('halted'):
+        s['status']='EMERGENCY STOP — no simulated orders'; return []
+    step(s,quotes,now,CONFIG); run_sandboxes(s,quotes,now,bus)
+    records=list(s['_journal'])
+    sandboxes=(s.get('competition') or {}).get('sandboxes',{})
+    benchmark=sandboxes.get('btc_hold',{}).get('equity')
+    earned=progression.update(s.setdefault('progress',progression.new_progress()),records,s,now.isoformat(),benchmark)
+    s['_milestones']=earned
+    return records
+def announce(records, earned, bus=None):
+    marks=[r for r in records if r.get('kind')=='equity']
+    if not marks: return
+    for kind,title in earned:
+        (bus or BUS).post(Message('Penny','REPORT',marks[-1]['occurred_at'],
+            (f'Company level reached: {title}.' if kind=='level' else f'Achievement earned: {title}.')+' A game milestone, not a forecast.',
+            evidence=(Evidence('ledger',marks[-1]['record_id'],marks[-1]['occurred_at'],'equity mark'),),data={'milestone':title}))
 def worker():
     rules={}; cycles=0
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -109,10 +129,35 @@ def worker():
                     quotes=attach_rules({c:q for c,q in pool.map(fetch,COINS) if q is not None},rules)
                     source='Coinbase public REST fallback'
                 with LOCK:
-                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); step(s,quotes,now,CONFIG); run_sandboxes(s,quotes,now); records=list(s['_journal']); save(s); publish(records)
+                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); save(s); publish(records); announce(records,earned)
             except Exception: logging.exception('worker cycle failed')
             cycles+=1
             time.sleep(INTERVAL)
+CONFIRMATIONS={'/api/resume-trading':'RESUME','/api/new-company':'NEW COMPANY'}
+def control(path, body, db=None, bus=None):
+    # Operator safety controls. Destructive or risk-raising actions need a typed confirmation phrase.
+    db=Path(db or DB); bus=bus or BUS
+    if path in CONFIRMATIONS and (not isinstance(body,dict) or body.get('confirm')!=CONFIRMATIONS[path]):
+        return 400,{'error':f'confirmation required: send {{"confirm": "{CONFIRMATIONS[path]}"}}'}
+    with LOCK:
+        if path=='/api/halt':
+            s=load_state(db,initial); s['halted']=True; s['status']='EMERGENCY STOP — no simulated orders'
+            event(s,'Guardian','Emergency stop engaged by operator. No simulated orders of any kind.'); save_state(db,s)
+            return 200,{'ok':True,'halted':True}
+        if path=='/api/resume-trading':
+            s=load_state(db,initial); s['halted']=False
+            event(s,'Guardian','Emergency stop released by operator.'); save_state(db,s)
+            return 200,{'ok':True,'halted':False}
+        if path=='/api/new-company':
+            # Archive, never delete: the previous company's append-only ledger is kept for research.
+            stamp_=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'); archive=db.parent/'archive'; archive.mkdir(exist_ok=True)
+            moved=[]
+            for suffix in ('','-wal','-shm'):
+                source=Path(str(db)+suffix)
+                if source.exists(): target=archive/f'{db.stem}-{stamp_}{db.suffix}{suffix}'; source.rename(target); moved.append(target.name)
+            bus.clear()
+            return 200,{'ok':True,'archived':moved}
+    return 404,{'error':'unknown control'}
 class Handler(BaseHTTPRequestHandler):
     def send(self,body,content='application/json',code=200):
         self.send_response(code); self.send_header('Content-Type',content); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.end_headers(); self.wfile.write(body)
@@ -125,6 +170,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/api/competition':
             with LOCK: s=load()
             self.send(json.dumps(competition_api(s)).encode()); return
+        if self.path=='/api/progress':
+            with LOCK: s=load()
+            self.send(json.dumps(progression.summary(s.get('progress') or progression.new_progress(),s['peak'])).encode()); return
         if self.path=='/api/inference':
             self.send(json.dumps({'enabled':MODEL is not None,**(MODEL.stats() if MODEL else {})}).encode()); return
         if self.path=='/api/research':
@@ -136,10 +184,17 @@ class Handler(BaseHTTPRequestHandler):
         origin=self.headers.get('Origin',''); host=self.headers.get('Host','')
         if origin!=f'http://{host}' or host not in ('localhost:8080','127.0.0.1:8080'):
             self.send(b'Forbidden','text/plain',403); return
-        if self.path not in ('/api/pause','/api/resume'): self.send(b'Not found','text/plain',404); return
-        with LOCK:
-            s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
-        self.send(b'{"ok":true}')
+        if self.path in ('/api/pause','/api/resume'):
+            with LOCK:
+                s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
+            self.send(b'{"ok":true}'); return
+        if self.path not in CONFIRMATIONS and self.path!='/api/halt': self.send(b'Not found','text/plain',404); return
+        length=self.headers.get('Content-Length','0')
+        if not length.isdigit() or int(length)>256: self.send(b'{"error":"body too large"}',code=413); return
+        try: body=json.loads(self.rfile.read(int(length)) or b'{}')
+        except ValueError: self.send(b'{"error":"invalid JSON"}',code=400); return
+        code,result=control(self.path,body)
+        self.send(json.dumps(result).encode(),code=code)
 if __name__=='__main__':
     logging.basicConfig(level=logging.INFO); rebuild_bus(); MODEL=configure_model(os.getenv('PENNY_MODEL_URL'),os.getenv('PENNY_MODEL')); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
     if RESEARCH_ENABLED: threading.Thread(target=research_worker,daemon=True).start()

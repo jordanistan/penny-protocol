@@ -36,7 +36,7 @@
 - [ ] Agent schedules, meetings, visible task queues and speech bubbles linked to events
 - [ ] Click agents to inspect evidence, work history, confidence and decisions
 - [x] Separate sandbox portfolios and strategy competition (`competition.py`, live and replay)
-- [ ] Achievements for robust testing, low drawdown and accuracy, not forced trading
+- [x] Achievements for robust testing, low drawdown and accuracy, not forced trading (`progression.py`); company levels with unlocks
 - [ ] Save/resume, export, replay speed and virtual office upgrades
 - [ ] Browser hidden-tab throttling and accessibility
 

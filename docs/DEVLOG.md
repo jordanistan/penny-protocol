@@ -133,3 +133,11 @@
 - Not implemented: statistical arbitrage (needs pair research and guaranteed cross-product alignment).
 - Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 147 tests passed (130 prior + 17 new). Fixtures are synthetic and labeled; no strategy result is claimed.
 - Failures encountered: one app test built quotes after taking `now`, so the engine correctly rejected them as future-dated; the test was reordered.
+
+### Progression, achievements, emergency stop and new-company archive (Claude Code, branch `claude/milestone-completion`)
+- Added `progression.py`: six levels keyed to peak equity (never lost) with unlock lists, and nine achievements computed only from ledger records and state. None reward trade count: they cover outage abstention, 1,000-cycle no-trade streaks, Guardian rejections, day-long drawdown ≤5%, capital preserved, beating BTC hold, uptime, and the first fully costed fill.
+- `app.py`: the cycle body is now a testable `cycle()`. Progress persists in the snapshot. Penny announces milestones as REPORTs citing the cycle's equity ledger record, with "not a forecast" wording. `/api/progress` added.
+- Emergency stop: `POST /api/halt` sets `halted`, which skips the engine step and all sandboxes (no simulated orders of any kind). Release needs `{"confirm":"RESUME"}`. `POST /api/new-company` needs `{"confirm":"NEW COMPANY"}` and moves the database (with WAL/SHM) into `data/archive/` rather than deleting it; the message bus is cleared. Bodies are capped at 256 bytes. The existing loopback Origin/Host check applies to all controls.
+- Assumption: emergency stop also suspends exits. The operator asked for everything to stop; positions stay marked at last prices and their risk continues. This is shown in the status line and documented.
+- Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 157 tests passed (147 prior + 10 new).
+- Failures encountered: none.

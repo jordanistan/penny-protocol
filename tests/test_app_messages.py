@@ -153,5 +153,47 @@ class AppMessageTests(unittest.TestCase):
         self.assertEqual(len(report), 1)
         self.assertIn("not evidence of an edge", report[0]["summary"])
 
+    def test_emergency_stop_blocks_all_simulated_orders_until_confirmed_resume(self):
+        from datetime import datetime, timezone
+        code, _ = app.control("/api/halt", {}, self.db, self.bus)
+        self.assertEqual(code, 200)
+        state = load(self.db, initial)
+        for price in ["100"] * 11 + ["101"]:
+            observed = quotes(price)
+            self.assertEqual(app.cycle(state, observed, datetime.now(timezone.utc), self.bus), [])
+        self.assertEqual(state["positions"], {})
+        self.assertNotIn("competition", state)
+        self.assertIn("EMERGENCY STOP", state["status"])
+        self.assertEqual(app.control("/api/resume-trading", {"confirm": "yes"}, self.db, self.bus)[0], 400)
+        self.assertEqual(app.control("/api/resume-trading", {"confirm": "RESUME"}, self.db, self.bus)[0], 200)
+        self.assertFalse(load(self.db, initial)["halted"])
+
+    def test_new_company_requires_confirmation_and_archives(self):
+        self.run_cycles()
+        self.assertEqual(app.control("/api/new-company", {}, self.db, self.bus)[0], 400)
+        self.assertTrue(self.db.exists())
+        code, body = app.control("/api/new-company", {"confirm": "NEW COMPANY"}, self.db, self.bus)
+        self.assertEqual(code, 200)
+        self.assertFalse(self.db.exists())
+        archived = self.db.parent / "archive" / body["archived"][0]
+        self.assertTrue(archived.exists())
+        from storage import iter_ledger
+        self.assertTrue(list(iter_ledger(archived)))
+        self.assertEqual(self.bus.history(), [])
+        self.assertEqual(load(self.db, initial)["cash"], "100")
+
+    def test_cycle_tracks_progress_and_announces_milestones(self):
+        from datetime import datetime, timezone
+        state = load(self.db, initial)
+        for price in ["100"] * 11 + ["101"]:
+            observed = quotes(price)
+            records = app.cycle(state, observed, datetime.now(timezone.utc), self.bus)
+            app.announce(records, state.pop("_milestones", []), self.bus)
+        self.assertEqual(state["progress"]["cycles"], 12)
+        self.assertIn("first_paper_trade", state["progress"]["achievements"])
+        penny = [m for m in self.bus.history(sender="Penny") if "Achievement" in m["summary"]]
+        self.assertEqual(len(penny), 1)
+        self.assertIn("not a forecast", penny[0]["summary"])
+
 if __name__ == "__main__":
     unittest.main()
