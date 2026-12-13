@@ -7,6 +7,9 @@ services:
       PENNY_INTERVAL: "30"
       # Set to "1" to let Oracle read the fixed official RSS allowlist in research.py.
       PENNY_RESEARCH: "0"
+      # Optional shared local model (Ollama-compatible). Must resolve to a loopback/private address.
+      # PENNY_MODEL_URL: "http://ollama:11434"
+      # PENNY_MODEL: "llama3.2:3b"
     mem_limit: 256m
     cpus: 0.5
     read_only: true

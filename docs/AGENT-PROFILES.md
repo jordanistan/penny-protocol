@@ -13,6 +13,9 @@ Employees are currently deterministic roles. Messages between them use `protocol
 | Architect | Software quality and backtesting | ANALYSIS, CHALLENGE, REPORT, IDLE |
 | Penny | CEO and portfolio manager | REPORT, CHALLENGE, IDLE |
 
+## Optional model reviewers
+With `PENNY_MODEL_URL`/`PENNY_MODEL` set, Newton (approvals), Sage (changed rejections) and Architect have personas in `inference.py`. Each keeps its last 6 own notes as bounded memory. Replies are `ANALYSIS` or `CHALLENGE` only, with origin `model`.
+
 ## Hard rules
 - Every non-IDLE message cites evidence (`ledger`, `market_quote`, `calculation`, `calibration`, `research`).
 - A `confidence` value is rejected unless backed by `calibration` evidence.

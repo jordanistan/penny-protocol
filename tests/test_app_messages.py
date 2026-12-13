@@ -105,5 +105,29 @@ class AppMessageTests(unittest.TestCase):
         self.assertEqual([(m["sender"], m["kind"]) for m in messages], [("Oracle", "OBSERVATION")])
         self.assertFalse(app.RESEARCH_ENABLED)  # opt-in only; default off
 
+    def test_publish_submits_verdicts_to_model_reviewers(self):
+        from inference import ReviewScheduler
+
+        class Model:
+            submitted = []
+
+            def submit(self, agent, message_id):
+                self.submitted.append((agent, self_bus.thread(message_id)[-1]["verdict"]))
+        self_bus = self.bus
+        model = Model()
+        state = load(self.db, initial)
+        reviews = ReviewScheduler()
+        for price in ["100"] * 11 + ["101"]:
+            step(state, quotes(price))
+            records = list(state["_journal"])
+            save(self.db, state)
+            app.publish(records, self.bus, model=model, reviews=reviews)
+        self.assertEqual(model.submitted, [("Newton", "APPROVE")])
+
+    def test_invalid_model_configuration_disables_model(self):
+        self.assertIsNone(app.configure_model(None, "m"))
+        with self.assertLogs(level="ERROR"):
+            self.assertIsNone(app.configure_model("http://u:p@127.0.0.1:11434", "m", self.bus))
+
 if __name__ == "__main__":
     unittest.main()

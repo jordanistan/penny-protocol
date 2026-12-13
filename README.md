@@ -50,6 +50,12 @@ Each engine cycle's ledger records are translated into structured employee messa
 
 Off by default. Set `PENNY_RESEARCH: "1"` in `compose.yaml` (or `PENNY_RESEARCH=1` for `python3 app.py`) to let Oracle read four fixed official feeds: Federal Reserve press releases, Coinbase Status incident history, the Ethereum Foundation blog and Bitcoin Core project news. Each source is fetched at most every 15 minutes. Items from the last 7 days appear as Oracle observations citing the article link and its publication time. Undated, future-dated, off-site or instruction-like items are counted and withheld. Research is informational only: it does not influence the trading engine or Guardian. Source health is at `/api/research`.
 
+## Optional shared local model
+
+Off by default. Set `PENNY_MODEL_URL` (for example `http://127.0.0.1:11434`) and `PENNY_MODEL` to an Ollama-compatible server you run yourself. The URL must resolve to a loopback or private-network address, so prompts never leave your machine or Docker network; anything else disables the model. All employees share one worker and one queue (4 pending tasks, extra tasks dropped), with a 20,000-token hourly budget and 120 output tokens per reply.
+
+The model only comments. Newton reviews every Guardian approval; Sage reviews a rejection when its reason changes, at most once per 15 minutes. Replies appear in Decision threads labeled `model output`, carry the reviewed message's evidence, and must be a valid `ANALYSIS` or `CHALLENGE`. Model output can never approve, reject or execute trades, attach confidence, or reach the engine. Usage, latency, drops and rejected outputs are at `/api/inference`. A model running on the host is not reachable from the default container on `127.0.0.1`. Either run `python3 app.py` natively, or put the model in a Compose service on the same network and point `PENNY_MODEL_URL` at it.
+
 ## Performance and risk metrics
 
 Summarize any ledger JSONL (the `storage.py` export or a replay `--ledger-output` file) without modifying it:

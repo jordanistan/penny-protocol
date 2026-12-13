@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from engine import COINS, initial, step, event
 from execution import ExecutionConfig
 from marketdata import attach_rules, parse_book, parse_product
+from inference import InferenceError, InferenceService, ReviewScheduler, validate_endpoint
 from research import ResearchGateway, publish_items
 from protocol import ROLES, MessageBus, ProtocolError, messages_from_journal
 from storage import iter_ledger, load as load_state, save as save_state
@@ -20,6 +21,12 @@ LOCK=threading.Lock(); INTERVAL=max(15,int(os.getenv('PENNY_INTERVAL','30')))
 FEED=CoinbaseWebSocketFeed(); STOP=threading.Event(); BUS=MessageBus(500)
 MESSAGE_ID=re.compile(r'^msg-[0-9]{12}$'); RECORD_ID=re.compile(r'^ledger-[0-9]{20}$'); REBUILD_RECORDS=2000
 RESEARCH_ENABLED=os.getenv('PENNY_RESEARCH','0')=='1'; GATEWAY=ResearchGateway()
+def configure_model(url=None, model=None, bus=None):
+    # Opt-in shared local model; an invalid endpoint disables it rather than falling back to anything remote.
+    if not url or not model: return None
+    try: return InferenceService(validate_endpoint(url), model, bus or BUS)
+    except InferenceError as exc: logging.error('model disabled: %s', exc); return None
+MODEL=None; REVIEWS=ReviewScheduler()
 CONFIG=ExecutionConfig(fee_rate=os.getenv('PENNY_FEE_RATE','0.006'),slippage_rate=os.getenv('PENNY_SLIPPAGE_RATE','0.001'),max_quote_age_seconds=int(os.getenv('PENNY_MAX_QUOTE_AGE','90')))
 def load(): return load_state(DB,initial)
 def save(s): save_state(DB,s)
@@ -33,10 +40,15 @@ def fetch_rule(c):
         with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r: raw=json.load(r)
         return c,parse_product(raw,c)
     except Exception as exc: logging.warning('%s rules: %s',c,exc); return c,None
-def publish(records, bus=None):
+def publish(records, bus=None, model=None, reviews=None):
     # Conversations are derived from ledger records only; a translation fault never blocks trading.
-    try: messages_from_journal(records, bus or BUS)
-    except (ProtocolError, KeyError, ValueError, ArithmeticError): logging.exception('message translation failed')
+    bus=bus or BUS
+    try: posted=messages_from_journal(records, bus)
+    except (ProtocolError, KeyError, ValueError, ArithmeticError): logging.exception('message translation failed'); return []
+    model=MODEL if model is None else model
+    if model is not None:
+        for agent,message_id in (reviews or REVIEWS).targets(bus,posted): model.submit(agent,message_id)
+    return posted
 def rebuild_bus(path=None, bus=None):
     path=path or DB
     if Path(path).exists(): publish(list(deque(iter_ledger(path),maxlen=REBUILD_RECORDS)),bus)
@@ -87,6 +99,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(json.dumps(s).encode()); return
         if urlsplit(self.path).path in ('/api/messages','/api/messages/thread'):
             code,body=messages_api(self.path); self.send(json.dumps(body).encode(),code=code); return
+        if self.path=='/api/inference':
+            self.send(json.dumps({'enabled':MODEL is not None,**(MODEL.stats() if MODEL else {})}).encode()); return
         if self.path=='/api/research':
             self.send(json.dumps({'enabled':RESEARCH_ENABLED,'sources':GATEWAY.status()}).encode()); return
         if self.path=='/': self.send((ROOT/'web/index.html').read_bytes(),'text/html; charset=utf-8'); return
@@ -101,7 +115,8 @@ class Handler(BaseHTTPRequestHandler):
             s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
         self.send(b'{"ok":true}')
 if __name__=='__main__':
-    logging.basicConfig(level=logging.INFO); rebuild_bus(); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
+    logging.basicConfig(level=logging.INFO); rebuild_bus(); MODEL=configure_model(os.getenv('PENNY_MODEL_URL'),os.getenv('PENNY_MODEL')); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
     if RESEARCH_ENABLED: threading.Thread(target=research_worker,daemon=True).start()
+    if MODEL is not None: threading.Thread(target=MODEL.run,args=(STOP,),daemon=True).start()
     try: ThreadingHTTPServer((os.getenv('PENNY_BIND','127.0.0.1'),8080),Handler).serve_forever()
     finally: STOP.set()
