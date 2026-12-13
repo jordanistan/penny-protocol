@@ -1,7 +1,6 @@
 import json, os, re, threading, time, logging
 from datetime import datetime, timezone
 from decimal import Decimal as D
-from collections import deque
 from urllib.parse import parse_qs, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -55,7 +54,7 @@ def publish(records, bus=None, model=None, reviews=None):
     return posted
 def rebuild_bus(path=None, bus=None):
     path=path or DB
-    if Path(path).exists(): publish(list(deque(iter_ledger(path),maxlen=REBUILD_RECORDS)),bus)
+    if Path(path).exists(): publish(list(iter_ledger(path,tail=REBUILD_RECORDS)),bus)
 def messages_api(url, bus=None):
     bus=bus or BUS; parts=urlsplit(url); query=parse_qs(parts.query,keep_blank_values=True)
     if any(len(v)!=1 for v in query.values()): return 400,{'error':'repeated parameter'}

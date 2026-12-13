@@ -102,21 +102,34 @@ def save(path, state):
     state["_journal"] = []
 
 
-def iter_ledger(path):
+def iter_ledger(path, tail=None, batch=500):
+    """Yield ledger records in sequence order.
+
+    Rows are streamed in batches instead of loaded all at once. With ``tail``,
+    only the newest ``tail`` records are read (still yielded oldest first), so
+    a restart does not scan the whole append-only history.
+    """
+    if tail is not None and (type(tail) is not int or tail < 0):
+        raise ValueError("tail must be a non-negative integer")
+    columns = "sequence, record_id, kind, occurred_at, decision_id, payload"
+    if tail is None:
+        query, params = f"SELECT {columns} FROM ledger ORDER BY sequence", ()
+    else:
+        query = (f"SELECT {columns} FROM (SELECT {columns} FROM ledger "
+                 "ORDER BY sequence DESC LIMIT ?) ORDER BY sequence")
+        params = (tail,)
     with session(path) as connection:
-        rows = connection.execute(
-            "SELECT sequence, record_id, kind, occurred_at, decision_id, payload "
-            "FROM ledger ORDER BY sequence"
-        ).fetchall()
-    for sequence, record_id, kind, occurred_at, decision_id, payload in rows:
-        yield {
-            "sequence": sequence,
-            "record_id": record_id,
-            "kind": kind,
-            "occurred_at": occurred_at,
-            "decision_id": decision_id,
-            "payload": json.loads(payload),
-        }
+        cursor = connection.execute(query, params)
+        while rows := cursor.fetchmany(batch):
+            for sequence, record_id, kind, occurred_at, decision_id, payload in rows:
+                yield {
+                    "sequence": sequence,
+                    "record_id": record_id,
+                    "kind": kind,
+                    "occurred_at": occurred_at,
+                    "decision_id": decision_id,
+                    "payload": json.loads(payload),
+                }
 
 
 def export_jsonl(path, output):
