@@ -7,7 +7,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/
 # runtime and only adds attack surface and scanner findings.
 RUN python -m pip uninstall -y pip setuptools wheel && ! python -m pip --version 2>/dev/null
 RUN useradd --uid 10001 --create-home penny && mkdir /app/data && chown penny:penny /app/data
-COPY execution.py engine.py marketdata.py benchmarks.py protocol.py research.py inference.py metrics.py guardian.py competition.py progression.py meeting.py redteam.py storage.py websocket_feed.py replay.py app.py ./
+COPY execution.py engine.py marketdata.py benchmarks.py protocol.py research.py inference.py metrics.py guardian.py competition.py progression.py meeting.py redteam.py reports.py storage.py websocket_feed.py replay.py app.py ./
 COPY web ./web
 USER penny
 ENV PYTHONUNBUFFERED=1 PENNY_BIND=0.0.0.0 PENNY_DB=/app/data/penny.sqlite3

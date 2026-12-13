@@ -13,6 +13,7 @@ import competition as comp_mod
 import progression
 import meeting as meeting_mod
 import redteam
+import reports
 from guardian import DEFAULT_LIMITS
 from protocol import Evidence, Message
 from inference import InferenceError, InferenceService, ReviewScheduler, validate_endpoint
@@ -161,6 +162,15 @@ def meeting_due(s, now):
     day=now.date().isoformat()
     if s.get('last_meeting_day')==day: return False
     s['last_meeting_day']=day; return True
+REPORTS=Path(os.getenv('PENNY_REPORTS',str(DB.parent/'reports'))); REPORT_WINDOW_RECORDS=20000
+def daily_report(s, now, meeting_ids=(), bus=None, db=None, directory=None):
+    # Penny's daily note, built only from recorded data; the employees themselves never write files.
+    bus=bus or BUS; db=Path(db or DB)
+    records=list(iter_ledger(db,tail=REPORT_WINDOW_RECORDS)) if db.exists() else []
+    board=bus.history(limit=500); meeting_id=next((m['data'].get('meeting') for m in board if meeting_ids and m['message_id']==meeting_ids[0]),None)
+    minutes=[m for m in board if meeting_id and m['data'].get('meeting')==meeting_id]
+    text=reports.build(now.date().isoformat(),now,s,records,board,LAST_SWEEP,competition_api(s),minutes)
+    return reports.write(directory or REPORTS,now.date().isoformat(),text)
 def scout_watch(previous, source, fresh, total, now, bus=None):
     # Scout speaks only when the feed situation changes, so a healthy feed stays quiet.
     current=f'{source}|{fresh}/{total}'
@@ -201,7 +211,7 @@ def worker():
                     s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); meet=meeting_due(s,now); save(s); STORAGE.ok(); publish(records); announce(records,earned)
                     feed_seen=scout_watch(feed_seen,source,len(comp_mod.fresh_quotes(quotes,now,CONFIG)),len(COINS),now)
                     if cycles%REDTEAM_EVERY==0: security_sweep(now)
-                    if meet: staff_meeting(s,now,reason='daily')
+                    if meet: daily_report(s,now,staff_meeting(s,now,reason='daily'))
             except sqlite3.Error as exc: STORAGE.failed(exc)
             except Exception: logging.exception('worker cycle failed')
             cycles+=1
@@ -224,6 +234,9 @@ def control(path, body, db=None, bus=None):
         if path=='/api/staff-meeting':
             s=load_state(db,initial); ids=staff_meeting(s,datetime.now(timezone.utc),bus)
             return 200,{'ok':True,'messages':len(ids)}
+        if path=='/api/daily-report':
+            s=load_state(db,initial); written=daily_report(s,datetime.now(timezone.utc),bus=bus,db=db,directory=REPORTS if db==DB else db.parent/'reports')
+            return 200,{'ok':True,'report':written.name}
         if path=='/api/new-company':
             # Archive, never delete: the previous company's append-only ledger is kept for research.
             stamp_=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'); archive=db.parent/'archive'; archive.mkdir(exist_ok=True)
@@ -262,6 +275,12 @@ class Handler(BaseHTTPRequestHandler):
             self.send(json.dumps({'enabled':MODEL is not None,**(MODEL.stats() if MODEL else {})}).encode()); return
         if self.path=='/api/redteam':
             self.send(json.dumps({'at':LAST_SWEEP['at'],'results':LAST_SWEEP['results']}).encode()); return
+        if self.path=='/api/reports':
+            self.send(json.dumps({'reports':reports.available(REPORTS)}).encode()); return
+        if self.path.startswith('/api/reports/'):
+            day=self.path[len('/api/reports/'):]
+            if not reports.DAY.match(day) or not (REPORTS/f'{day}.md').is_file(): self.send(b'Not found','text/plain',404); return
+            self.send((REPORTS/f'{day}.md').read_bytes(),'text/plain; charset=utf-8'); return
         if self.path=='/api/research':
             self.send(json.dumps({'enabled':RESEARCH_ENABLED,'sources':GATEWAY.status()}).encode()); return
         if self.path=='/': self.send((ROOT/'web/index.html').read_bytes(),'text/html; charset=utf-8'); return
@@ -275,7 +294,7 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
             self.send(b'{"ok":true}'); return
-        if self.path not in CONFIRMATIONS and self.path not in ('/api/halt','/api/staff-meeting'): self.send(b'Not found','text/plain',404); return
+        if self.path not in CONFIRMATIONS and self.path not in ('/api/halt','/api/staff-meeting','/api/daily-report'): self.send(b'Not found','text/plain',404); return
         length=self.headers.get('Content-Length','0')
         if not length.isdigit() or int(length)>256: self.send(b'{"error":"body too large"}',code=413); return
         try: body=json.loads(self.rfile.read(int(length)) or b'{}')

@@ -265,3 +265,22 @@
   - `quote_problem()` reasons.
 - Office: Hex sits in the server room (two racks instead of four). The conference table moved right and room spots use 22 px spacing, so all 9 staff fit (routing test: 891 routes).
 - Live check: startup sweep 12 of 12, `/api/redteam` served, a 10-message meeting with "Staffing: every duty is covered", 0 tracebacks.
+
+## 2026-12-13 — Daily company report for Obsidian (Claude Code, branch `claude/daily-report`)
+
+- **Why:** the owner asked who documents the employees' findings. Until now the message board lived only in memory and vanished on restart.
+- **What:** `reports.py` builds one Markdown note per UTC day from:
+  - the ledger, covering the last 24 hours of decisions, fills, fees, realized P/L, equity range and the top reasons to stand aside;
+  - the live state;
+  - the sandbox leaderboard and promotion checks;
+  - Hex's last sweep;
+  - the staff-meeting minutes;
+  - up to 3 distinct recent findings per employee.
+
+  The note is written atomically after the daily meeting, and served at `/api/reports[/<date>]` with a strict date regex. `POST /api/daily-report` rewrites it on demand. `scripts/pull-reports.sh` copies the notes into `docs/reports/` for Obsidian (the folder is git-ignored).
+- **Safety:**
+  - Message text is untrusted (it can include research headlines). `_cell()` strips pipes, newlines, brackets, backticks and angle brackets, so a headline cannot add Obsidian links or embeds, Markdown links or HTML to a note. This is tested.
+  - Missing data is stated as missing, never filled in.
+- **Bug found while testing:** `bus.thread()` walks the reply chain upwards, so it returned only Penny's call. Minutes are now collected by meeting ID.
+- **Ledger observation (read-only, real company):** in the first 5 hours of data (00:00–05:00 CST), 555 of 560 non-buy decisions were "spread too wide". This needs investigating before any conclusion about the strategy.
+- **Tests:** `tests/test_reports.py` (7). Live container: a note was written at start-up and served, path traversal returned 404, 0 tracebacks.
