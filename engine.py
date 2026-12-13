@@ -57,7 +57,7 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG):
     quotes=fresh
     s['execution_assumptions']=dict(fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),max_quote_age_seconds=config.max_quote_age_seconds)
     if not quotes:
-        s['status']='feed unavailable — no new fills'; event(s,'Oracle','No fresh market data. Trading suspended.',now)
+        s['status']='feed unavailable — no new fills'; event(s,'Scout','No fresh market data. Trading suspended.',now)
         decision_id=record(s,'decision',dict(tick=s['tick'],outcome='ABSTAIN',reason='feed unavailable'),now=now)
         s['_journal'][-1]['decision_id']=decision_id
         return

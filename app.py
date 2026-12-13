@@ -11,6 +11,8 @@ from execution import ExecutionConfig
 from marketdata import attach_rules, parse_book, parse_product
 import competition as comp_mod
 import progression
+import meeting as meeting_mod
+from guardian import DEFAULT_LIMITS
 from protocol import Evidence, Message
 from inference import InferenceError, InferenceService, ReviewScheduler, validate_endpoint
 from research import ResearchGateway, publish_items
@@ -115,6 +117,29 @@ def announce(records, earned, bus=None):
         (bus or BUS).post(Message('Penny','REPORT',marks[-1]['occurred_at'],
             (f'Company level reached: {title}.' if kind=='level' else f'Achievement earned: {title}.')+' A game milestone, not a forecast.',
             evidence=(Evidence('ledger',marks[-1]['record_id'],marks[-1]['occurred_at'],'equity mark'),),data={'milestone':title}))
+def meeting_context(s, now):
+    quotes=s.get('quotes') or {}
+    rows=comp_mod.leaderboard(s['competition']) if s.get('competition') else []
+    candidates=[r for r in rows if not r['benchmark']]
+    return {'source':s.get('source') or 'no feed yet','fresh':len(comp_mod.fresh_quotes(quotes,now,CONFIG)),'total':len(COINS),
+            'research_enabled':RESEARCH_ENABLED,'research':GATEWAY.status(),'model':MODEL.stats() if MODEL else None,
+            'storage':STORAGE.status(),'leader':candidates[0] if candidates else None,
+            'eligible':[r['strategy'] for r in candidates if comp_mod.promotion_report(r,rows)['eligible']]}
+def staff_meeting(s, now, bus=None, reason='called by the owner'):
+    return meeting_mod.hold_meeting(s,meeting_context(s,now),DEFAULT_LIMITS,bus or BUS,now.isoformat(),reason)
+def meeting_due(s, now):
+    # One scheduled meeting per UTC day (the first cycle of the day, or the first after start-up that day).
+    day=now.date().isoformat()
+    if s.get('last_meeting_day')==day: return False
+    s['last_meeting_day']=day; return True
+def scout_watch(previous, source, fresh, total, now, bus=None):
+    # Scout speaks only when the feed situation changes, so a healthy feed stays quiet.
+    current=f'{source}|{fresh}/{total}'
+    if current!=previous:
+        detail='all quotes fresh' if fresh==total else ('no fresh quotes; trading pauses' if fresh==0 else 'some quotes stale; those products pause')
+        (bus or BUS).post(Message('Scout','OBSERVATION',now.isoformat(),f'Market feed: {source}, {fresh} of {total} fresh ({detail}).',
+            evidence=(Evidence('market_quote',f'feed:{fresh}-of-{total}',now.isoformat(),source[:120]),),data={'source':source,'fresh':str(fresh)}))
+    return current
 class StorageHealth:
     """Tracks persistence failures (e.g. a full disk). While storage fails, no cycle
     is committed, so no simulated trade happens on unsaved state. Logs once per outage."""
@@ -132,7 +157,7 @@ class StorageHealth:
         with self._lock: return {'ok':self._error is None,'error':self._error,'since':self._since,'failed_attempts':self._failures}
 STORAGE=StorageHealth()
 def worker():
-    rules={}; cycles=0
+    rules={}; cycles=0; feed_seen=None
     with ThreadPoolExecutor(max_workers=5) as pool:
         while True:
             try:
@@ -144,7 +169,9 @@ def worker():
                     quotes=attach_rules({c:q for c,q in pool.map(fetch,COINS) if q is not None},rules)
                     source='Coinbase public REST fallback'
                 with LOCK:
-                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); save(s); STORAGE.ok(); publish(records); announce(records,earned)
+                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); meet=meeting_due(s,now); save(s); STORAGE.ok(); publish(records); announce(records,earned)
+                    feed_seen=scout_watch(feed_seen,source,len(comp_mod.fresh_quotes(quotes,now,CONFIG)),len(COINS),now)
+                    if meet: staff_meeting(s,now,reason='daily')
             except sqlite3.Error as exc: STORAGE.failed(exc)
             except Exception: logging.exception('worker cycle failed')
             cycles+=1
@@ -164,6 +191,9 @@ def control(path, body, db=None, bus=None):
             s=load_state(db,initial); s['halted']=False
             event(s,'Guardian','Emergency stop released by operator.'); save_state(db,s)
             return 200,{'ok':True,'halted':False}
+        if path=='/api/staff-meeting':
+            s=load_state(db,initial); ids=staff_meeting(s,datetime.now(timezone.utc),bus)
+            return 200,{'ok':True,'messages':len(ids)}
         if path=='/api/new-company':
             # Archive, never delete: the previous company's append-only ledger is kept for research.
             stamp_=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'); archive=db.parent/'archive'; archive.mkdir(exist_ok=True)
@@ -213,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
             self.send(b'{"ok":true}'); return
-        if self.path not in CONFIRMATIONS and self.path!='/api/halt': self.send(b'Not found','text/plain',404); return
+        if self.path not in CONFIRMATIONS and self.path not in ('/api/halt','/api/staff-meeting'): self.send(b'Not found','text/plain',404); return
         length=self.headers.get('Content-Length','0')
         if not length.isdigit() or int(length)>256: self.send(b'{"error":"body too large"}',code=413); return
         try: body=json.loads(self.rfile.read(int(length)) or b'{}')
