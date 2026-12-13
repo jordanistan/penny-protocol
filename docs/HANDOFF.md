@@ -10,16 +10,8 @@ Hardening pass by Claude Code, 2026-12-13 (branch `claude/hardening-pass`):
 - Clear 503 reporting and automatic recovery when storage fails (disk full).
 - Office doorways and wall-aware routing, tested in Node.
 
-## Branches (stacked; merge in this order)
-`main` holds Codex's Milestone 1 work (including the benchmark work, committed unchanged as `18b78d4`) and all earlier Claude branches, merged 2026-12-13. Remote: `git@github.com:jordanistan/penny-protocol.git`. The old feature branches and the `../penny-protocol-claude` worktree are now redundant, but were kept because branches are never deleted without the owner.
-
-Open:
-1. `claude/hardening-pass`: this pass, from `main`.
-2. Dependabot PRs #2–#5 (actions/checkout 7.0.1, setup-python 7.1.0, upload-artifact 7.0.2, trivy-action 0.36.0): CI green, waiting for the owner to merge. Automated merging was declined by the session's permission system.
-3. Dependabot PR #1 (python 3.13-slim) failed Trivy on pip's vendored urllib3/setuptools. It is superseded by `claude/hardening-pass` and can be closed.
-
-## Merge notes
-- `.github/workflows/ci.yml`: `claude/hardening-pass` changes only `python-version`; the Dependabot PRs change only `uses:` lines. Either merge order should apply cleanly.
+## Branches
+Only `main` exists, locally and on `git@github.com:jordanistan/penny-protocol.git`. All earlier work, from Codex's Milestone 1 through `claude/hardening-pass` and Dependabot #1–#5, is merged. The merged feature branches and the `../penny-protocol-claude` worktree were deleted on 2026-12-13 with the owner's approval. Start new work on a fresh `claude/<feature>` or `codex/<feature>` branch from `main`.
 
 ## Implementation status
 - Milestone 0: done (owner-machine Docker verified in this session).
@@ -47,11 +39,10 @@ Open:
 See `docs/decisions/0001`–`0005`: stdlib-only runtime, deterministic authority, opt-in egress, archive-not-delete, canvas office.
 
 ## Next recommended tasks
-1. Owner: merge Dependabot PRs #2–#5 and `claude/hardening-pass`, close #1, then run `docker compose up --build -d` in `~/Work/penny-protocol`.
-2. Record live public quotes to replay JSONL (opt-in, size-capped) to build real multi-regime datasets.
-3. Engine strategy plug-in so an owner-approved, promoted strategy can drive the main wallet.
-4. Probability model with recorded forecasts and calibration-gated EV.
-5. Ledger archiving or rotation policy (decision record first: append-only is a deliberate guarantee).
+1. Record live public quotes to replay JSONL (opt-in, size-capped) to build real multi-regime datasets.
+2. Engine strategy plug-in so an owner-approved, promoted strategy can drive the main wallet.
+3. Probability model with recorded forecasts and calibration-gated EV.
+4. Ledger archiving or rotation policy (decision record first: append-only is a deliberate guarantee).
 
 ## Instructions for the next agent
 Read AGENTS.md, this file, docs/ROADMAP.md and the tail of docs/DEVLOG.md. Check `git status` in every worktree before editing; never commit another agent's uncommitted files. Use `claude/<feature>` or `codex/<feature>` branches. Keep runtime code stdlib-only; `tests/test_repo_hygiene.py` will fail on authenticated or order code.
