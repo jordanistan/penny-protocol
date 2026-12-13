@@ -282,5 +282,5 @@
   - Message text is untrusted (it can include research headlines). `_cell()` strips pipes, newlines, brackets, backticks and angle brackets, so a headline cannot add Obsidian links or embeds, Markdown links or HTML to a note. This is tested.
   - Missing data is stated as missing, never filled in.
 - **Bug found while testing:** `bus.thread()` walks the reply chain upwards, so it returned only Penny's call. Minutes are now collected by meeting ID.
-- **Ledger observation (read-only, real company):** in the first 5 hours of data (00:00–05:00 CST), 554 of 560 entry decisions abstained with "spread too wide". This needs investigating before any conclusion about the strategy.
+- **Ledger observation (read-only, real company):** in the first 5 hours of data (00:00–05:00 CST), 555 of 560 non-buy decisions were "spread too wide". This needs investigating before any conclusion about the strategy.
 - **Tests:** `tests/test_reports.py` (7). Live container: a note was written at start-up and served, path traversal returned 404, 0 tracebacks.
