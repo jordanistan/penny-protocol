@@ -1,0 +1,48 @@
+# Roadmap / Obsidian-compatible task list
+
+## Milestone 0: Starter
+- [x] Paper-only wallet and Decimal accounting
+- [x] Public ticker adapter and missing-feed rejection
+- [x] Local office, eight role event streams, chart, pause/resume
+- [x] Docker Compose and CI definition
+- [x] Unit tests for starter engine
+- [ ] Verify Docker build and live feed on owner's machine
+
+## Milestone 1: Scientific simulation
+- [ ] Append-only fills, orders, equity and decision ledger with schema migration and export
+- [ ] Coinbase public WebSocket with reconnection, sequence handling, heartbeat and rate limits
+- [ ] Historical replay adapter and deterministic simulation clock; no future leakage
+- [ ] Bid/ask and depth-aware fills, partial fills, quote staleness, precision, minimum size, fee configuration
+- [ ] Cash and buy-and-hold baselines on matching timestamps; compare after fees
+- [ ] Train/validation/test splits, walk-forward tests, multiple market regimes, uncertainty and overfitting controls
+- [ ] Calibrated win probabilities and confidence intervals before positive-EV decisions; report sample size and calibration error
+- [ ] Maximum drawdown, return, exposure, turnover, realized/unrealized P&L, net fees and risk metrics
+- [ ] Replay and outage integration tests
+
+## Milestone 2: AI employees
+- [ ] Structured agent message protocol with provenance, timestamps, inputs and decision IDs
+- [ ] Scout: market scan, Oracle: verified research, Newton: statistical estimates, Sage: strategy proposals
+- [ ] Guardian: independent deterministic risk gate; Ace: paper fills only
+- [ ] Architect: candidate testing in isolated workspace; Penny: team coordination and compounding
+- [ ] Optional shared small local model (Ollama or compatible adapter), one inference queue, bounded context and token budgets
+- [ ] Read-only research tool with egress allowlist, no credentials, no arbitrary fetch targets, sanitized sources and prompt-injection tests
+- [ ] Each agent has bounded memory, personality and observable work; no fabricated reports; explicit idle state
+- [ ] Strategy promotion requires human approval and out-of-sample evidence
+
+## Milestone 3: Game experience
+- [ ] Lightweight pixel-art walkable headquarters (evaluate Canvas/Phaser vs existing CSS)
+- [ ] Agent schedules, meetings, visible task queues and speech bubbles linked to events
+- [ ] Click agents to inspect evidence, work history, confidence and decisions
+- [ ] Separate sandbox portfolios and strategy competition
+- [ ] Achievements for robust testing, low drawdown and accuracy, not forced trading
+- [ ] Save/resume, export, replay speed and virtual office upgrades
+- [ ] Browser hidden-tab throttling and accessibility
+
+## Milestone 4: Performance and release
+- [ ] Benchmark idle/active RAM, CPU, network, storage on Omarchy; target under 256 MB for backend and low idle CPU excluding optional model
+- [ ] Pin dependencies and CI actions by digest/SHA; SBOM, vulnerability scanning, secret scanning
+- [ ] Threat model, test malicious inputs, stale feeds, restart recovery and disk failure
+- [ ] Document installation and backup/restore; publish paper-only release
+
+## Future separate project, not in MVP
+Real Coinbase execution requires explicit authorization, separate credentials with least privilege, an isolated service, order and loss caps, independent review, and emergency halt. No automated migration from game money to real funds.

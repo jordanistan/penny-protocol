@@ -1,0 +1,52 @@
+import json, os, sqlite3, threading, time, logging
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.request import Request, urlopen
+from concurrent.futures import ThreadPoolExecutor
+from engine import COINS, initial, step, quote, event
+
+ROOT=Path(__file__).resolve().parent
+DB=Path(os.getenv('PENNY_DB','data/penny.sqlite3')); DB.parent.mkdir(parents=True,exist_ok=True)
+LOCK=threading.Lock(); INTERVAL=max(15,int(os.getenv('PENNY_INTERVAL','30')))
+def connect():
+    con=sqlite3.connect(DB); con.execute('PRAGMA journal_mode=WAL'); con.execute('CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, body TEXT NOT NULL)'); return con
+
+def load():
+    with connect() as c:
+        row=c.execute('SELECT body FROM state WHERE id=1').fetchone(); return json.loads(row[0]) if row else initial()
+def save(s):
+    with connect() as c: c.execute('INSERT INTO state VALUES (1,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body',(json.dumps(s),))
+def fetch(c):
+    try:
+        with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}/ticker',headers={'User-Agent':'PennyProtocol/0.1','Cache-Control':'no-cache'}),timeout=8) as r: return c,quote(json.load(r))
+    except Exception as exc: logging.warning('%s: %s',c,exc); return c,None
+
+def worker():
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        while True:
+            try:
+                quotes={c:q for c,q in pool.map(fetch,COINS) if q is not None}
+                with LOCK:
+                    s=load(); step(s,quotes); save(s)
+            except Exception: logging.exception('worker cycle failed')
+            time.sleep(INTERVAL)
+class Handler(BaseHTTPRequestHandler):
+    def send(self,body,content='application/json',code=200):
+        self.send_response(code); self.send_header('Content-Type',content); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.end_headers(); self.wfile.write(body)
+    def do_GET(self):
+        if self.path=='/api/state':
+            with LOCK: s=load()
+            self.send(json.dumps(s).encode()); return
+        if self.path=='/': self.send((ROOT/'web/index.html').read_bytes(),'text/html; charset=utf-8'); return
+        self.send(b'Not found','text/plain',404)
+    def do_POST(self):
+        # Local-only, reject cross-origin browser requests; no order endpoints.
+        origin=self.headers.get('Origin',''); host=self.headers.get('Host','')
+        if origin!=f'http://{host}' or host not in ('localhost:8080','127.0.0.1:8080'):
+            self.send(b'Forbidden','text/plain',403); return
+        if self.path not in ('/api/pause','/api/resume'): self.send(b'Not found','text/plain',404); return
+        with LOCK:
+            s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
+        self.send(b'{"ok":true}')
+if __name__=='__main__':
+    logging.basicConfig(level=logging.INFO); threading.Thread(target=worker,daemon=True).start(); ThreadingHTTPServer((os.getenv('PENNY_BIND','127.0.0.1'),8080),Handler).serve_forever()
