@@ -42,6 +42,16 @@ Export the scientific ledger as sequence-ordered JSON Lines without changing it:
 python3 storage.py --db data/penny.sqlite3 > penny-ledger.jsonl
 ```
 
+## Performance and risk metrics
+
+Summarize any ledger JSONL (the `storage.py` export or a replay `--ledger-output` file) without modifying it:
+
+```sh
+python3 metrics.py penny-ledger.jsonl --periods-per-year 1051200
+```
+
+The report includes total return, realized P&L, an unrealized P&L estimate (final estimated liquidation mark less realized P&L), net fees, turnover, average exposure, maximum drawdown, win rate, expectancy, profit factor and win/loss ratio. Sharpe and Sortino are reported only when `--periods-per-year` states how many equity marks make a year (1,051,200 for 30-second marks) and at least 30 period returns exist; otherwise they are marked unavailable with a reason. Undefined ratios are never reported as infinity or zero. All figures describe a simulation, not a trading edge.
+
 ## Deterministic historical replay
 
 Replay accepts chronological JSON Lines supplied by the operator. Every record must contain `time` (timezone-aware ISO-8601), one allowlisted `product_id`, positive `bid`, `ask`, `bid_size`, `ask_size`, `base_increment`, `quote_increment`, and `min_notional`, a boolean `trading_enabled`, and a non-empty `source` describing the real dataset provenance. Records sharing a timestamp form one frame. Missing products or execution fields remain missing; they are never synthesized, and the normal risk gates still apply.
