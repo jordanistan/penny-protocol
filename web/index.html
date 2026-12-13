@@ -54,8 +54,38 @@ const STAFF={Scout:['Market intelligence','intel','#65b8f2'],Oracle:['Research',
 const order=Object.keys(STAFF);const agents={};const lastSender={};
 order.forEach((name,i)=>{const [role,room,color]=STAFF[name];const r=R[room];const desk={x:r.x+r.w/2-14,y:r.y+r.h/2+4};
  agents[name]={name,role,room,color,desk,x:desk.x,y:desk.y,tx:desk.x,ty:desk.y,activity:'Waiting for the first market cycle',bubble:'',bubbleUntil:0,bubbleColor:'#fff',typing:false,jumpUntil:0,phase:i}});
-function spot(room,slot){const r=R[room];return {x:r.x+24+(slot%5)*26,y:r.y+40+Math.floor(slot/5)*22}}
-function goto(a,p){a.tx=p.x;a.ty=p.y;if(reduceMotion){a.x=p.x;a.y=p.y}}
+// <office-paths> Pure layout and routing (no DOM); tests/test_office_paths.py runs this block in Node.
+function spot(room,slot){const r=R[room];const cols=Math.max(1,Math.floor((r.w-20)/24));return {x:r.x+12+(slot%cols)*24,y:r.y+36+Math.floor(slot/cols)*22}}
+// A doorway in the middle of every shared wall, so every room is reachable without crossing walls.
+const DOORS=[];for(const a of ROOMS)for(const b of ROOMS){
+ if(a.x+a.w===b.x){const y0=Math.max(a.y,b.y),y1=Math.min(a.y+a.h,b.y+b.h);if(y1-y0>=24)DOORS.push({x:b.x,y:(y0+y1)/2,vertical:true})}
+ if(a.y+a.h===b.y){const x0=Math.max(a.x,b.x),x1=Math.min(a.x+a.w,b.x+b.w);if(x1-x0>=24)DOORS.push({x:(x0+x1)/2,y:b.y,vertical:false})}}
+const CELL=6,GW=Math.ceil(480/CELL),GH=Math.ceil(270/CELL),WALK=new Uint8Array(GW*GH);
+for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=i*CELL+CELL/2,y=j*CELL+CELL/2;const r=ROOMS.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h);if(!r)continue;
+ const nearWall=Math.min(x-r.x,r.x+r.w-x,y-r.y,r.y+r.h-y)<4;
+ const inDoor=DOORS.some(d=>d.vertical?Math.abs(x-d.x)<6&&Math.abs(y-d.y)<9:Math.abs(y-d.y)<6&&Math.abs(x-d.x)<9);
+ WALK[j*GW+i]=nearWall&&!inDoor?0:1}
+function cellAt(x,y){return Math.min(GH-1,Math.max(0,Math.floor(y/CELL)))*GW+Math.min(GW-1,Math.max(0,Math.floor(x/CELL)))}
+function center(c){return {x:(c%GW)*CELL+CELL/2,y:Math.floor(c/GW)*CELL+CELL/2}}
+function nearestOpen(c){if(WALK[c])return c;let best=-1,bd=Infinity;for(let k=0;k<WALK.length;k++)if(WALK[k]){const d=(k%GW-c%GW)**2+(Math.floor(k/GW)-Math.floor(c/GW))**2;if(d<bd){bd=d;best=k}}return best}
+function clear(p,q){const n=Math.ceil(Math.hypot(q.x-p.x,q.y-p.y));for(let k=0;k<=n;k++){const t=n?k/n:0;if(!WALK[cellAt(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t)])return false}return true}
+const STEPS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+// Feet-point route from p to q avoiding walls: breadth-first search on the grid, then
+// shortened to the farthest visible waypoint. Returns null when q is unreachable.
+function findPath(p,q){const s=nearestOpen(cellAt(p.x,p.y)),g=nearestOpen(cellAt(q.x,q.y));if(s<0||g<0)return null;
+ const prev=new Int32Array(WALK.length).fill(-1);prev[s]=s;const queue=[s];
+ for(let h=0;h<queue.length&&prev[g]<0;h++){const c=queue[h],ci=c%GW,cj=Math.floor(c/GW);
+  for(const [di,dj] of STEPS){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;
+   if(!WALK[n]||prev[n]>=0||(di&&dj&&(!WALK[cj*GW+ni]||!WALK[nj*GW+ci])))continue;prev[n]=c;queue.push(n)}}
+ if(prev[g]<0)return null;const cells=[];for(let c=g;c!==s;c=prev[c])cells.push(center(c));cells.reverse();
+ const points=[...cells,{x:q.x,y:q.y}],out=[];let from={x:p.x,y:p.y};
+ for(let k=0;k<points.length;){let far=k;for(let m=points.length-1;m>k;m--)if(clear(from,points[m])){far=m;break}out.push(points[far]);from=points[far];k=far+1}
+ return out}
+// </office-paths>
+const FEET={x:8,y:20};
+function goto(a,p){a.tx=p.x;a.ty=p.y;a.path=[];if(reduceMotion){a.x=p.x;a.y=p.y;return}
+ const route=findPath({x:a.x+FEET.x,y:a.y+FEET.y},{x:p.x+FEET.x,y:p.y+FEET.y});
+ if(route)a.path=route.map(w=>({x:w.x-FEET.x,y:w.y-FEET.y}))}
 function say(a,text,color,ms){a.bubble=text.length>58?text.slice(0,57)+'…':text;a.bubbleColor=color||'#fff';a.bubbleUntil=performance.now()+(ms||6000)}
 function react(m,quiet){const a=agents[m.sender];if(!a)return;const slot=order.indexOf(m.sender);
  switch(m.kind){
@@ -76,7 +106,7 @@ function react(m,quiet){const a=agents[m.sender];if(!a)return;const slot=order.i
 const ctx=$('office').getContext('2d');ctx.imageSmoothingEnabled=false;let rafId=null,lastFrame=0;
 function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
 function drawRoom(r){px(r.x,r.y,r.w,r.h,r.floor);ctx.strokeStyle='#0a0f15';ctx.lineWidth=2;ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);
- px(r.x+r.w/2-8,r.y+r.h-2,16,2,r.floor);ctx.fillStyle='#9aacbe';ctx.font='7px monospace';ctx.fillText(r.name,r.x+4,r.y+9)}
+ ctx.fillStyle='#9aacbe';ctx.font='7px monospace';ctx.fillText(r.name,r.x+4,r.y+9)}
 function furniture(t){
  for(const a of Object.values(agents)){const d=a.desk;px(d.x-6,d.y+12,28,8,'#5b4a3a');px(d.x+2,d.y+2,12,9,'#0a1119');px(d.x+3,d.y+3,10,7,a.typing&&Math.floor(t/300+a.phase)%2?a.color:'#22384a')}
  const s=R.server;for(let i=0;i<4;i++){px(s.x+12+i*26,s.y+24,16,52,'#2b3846');for(let j=0;j<6;j++)px(s.x+15+i*26,s.y+28+j*8,3,2,Math.floor(t/250+i+j)%3?'#3cbf7a':'#14532d')}
@@ -93,8 +123,9 @@ function drawAgent(a,t){const walking=Math.hypot(a.tx-a.x,a.ty-a.y)>1;const lift
 function drawBubble(a,t){if(t>a.bubbleUntil||!a.bubble)return;ctx.font='7px monospace';const w=Math.min(200,ctx.measureText(a.bubble).width+8);const bx=Math.min(480-w-2,Math.max(2,a.x-w/2+8)),by=Math.max(2,a.y-18);
  px(bx,by,w,12,'#0b1118');ctx.strokeStyle=a.bubbleColor;ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,w-1,11);ctx.fillStyle=a.bubbleColor;ctx.save();ctx.beginPath();ctx.rect(bx,by,w,12);ctx.clip();ctx.fillText(a.bubble,bx+4,by+9);ctx.restore()}
 function frame(t){rafId=null;if(document.hidden)return;if(t-lastFrame>=33){const dt=Math.min(100,t-lastFrame);lastFrame=t;
- for(const a of Object.values(agents)){const dx=a.tx-a.x,dy=a.ty-a.y,dist=Math.hypot(dx,dy);if(dist>1){const v=Math.min(dist,dt*.04);a.x+=dx/dist*v;a.y+=dy/dist*v}else{a.x=a.tx;a.y=a.ty}}
- ROOMS.forEach(drawRoom);furniture(t);Object.values(agents).sort((p,q)=>p.y-q.y).forEach(a=>drawAgent(a,t));Object.values(agents).forEach(a=>drawBubble(a,t));
+ for(const a of Object.values(agents)){let budget=dt*.04;while(budget>0){const w=(a.path&&a.path[0])||{x:a.tx,y:a.ty};const dx=w.x-a.x,dy=w.y-a.y,dist=Math.hypot(dx,dy);
+  if(dist<=budget){a.x=w.x;a.y=w.y;budget-=dist;if(a.path&&a.path.length)a.path.shift();else break}else{a.x+=dx/dist*budget;a.y+=dy/dist*budget;budget=0}}}
+ ROOMS.forEach(drawRoom);DOORS.forEach(d=>d.vertical?px(d.x-3,d.y-8,6,16,'#4a3b2a'):px(d.x-8,d.y-3,16,6,'#4a3b2a'));furniture(t);Object.values(agents).sort((p,q)=>p.y-q.y).forEach(a=>drawAgent(a,t));Object.values(agents).forEach(a=>drawBubble(a,t));
  if(halted){px(0,120,480,30,'rgba(90,31,36,.85)');ctx.fillStyle='#fff';ctx.font='12px monospace';ctx.fillText('EMERGENCY STOP — NO SIMULATED ORDERS',90,139)}}
  schedule()}
 function schedule(){if(rafId===null&&!document.hidden)rafId=requestAnimationFrame(frame)}
