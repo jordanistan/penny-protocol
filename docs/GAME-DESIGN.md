@@ -28,3 +28,21 @@
 **Controls:** pause entries, emergency stop, release (type RESUME), new company (type NEW COMPANY; the old company is archived).
 
 **Not yet built:** employee customization, purchasable furniture, multiple save slots in the UI, sound. (Pathfinding through doorways is built.) See BACKLOG.md.
+
+## Office layout and office life (2026-12-13)
+
+- **Floor plan:** a ring of hallways surrounds the **central conference room**. Every room has a door onto a hall, and no room opens into another. Routing uses only halls plus a route's own start and goal rooms, so nobody walks through someone else's office. `tests/test_office_paths.py` checks this for 1,089 routes.
+- **Server room:** reached only along a long secure corridor behind a **badge-locked door**. Only Hex and Architect hold badges (`SERVER_KEYS`). The keypad light turns green and the door opens only while a badge holder stands at it. This is game logic for the picture, not a security control: the real controls are described in SECURITY-ARCHITECTURE.
+- **Rooms:**
+  - CEO office: aquarium and putting green.
+  - Research lab: bookshelf and globe.
+  - Mathematics: whiteboard and Newton's cradle.
+  - Strategy: chess table, dartboard and bonsai.
+  - Market intelligence: chart wall and radar.
+  - Risk office: vault door and punching bag.
+  - Trading floor: ticker, bell and basketball hoop.
+  - Engineering: 3D printer, workbench and robot.
+  - Server room: racks and drinks fridge.
+  - Game room (was the break room): two arcade cabinets, a ping-pong table, a TV with bean bags, a vending machine and a couch.
+- **Idle means a hobby:** an employee with no recorded work for 90 seconds, or who sends `IDLE`, goes to their hobby spot in their own room. Their hobby animates and a note floats up. After 3 minutes of idleness they take a 60-second game break in the game room, then return to the hobby. Any real message sends them straight back to work. The inspector says "Idle: …".
+- **Mood:** ♥ means happy. **!** means the latest staff meeting recorded something this employee needs from the owner; Oracle and Newton show it until research is enabled and a calibrated probability model exists. Mood is read from real meeting reports and is never invented.

@@ -23,7 +23,7 @@ svg{width:100%;height:110px}table{width:100%;border-collapse:collapse;font-size:
 <div class="stats"><div class="panel">Virtual equity<strong id="equity">$100.00</strong></div><div class="panel">Cash<strong id="cash">$100.00</strong></div><div class="panel">Return<strong id="ret">0%</strong></div><div class="panel">Positions<strong id="pos">0</strong></div><div class="panel">Worst drawdown<strong id="dd">0%</strong></div><div class="panel">Cycle<strong id="tick">0</strong></div></div>
 <div class="officewrap">
 <div><canvas id="office" width="480" height="270" tabindex="0" aria-label="Pixel-art trading office. Employees move according to real engine messages. Click, or focus and use arrow keys, to inspect someone."></canvas>
-<small id="officenote">Employees act only on recorded engine, research and model messages; with nothing to do they take a break.</small><ul id="roster" class="sr" aria-live="polite"></ul></div>
+<small id="officenote">Employees act only on recorded engine, research and model messages. With no work for 90 seconds they take up a hobby in their own room (that means idle); after a while they take a game break. ♥ happy · ! needs something from you.</small><ul id="roster" class="sr" aria-live="polite"></ul></div>
 <section class="panel" id="inspector"><h3>Inspector</h3><p class="muted">Click an employee to see what they are doing, their recent messages and the evidence behind them.</p><div id="who"></div><div id="whomsgs" class="log"></div></section>
 </div>
 <div class="panel" style="margin-top:12px"><small>Portfolio history · estimated liquidation value</small><svg viewBox="0 0 800 110" preserveAspectRatio="none" aria-label="Equity curve"><polyline id="curve" fill="none" stroke="#75e6ad" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
@@ -43,64 +43,104 @@ let paused=false,busy=false,selected=null,lastSeq=0,level=0,halted=false;
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- office layout (480x270 logical pixels) ----
 const ROOMS=[
- {id:'ceo',name:'CEO office',x:0,y:0,w:120,h:90,floor:'#2a2438'},{id:'lab',name:'Research lab',x:120,y:0,w:120,h:90,floor:'#1f3037'},
- {id:'math',name:'Mathematics',x:240,y:0,w:120,h:90,floor:'#272a3d'},{id:'server',name:'Server room',x:360,y:0,w:120,h:90,floor:'#1a2028'},
- {id:'intel',name:'Market intelligence',x:0,y:90,w:120,h:90,floor:'#1d2c3a'},{id:'floor',name:'Trading floor',x:120,y:90,w:180,h:90,floor:'#20332b'},
- {id:'conf',name:'Conference room',x:300,y:90,w:180,h:90,floor:'#33291f'},{id:'risk',name:'Risk office',x:0,y:180,w:120,h:90,floor:'#38261f'},
- {id:'eng',name:'Engineering',x:120,y:180,w:120,h:90,floor:'#232a33'},{id:'strat',name:'Strategy',x:240,y:180,w:120,h:90,floor:'#2f2333'},
- {id:'break',name:'Break room',x:360,y:180,w:120,h:90,floor:'#2c3324'}];
+ {id:'ceo',name:'CEO office',x:0,y:0,w:120,h:80},{id:'lab',name:'Research lab',x:120,y:0,w:120,h:80},
+ {id:'math',name:'Mathematics',x:240,y:0,w:120,h:80},{id:'strat',name:'Strategy',x:360,y:0,w:120,h:80},
+ {id:'intel',name:'Market intelligence',x:0,y:98,w:110,h:74},{id:'conf',name:'Conference room',x:128,y:98,w:224,h:74},
+ {id:'risk',name:'Risk office',x:370,y:98,w:110,h:74},
+ {id:'floor',name:'Trading floor',x:0,y:190,w:150,h:80},{id:'eng',name:'Engineering',x:150,y:190,w:110,h:80},
+ {id:'break',name:'Game room',x:260,y:190,w:112,h:80},{id:'server',name:'Server room',x:372,y:190,w:108,h:80}];
+// Hallways ring the central conference room: every room opens onto a hall, so nobody walks through someone
+// else's room. The server room is reached only along a long secure corridor behind a badge-locked door.
+const HALLS=[{id:'hall-n',x:0,y:80,w:480,h:18,hall:true},{id:'hall-w',x:110,y:98,w:18,h:74,hall:true},
+ {id:'hall-e',x:352,y:98,w:18,h:74,hall:true},{id:'hall-s',x:0,y:172,w:372,h:18,hall:true},
+ {id:'secure',x:372,y:172,w:108,h:18,hall:true,secure:true}];
 const R=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
 const STAFF={Scout:['Market intelligence','intel','#3CBCFC'],Oracle:['Research','lab','#00E8D8'],Newton:['Mathematics','math','#CC88FC'],Sage:['Strategy','strat','#F478FC'],
  Guardian:['Risk & veto','risk','#FC9838'],Ace:['Paper execution','floor','#58F898'],Architect:['Engineering & QA','eng','#BCBCBC'],Penny:['CEO','ceo','#F0BC3C'],Hex:['Red team','server','#D82800']};
-const DESK_X={Hex:86};  // Hex's desk sits beside the server racks, not in the middle of the room
+const DESK_X={Hex:70};  // Hex's desk sits beside the server racks, not in the middle of the room
 const order=Object.keys(STAFF);const agents={};const lastSender={};
 order.forEach((name,i)=>{const [role,room,color]=STAFF[name];const r=R[room];const desk={x:r.x+(DESK_X[name]??r.w/2)-14,y:r.y+r.h/2+4};
  agents[name]={name,role,room,color,desk,x:desk.x,y:desk.y,tx:desk.x,ty:desk.y,activity:'Waiting for the first market cycle',bubble:'',bubbleUntil:0,bubbleColor:'#fff',typing:false,jumpUntil:0,phase:i}});
 // <office-paths> Pure layout and routing (no DOM); tests/test_office_paths.py runs this block in Node.
-function spot(room,slot){const r=R[room];const cols=Math.max(1,Math.floor((r.w-28)/22)+1);return {x:r.x+12+(slot%cols)*22,y:r.y+16+Math.floor(slot/cols)*30}}
-// A doorway in every shared wall, so every room is reachable without crossing walls. Top-wall doors sit at the
-// right end of the wall, clear of the room's name on the left.
-const DOORS=[];for(const a of ROOMS)for(const b of ROOMS){
- if(a.x+a.w===b.x){const y0=Math.max(a.y,b.y),y1=Math.min(a.y+a.h,b.y+b.h);if(y1-y0>=24)DOORS.push({x:b.x,y:(y0+y1)/2,vertical:true})}
- if(a.y+a.h===b.y){const x0=Math.max(a.x,b.x),x1=Math.min(a.x+a.w,b.x+b.w);if(x1-x0>=24)DOORS.push({x:x1-14,y:b.y,vertical:false})}}
-const CELL=6,GW=Math.ceil(480/CELL),GH=Math.ceil(270/CELL),WALK=new Uint8Array(GW*GH);
-for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=i*CELL+CELL/2,y=j*CELL+CELL/2;const r=ROOMS.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h);if(!r)continue;
- const nearWall=Math.min(x-r.x,r.x+r.w-x,y-r.y,r.y+r.h-y)<4;
- const inDoor=DOORS.some(d=>d.vertical?Math.abs(x-d.x)<6&&Math.abs(y-d.y)<9:Math.abs(y-d.y)<6&&Math.abs(x-d.x)<9);
- WALK[j*GW+i]=nearWall&&!inDoor?0:1}
+const AREAS=ROOMS.concat(HALLS);
+// Standing places in a room for gatherings, centred, 18 px apart, two rows at most.
+function spot(room,slot){const r=R[room];const cols=Math.max(1,Math.floor((r.w-28)/18)+1),used=Math.min(cols,9);
+ return {x:r.x+Math.floor((r.w-(used-1)*18-16)/2)+(slot%cols)*18,y:r.y+14+Math.floor(slot/cols)*26}}
+// Badge holders: Hex (red team) and Architect (engineering) look after the servers. Everyone else is stopped at the door.
+const SERVER_KEYS=new Set(['Hex','Architect']);
+// Doors only between a room and a hall (never room to room). Top-wall doors sit right of the room's name.
+const DOORS=[...['ceo','lab','math','strat'].map(id=>({x:R[id].x+R[id].w-22,y:80})),{x:R.conf.x+R.conf.w/2,y:98},
+ {x:110,y:136,vertical:true},{x:128,y:136,vertical:true},{x:352,y:136,vertical:true},{x:370,y:136,vertical:true},
+ {x:128,y:190},{x:238,y:190},{x:310,y:190},{x:372,y:181,vertical:true,locked:true},{x:458,y:190}];
+const CELL=6,GW=Math.ceil(480/CELL),GH=Math.ceil(270/CELL),WALK=new Uint8Array(GW*GH),WALK_KEY=new Uint8Array(GW*GH);
+function areaAt(x,y){return AREAS.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h)}
+// Two ordinary halls that touch are one open corridor; every other boundary is a wall unless a door is there.
+function joined(r,x,y){const q=areaAt(x,y);return !!(r.hall&&q&&q.hall&&!r.secure&&!q.secure)}
+function doorAt(x,y){return DOORS.find(d=>d.vertical?Math.abs(x-d.x)<6&&Math.abs(y-d.y)<9:Math.abs(y-d.y)<6&&Math.abs(x-d.x)<9)}
+for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=i*CELL+CELL/2,y=j*CELL+CELL/2,r=areaAt(x,y);if(!r)continue;
+ const wall=(x-r.x<4&&!joined(r,r.x-3,y))||(r.x+r.w-x<4&&!joined(r,r.x+r.w+3,y))||(y-r.y<4&&!joined(r,x,r.y-3))||(r.y+r.h-y<4&&!joined(r,x,r.y+r.h+3));
+ const d=doorAt(x,y),k=j*GW+i;WALK[k]=!wall||(d&&!d.locked)?1:0;WALK_KEY[k]=!wall||d?1:0}
+// Which room or hall each cell belongs to: routes may use halls plus their own start and goal rooms only.
+const ZONE=new Int16Array(GW*GH).fill(-1);for(let k=0;k<ZONE.length;k++){const a=areaAt((k%GW)*CELL+CELL/2,Math.floor(k/GW)*CELL+CELL/2);if(a)ZONE[k]=AREAS.indexOf(a)}
 function cellAt(x,y){return Math.min(GH-1,Math.max(0,Math.floor(y/CELL)))*GW+Math.min(GW-1,Math.max(0,Math.floor(x/CELL)))}
 function center(c){return {x:(c%GW)*CELL+CELL/2,y:Math.floor(c/GW)*CELL+CELL/2}}
-function nearestOpen(c){if(WALK[c])return c;let best=-1,bd=Infinity;for(let k=0;k<WALK.length;k++)if(WALK[k]){const d=(k%GW-c%GW)**2+(Math.floor(k/GW)-Math.floor(c/GW))**2;if(d<bd){bd=d;best=k}}return best}
-function clear(p,q){const n=Math.ceil(Math.hypot(q.x-p.x,q.y-p.y));for(let k=0;k<=n;k++){const t=n?k/n:0;if(!WALK[cellAt(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t)])return false}return true}
+function nearestOpen(c,G){if(G[c])return c;let best=-1,bd=Infinity;for(let k=0;k<G.length;k++)if(G[k]){const d=(k%GW-c%GW)**2+(Math.floor(k/GW)-Math.floor(c/GW))**2;if(d<bd){bd=d;best=k}}return best}
+function ok(G,c,s,g){return G[c]&&(ZONE[c]===ZONE[s]||ZONE[c]===ZONE[g]||(ZONE[c]>=0&&AREAS[ZONE[c]].hall))}
+function clear(p,q,G,s,g){const n=Math.ceil(Math.hypot(q.x-p.x,q.y-p.y));for(let k=0;k<=n;k++){const t=n?k/n:0;if(!ok(G,cellAt(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t),s,g))return false}return true}
 const STEPS=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-// Feet-point route from p to q avoiding walls: breadth-first search on the grid, then
-// shortened to the farthest visible waypoint. Returns null when q is unreachable.
-function findPath(p,q){const s=nearestOpen(cellAt(p.x,p.y)),g=nearestOpen(cellAt(q.x,q.y));if(s<0||g<0)return null;
- const prev=new Int32Array(WALK.length).fill(-1);prev[s]=s;const queue=[s];
+// Feet-point route from p to q avoiding walls (and the locked door unless `key`): breadth-first search on the
+// grid, then shortened to the farthest visible waypoint. Returns null when q is unreachable.
+function findPath(p,q,key){const G=key?WALK_KEY:WALK,s=nearestOpen(cellAt(p.x,p.y),G),g=nearestOpen(cellAt(q.x,q.y),G);if(s<0||g<0)return null;
+ const prev=new Int32Array(G.length).fill(-1);prev[s]=s;const queue=[s];
  for(let h=0;h<queue.length&&prev[g]<0;h++){const c=queue[h],ci=c%GW,cj=Math.floor(c/GW);
   for(const [di,dj] of STEPS){const ni=ci+di,nj=cj+dj;if(ni<0||nj<0||ni>=GW||nj>=GH)continue;const n=nj*GW+ni;
-   if(!WALK[n]||prev[n]>=0||(di&&dj&&(!WALK[cj*GW+ni]||!WALK[nj*GW+ci])))continue;prev[n]=c;queue.push(n)}}
+   if(!ok(G,n,s,g)||prev[n]>=0||(di&&dj&&(!ok(G,cj*GW+ni,s,g)||!ok(G,nj*GW+ci,s,g))))continue;prev[n]=c;queue.push(n)}}
  if(prev[g]<0)return null;const cells=[];for(let c=g;c!==s;c=prev[c])cells.push(center(c));cells.reverse();
  const points=[...cells,{x:q.x,y:q.y}],out=[];let from={x:p.x,y:p.y};
- for(let k=0;k<points.length;){let far=k;for(let m=points.length-1;m>k;m--)if(clear(from,points[m])){far=m;break}out.push(points[far]);from=points[far];k=far+1}
+ for(let k=0;k<points.length;){let far=k;for(let m=points.length-1;m>k;m--)if(clear(from,points[m],G,s,g)){far=m;break}out.push(points[far]);from=points[far];k=far+1}
  return out}
 // </office-paths>
 const FEET={x:8,y:20};
 function goto(a,p){a.tx=p.x;a.ty=p.y;a.path=[];if(reduceMotion){a.x=p.x;a.y=p.y;return}
- const route=findPath({x:a.x+FEET.x,y:a.y+FEET.y},{x:p.x+FEET.x,y:p.y+FEET.y});
+ const route=findPath({x:a.x+FEET.x,y:a.y+FEET.y},{x:p.x+FEET.x,y:p.y+FEET.y},SERVER_KEYS.has(a.name));
  if(route)a.path=route.map(w=>({x:w.x-FEET.x,y:w.y-FEET.y}))}
 function say(a,msg,color,ms,delay){a.bubble=String(msg).slice(0,200);a.bubbleShape=[26,3];a.bubbleColor=TONE[color]||P.w;const now=performance.now();a.bubbleFrom=delay?now+delay:0;a.bubbleUntil=now+(delay||0)+(ms||6000)}
+// ---- idle life ----
+// An employee with no recorded work for IDLE_AFTER is idle: they take up their hobby in their own room, so idleness
+// is visible at a glance. After GAME_AFTER of idleness they take a short game break in the game room. Any real
+// message sends them straight back to work. Room-relative standing points (sprite top-left).
+const IDLE_AFTER=90e3,GAME_AFTER=180e3,GAME_MS=60e3;
+const HOBBY={Penny:[68,28,'practising putts'],Scout:[62,30,'watching the radar'],Oracle:[12,30,'reading at the bookshelf'],
+ Newton:[34,30,'doodling on the whiteboard'],Sage:[32,40,'playing chess'],Guardian:[70,22,'working the punching bag'],
+ Ace:[108,38,'shooting hoops'],Architect:[80,26,'tinkering with the robot'],Hex:[48,32,'solving a puzzle cube']};
+const GAMES=[[4,30,'playing the arcade'],[18,30,'playing the arcade'],[14,44,'playing ping-pong'],[66,44,'playing ping-pong'],
+ [60,22,'playing console games'],[74,22,'playing console games']].map(([x,y,what])=>({x,y,what,who:null}));
+let seeded=false;
+function hobbySpot(a){const [x,y]=HOBBY[a.name],r=R[a.room];return {x:r.x+x,y:r.y+y}}
+function startIdle(a,now){a.idle=true;a.idleSince=now;a.typing=false;leaveGame(a);a.activity='Idle: '+HOBBY[a.name][2]+' (no work to do)';goto(a,hobbySpot(a))}
+function leaveGame(a){for(const g of GAMES)if(g.who===a.name)g.who=null;a.game=null}
+function working(a,m){a.idle=false;leaveGame(a);const age=m?Math.max(0,Date.now()-Date.parse(m.time)):0;a.lastWork=Math.max(a.lastWork||-Infinity,performance.now()-age)}
+function lifeTick(now){if(!seeded)return;let changed=false;
+ for(const a of Object.values(agents)){if(a.returnAt)continue;
+  if(!a.idle&&now-(a.lastWork??-Infinity)>IDLE_AFTER){startIdle(a,now);changed=true}
+  else if(a.idle&&!a.game&&now-a.idleSince>GAME_AFTER){const g=GAMES.find(x=>!x.who);if(g){g.who=a.name;a.game=g;a.gameUntil=now+GAME_MS;
+   a.activity='Idle: on a game break, '+g.what;goto(a,{x:R.break.x+g.x,y:R.break.y+g.y});changed=true}}
+  else if(a.game&&now>a.gameUntil){startIdle(a,now);changed=true}}
+ if(changed)renderRoster()}
+// Mood: happy unless the latest staff meeting recorded something this employee needs.
+function moodOf(a){return a.need?'need':'happy'}
 // Staff meeting: everyone walks to the conference room, speaks in turn, then returns to their desk.
 const TURN_MS=4500,MEETING_TURNS=order.length+1;  // Penny's call, one turn per employee, Penny's close
-function attendMeeting(a,m,quiet){const turn=Number(m.data.turn)||0;a.activity='In the staff meeting';a.typing=false;goto(a,spot('conf',order.indexOf(a.name)));
- a.returnAt=performance.now()+MEETING_TURNS*TURN_MS+3000;if(turn===0)for(const b of Object.values(agents))if(b!==a){b.activity='Heading to the staff meeting';goto(b,spot('conf',order.indexOf(b.name)));b.returnAt=a.returnAt}
+function attendMeeting(a,m,quiet){const turn=Number(m.data.turn)||0;a.activity='In the staff meeting';a.typing=false;working(a,m);
+ if(m.kind==='REPORT'&&m.data.say&&a.name!=='Penny')a.need=!/Need: nothing\.?$/.test(m.data.say);goto(a,spot('conf',order.indexOf(a.name)));
+ a.returnAt=performance.now()+MEETING_TURNS*TURN_MS+3000;if(turn===0)for(const b of Object.values(agents))if(b!==a){working(b,m);b.activity='Heading to the staff meeting';goto(b,spot('conf',order.indexOf(b.name)));b.returnAt=a.returnAt}
  if(!quiet){say(a,m.data.say||m.summary,a.name==='Penny'?'#e3d37b':'#dbe6ee',TURN_MS-300,turn*TURN_MS);a.bubbleShape=[34,5]}renderRoster()}
 function react(m,quiet){const a=agents[m.sender];if(!a)return;const slot=order.indexOf(m.sender);
  if(m.data&&m.data.meeting){attendMeeting(a,m,quiet);return}a.returnAt=0;
+ if(m.kind==='IDLE'){startIdle(a,performance.now());renderRoster();return}working(a,m);
  switch(m.kind){
-  case 'IDLE':a.activity='On a break while there is nothing to evaluate';goto(a,spot('break',slot));a.typing=false;break;
   case 'CHALLENGE':{a.activity='Challenging a colleague in the conference room';goto(a,spot('conf',slot));const target=m.in_reply_to&&lastSender[m.in_reply_to];
-   if(target&&agents[target]&&target!==m.sender){goto(agents[target],spot('conf',order.indexOf(target)));agents[target].activity='Answering a challenge from '+m.sender}
+   if(target&&agents[target]&&target!==m.sender){working(agents[target],m);goto(agents[target],spot('conf',order.indexOf(target)));agents[target].activity='Answering a challenge from '+m.sender}
    if(!quiet)say(a,m.summary,'#f3bc71');break}
   case 'VERDICT':a.activity=(m.verdict==='APPROVE'?'Approved':'Turned down')+' a paper order';goto(a,a.desk);a.typing=true;
    if(!quiet)say(a,(m.verdict==='APPROVE'?'✔ ':'✖ ')+m.summary,m.verdict==='APPROVE'?'#75e6ad':'#f3bc71');break;
@@ -122,7 +162,7 @@ const P={k:'#000000',dg:'#747474',lg:'#BCBCBC',w:'#FCFCFC',navy:'#183C5C',blue:'
 const THEME={ceo:['CEO OFFICE','carpet',P.vio,P.ind],lab:['RESEARCH LAB','tile',P.navy,P.ind],math:['MATHEMATICS','carpet',P.ind,P.blue],
  server:['SERVER ROOM','grate',P.k,P.navy],intel:['MARKET INTEL','tile',P.blue,P.ind],floor:['TRADING FLOOR','check',P.dgreen,P.green],
  conf:['CONFERENCE','wood',P.olive,P.brn],risk:['RISK OFFICE','carpet',P.mar,P.brn],eng:['ENGINEERING','check',P.ind,P.navy],
- strat:['STRATEGY','carpet',P.plum,P.vio],break:['BREAK ROOM','check',P.navy,P.dg]};
+ strat:['STRATEGY','carpet',P.plum,P.vio],break:['GAME ROOM','check',P.navy,P.dg]};
 const LOOK={Penny:[P.gold,P.olive,P.crimson,P.cream],Scout:[P.sky,'#0070EC',P.brn,P.rust],Oracle:[P.cyan,'#008088',P.dg,'#FCBCB0'],
  Newton:[P.lilac,'#8000F0',P.w,'#FCBCB0'],Sage:[P.pink,'#BC00BC',P.mar,P.cream],Guardian:[P.orange,P.rust,P.brn,'#FCBCB0'],
  Ace:[P.mint,P.leaf,P.gold,P.cream],Architect:[P.lg,P.dg,P.olive,P.rust],Hex:[P.red,P.crimson,P.navy,'#FCBCB0']};
@@ -169,23 +209,92 @@ function floorTile(c,r){const [,kind,a,b]=THEME[r.id];px(r.x,r.y,r.w,r.h,a,c);c.
   else if(kind==='wood'&&j%2===0){c.fillRect(x,y,4,1);if((i+j)%6===0)c.fillRect(x,y,1,8)}
   else if(kind==='grate'&&j%2===0)c.fillRect(x,y+3,4,1)}}
 function drawScenery(lv){const c=(scenery=scenery||Object.assign(document.createElement('canvas'),{width:480,height:270})).getContext('2d');
+ const at=(r,x,y,w,h,col)=>px(r.x+x,r.y+y,w,h,col,c);
  c.fillStyle=P.k;c.fillRect(0,0,480,270);
+ // halls: blue runner carpet with a dashed centre line; the secure corridor is black with hazard stripes
+ for(const h of HALLS){px(h.x,h.y,h.w,h.h,h.secure?P.k:P.navy,c);
+  if(h.secure){for(let x=h.x+4;x<h.x+h.w;x+=8){px(x,h.y+1,4,2,P.gold,c);px(x+4,h.y+h.h-3,4,2,P.gold,c)}text(c,'AUTHORIZED ONLY',h.x+8,h.y+6,P.crimson)}
+  else if(h.w>h.h)for(let x=h.x+4;x<h.x+h.w;x+=12)px(x,h.y+8,6,2,P.blue,c);else for(let y=h.y+4;y<h.y+h.h;y+=12)px(h.x+8,y,2,6,P.blue,c)}
+ px(0,80,2,110,P.k,c);px(478,80,2,18,P.k,c);px(478,172,2,18,P.k,c);
  for(const r of ROOMS){floorTile(c,r);px(r.x,r.y,r.w,12,P.dg,c);px(r.x,r.y,r.w,1,P.lg,c);px(r.x,r.y+11,r.w,1,P.k,c);
   c.fillStyle=P.k;c.fillRect(r.x,r.y,2,r.h);c.fillRect(r.x+r.w-2,r.y,2,r.h);c.fillRect(r.x,r.y+r.h-2,r.w,2);c.fillRect(r.x,r.y,r.w,1)}
- for(const d of DOORS){if(d.vertical){px(d.x-2,d.y-8,4,16,P.olive,c);px(d.x-2,d.y-9,4,1,P.k,c);px(d.x-2,d.y+8,4,1,P.k,c)}
-  else{px(d.x-8,d.y-2,16,14,P.brn,c);px(d.x-7,d.y-2,14,13,P.olive,c);px(d.x-9,d.y-2,1,14,P.k,c);px(d.x+8,d.y-2,1,14,P.k,c)}}
+ for(const d of DOORS){if(d.locked)continue;const below=areaAt(d.x,d.y+1);
+  if(d.vertical){px(d.x-2,d.y-8,4,16,P.olive,c);px(d.x-2,d.y-9,4,1,P.k,c);px(d.x-2,d.y+8,4,1,P.k,c)}
+  else if(below&&!below.hall){px(d.x-8,d.y-2,16,14,P.brn,c);px(d.x-7,d.y-2,14,13,P.olive,c);px(d.x-9,d.y-2,1,14,P.k,c);px(d.x+8,d.y-2,1,14,P.k,c)}
+  else{px(d.x-8,d.y-2,16,2,P.olive,c);px(d.x-9,d.y-3,1,4,P.k,c);px(d.x+8,d.y-3,1,4,P.k,c)}}
  for(const r of ROOMS)shadowText(c,THEME[r.id][0],r.x+4,r.y+2,P.w);
- const s=R.server;for(let i=0;i<2;i++){const x=s.x+12+i*26;px(x-1,s.y+23,18,54,P.k,c);px(x,s.y+24,16,52,P.dg,c);for(let j=0;j<6;j++)px(x+2,s.y+27+j*8,12,5,P.k,c)}
- const m=R.math;px(m.x+50,m.y+16,66,16,P.k,c);px(m.x+51,m.y+17,64,14,P.w,c);text(c,'EV=PG-QL-C',m.x+54,m.y+20,P.blue);px(m.x+52,m.y+32,2,5,P.dg,c);px(m.x+112,m.y+32,2,5,P.dg,c);
- const f=R.floor;px(f.x+7,f.y+15,166,12,P.dg,c);px(f.x+8,f.y+16,164,10,P.k,c);
- const cf=R.conf;px(cf.x+55,cf.y+45,102,28,P.k,c);px(cf.x+56,cf.y+46,100,22,P.rust,c);px(cf.x+56,cf.y+68,100,4,P.mar,c);for(let i=0;i<5;i++)px(cf.x+62+i*20,cf.y+48,8,1,P.orange,c);
- const b=R.break;px(b.x+11,b.y+21,16,22,P.k,c);px(b.x+12,b.y+22,14,20,P.lg,c);px(b.x+14,b.y+25,10,6,P.k,c);px(b.x+16,b.y+34,6,5,P.w,c);
- px(b.x+69,b.y+51,38,17,P.k,c);px(b.x+70,b.y+52,36,8,'#A80010',c);px(b.x+70,b.y+60,36,7,'#E40058',c);px(b.x+87,b.y+60,1,7,'#A80010',c);
  const plant=(x,y)=>{px(x+1,y+10,8,6,P.k,c);px(x+2,y+11,6,4,P.rust,c);px(x,y,10,10,P.k,c);px(x+1,y+1,8,8,P.leaf,c);px(x+3,y+3,2,2,P.mint,c)};
- if(lv>=1){plant(R.lab.x+98,R.lab.y+58);plant(R.ceo.x+98,R.ceo.y+58)}
- if(lv>=2){const t=R.conf;px(t.x+149,t.y+15,26,18,P.k,c);px(t.x+151,t.y+17,22,12,'#0070EC',c);px(t.x+160,t.y+33,4,3,P.k,c)}
- if(lv>=3)for(let i=0;i<3;i++){const x=R.ceo.x+10+i*14;px(x-1,R.ceo.y+15,12,14,P.k,c);px(x,R.ceo.y+16,10,12,[P.red,P.gold,P.sky][i],c);px(x+3,R.ceo.y+19,4,4,P.w,c)}
+ // CEO: aquarium, putting green
+ let r=R.ceo;at(r,6,16,28,18,P.k);at(r,7,17,26,16,P.blue);at(r,7,30,26,3,P.cream);at(r,8,34,24,4,P.brn);
+ at(r,86,36,30,10,P.k);at(r,87,37,28,8,P.leaf);at(r,110,40,2,2,P.k);at(r,111,30,1,11,P.w);at(r,112,30,5,3,P.red);
+ // Research lab: bookshelf, globe
+ r=R.lab;at(r,6,14,30,28,P.k);at(r,7,15,28,26,P.brn);for(let row=0;row<3;row++){at(r,7,23+row*9,28,1,P.k);for(let b=0;b<9;b++)at(r,8+b*3,16+row*9,2,7,[P.red,P.sky,P.gold,P.mint,P.lilac][(b+row)%5])}
+ at(r,84,16,12,12,P.k);at(r,85,17,10,10,P.sky);at(r,87,19,4,3,P.leaf);at(r,90,23,3,2,P.leaf);at(r,89,28,2,4,P.k);at(r,86,31,8,2,P.k);
+ // Mathematics: whiteboard, Newton's cradle frame
+ r=R.math;at(r,50,16,66,16,P.k);at(r,51,17,64,14,P.w);text(c,'EV=PG-QL-C',r.x+54,r.y+20,P.blue);at(r,52,32,2,5,P.dg);at(r,112,32,2,5,P.dg);
+ at(r,8,18,24,1,P.lg);at(r,8,18,1,14,P.lg);at(r,31,18,1,14,P.lg);at(r,6,32,28,3,P.k);
+ // Strategy: dartboard, chess table, bonsai
+ r=R.strat;at(r,8,16,14,14,P.k);at(r,9,17,12,12,P.cream);at(r,11,19,8,8,P.red);at(r,13,21,4,4,P.cream);at(r,14,22,2,2,P.leaf);
+ at(r,10,52,20,18,P.k);for(let i=0;i<8;i++)for(let j=0;j<8;j++)at(r,12+i*2,54+j*2,2,2,(i+j)%2?P.brn:P.cream);at(r,12,70,2,4,P.k);at(r,26,70,2,4,P.k);
+ at(r,100,26,12,6,P.rust);at(r,104,18,2,8,P.brn);at(r,98,14,16,6,P.leaf);
+ // Market intelligence: wall of chart screens, radar console
+ r=R.intel;for(let i=0;i<3;i++){at(r,6+i*22,14,20,14,P.k);at(r,7+i*22,15,18,12,P.navy)}
+ at(r,80,28,22,22,P.k);at(r,81,29,20,20,P.dgreen);at(r,90,29,1,20,P.green);at(r,81,38,20,1,P.green);at(r,84,50,14,4,P.dg);
+ // Risk office: vault door, fire extinguisher
+ r=R.risk;at(r,6,14,26,26,P.k);at(r,7,15,24,24,P.lg);at(r,10,18,18,18,P.dg);at(r,18,20,2,14,P.lg);at(r,12,26,14,2,P.lg);at(r,17,25,4,4,P.gold);
+ at(r,100,52,5,10,P.red);at(r,101,50,3,2,P.k);
+ // Trading floor: ticker board, opening bell, basketball hoop
+ r=R.floor;at(r,7,15,r.w-28,12,P.dg);at(r,8,16,r.w-30,10,P.k);at(r,8,32,10,7,P.gold);at(r,12,30,2,2,P.k);
+ at(r,132,28,14,10,P.w);at(r,134,30,10,6,P.red);at(r,135,31,8,4,P.w);at(r,130,38,10,2,P.orange);at(r,131,40,1,4,P.w);at(r,138,40,1,4,P.w);
+ // Engineering: 3D printer, workbench with tools
+ r=R.eng;at(r,6,16,22,24,P.k);at(r,7,17,20,22,P.dg);at(r,9,19,16,16,P.k);at(r,9,36,16,2,P.lg);
+ at(r,74,18,30,10,P.k);at(r,75,19,28,4,P.orange);at(r,75,23,28,4,P.brn);at(r,78,15,2,4,P.lg);at(r,84,16,6,3,P.red);at(r,95,15,1,4,P.lg);at(r,96,14,3,2,P.lg);
+ // Game room: two arcade cabinets, TV with bean bags, vending machine, ping-pong table, couch
+ r=R.break;for(const x of [4,18]){at(r,x,14,13,26,P.k);at(r,x+1,15,11,24,x===4?P.vio:P.ind);at(r,x+1,15,11,4,P.gold);at(r,x+2,26,9,3,P.dg);at(r,x+4,27,1,1,P.red);at(r,x+7,27,1,1,P.sky)}
+ at(r,62,14,24,16,P.k);at(r,63,15,22,12,P.navy);at(r,72,28,4,2,P.k);at(r,62,34,10,6,P.red);at(r,76,34,10,6,P.sky);
+ at(r,94,14,14,26,P.k);at(r,95,15,12,24,P.lg);at(r,96,17,10,14,P.k);for(let i=0;i<3;i++)at(r,97+i*3,19,2,10,[P.red,P.mint,P.gold][i]);at(r,99,34,4,3,P.w);
+ at(r,30,52,38,16,P.k);at(r,31,53,36,14,P.green);at(r,31,59,36,1,P.w);at(r,48,51,2,18,P.w);at(r,32,68,2,4,P.k);at(r,64,68,2,4,P.k);
+ at(r,78,58,30,16,P.k);at(r,79,59,28,6,P.crimson);at(r,79,65,28,8,P.mar);at(r,79,59,3,14,P.crimson);at(r,104,59,3,14,P.crimson);
+ // Server room: two racks, energy-drink fridge
+ r=R.server;for(let i=0;i<2;i++){const x=8+i*22;at(r,x-1,13,18,56,P.k);at(r,x,14,16,54,P.dg);for(let j=0;j<6;j++)at(r,x+2,17+j*8,12,5,P.k)}
+ at(r,54,14,14,18,P.k);at(r,55,15,12,16,P.lg);at(r,56,16,10,12,P.navy);for(let i=0;i<3;i++)at(r,57+i*3,20,2,6,[P.mint,P.sky,P.red][i]);
+ // Conference: long table under the speaking row, with chairs
+ r=R.conf;at(r,40,46,144,20,P.k);at(r,41,47,142,14,P.rust);at(r,41,61,142,4,P.mar);for(let i=0;i<7;i++)at(r,48+i*20,49,8,1,P.orange);
+ if(lv>=1){plant(R.lab.x+98,R.lab.y+58);plant(R.ceo.x+4,R.ceo.y+58)}
+ if(lv>=2){r=R.conf;at(r,192,16,26,18,P.k);at(r,194,18,22,12,'#0070EC');at(r,203,34,4,3,P.k)}
+ if(lv>=3)for(let i=0;i<3;i++){const x=R.ceo.x+80+i*12;px(x-1,R.ceo.y+15,11,14,P.k,c);px(x,R.ceo.y+16,9,12,[P.red,P.gold,P.sky][i],c);px(x+3,R.ceo.y+19,3,4,P.w,c)}
  sceneryLevel=lv}
+// ---- animated props (drawn each frame over the cached scenery) ----
+function drawProps(t){const tick=Math.floor(t/125);
+ let r=R.server;for(let i=0;i<2;i++)for(let j=0;j<6;j++){const on=Math.floor(t/250+i+j)%3;px(r.x+11+i*22,r.y+18+j*8,2,1,on?P.mint:P.leaf);px(r.x+15+i*22,r.y+18+j*8,2,1,on%2?P.red:P.mar)}
+ r=R.floor;for(let i=0;i<7;i++)px(r.x+12+i*16,r.y+18+((i*7+Math.floor(t/400))%5),10,2,i%3?P.mint:P.red);
+ r=R.ceo;for(let i=0;i<3;i++){const fx=r.x+8+((tick*(i+1)+i*9)%22),fy=r.y+19+i*4;px(fx,fy,3,2,[P.orange,P.gold,P.red][i]);px(fx+(((tick*(i+1))/22|0)%2?3:-1),fy,1,2,P.orange)}
+ r=R.intel;for(let i=0;i<3;i++)for(let k=0;k<17;k++)px(r.x+8+i*22+k,r.y+20+Math.round(3*Math.sin((k+tick+i*5)/3)),1,1,[P.mint,P.sky,P.gold][i]);
+ const ang=t/500;px(r.x+91+Math.round(Math.cos(ang)*8),r.y+39+Math.round(Math.sin(ang)*8),2,2,P.mint);
+ r=R.break;for(const x of [4,18])px(r.x+x+2,r.y+20,9,5,[P.red,P.sky,P.mint,P.gold][(tick+x)%4]);px(r.x+64,r.y+16,20,10,[P.navy,P.blue,P.vio][Math.floor(t/700)%3]);
+ drawLock(t)}
+// The locked door opens only while a badge holder is right next to it; the keypad light shows the state.
+function drawLock(t){const d=DOORS.find(x=>x.locked);const open=Object.values(agents).some(a=>SERVER_KEYS.has(a.name)&&Math.hypot(a.x+FEET.x-d.x,a.y+FEET.y-d.y)<18);
+ if(open)px(d.x-2,d.y-9,4,18,P.k);else{px(d.x-2,d.y-9,4,18,P.lg);px(d.x-1,d.y-8,2,16,P.dg);px(d.x-2,d.y,4,1,P.k)}
+ px(d.x-9,d.y-8,5,7,P.k);px(d.x-8,d.y-7,3,2,open?P.mint:(Math.floor(t/600)%2?P.red:P.mar));px(d.x-8,d.y-4,3,2,P.dg)}
+// Hobby effects next to an idle employee who has arrived at their spot.
+function drawHobby(a,t){if(!a.idle||a.game||(a.path&&a.path.length))return;const x=Math.round(a.x),y=Math.round(a.y),k=Math.floor(t/125);
+ switch(a.name){
+  case 'Penny':{const b=(k%22);px(R.ceo.x+88+b,R.ceo.y+41,2,2,P.w);break}
+  case 'Oracle':px(x+4,y+12,8,4,P.w);px(x+8,y+12,1,4,P.dg);break;
+  case 'Newton':{const m=R.math;for(let i=0;i<(k%30);i++)px(m.x+54+i,m.y+28+((i*7)%3),1,1,P.red);const sw=Math.sin(t/200);px(m.x+10+Math.round(Math.min(0,sw)*5),m.y+28,3,3,P.lg);for(let i=1;i<4;i++)px(m.x+13+i*4,m.y+28,3,3,P.lg);px(m.x+29+Math.round(Math.max(0,sw)*5),m.y+28,3,3,P.lg);break}
+  case 'Sage':if(k%16<2)px(R.strat.x+14+((k>>4)%6)*2,R.strat.y+56+((k>>4)%5)*2,2,2,P.red);break;
+  case 'Guardian':{const r=R.risk,sw=Math.round(Math.sin(t/180)*3);px(r.x+94,r.y+13,1,6,P.lg);px(r.x+90+sw,r.y+19,8,16,P.k);px(r.x+91+sw,r.y+20,6,14,P.red);break}
+  case 'Ace':{const p=(k%16)/16,bx=x+12+p*18,by=y+6-Math.sin(p*Math.PI)*16;px(bx,by,3,3,P.orange);break}
+  case 'Architect':{const r=R.eng,rx=r.x+60+Math.round(Math.sin(t/900)*20),ry=r.y+58;px(rx,ry,8,6,P.lg);px(rx+1,ry+1,2,2,k%8<4?P.red:P.sky);px(rx+5,ry+1,2,2,P.sky);px(rx+1,ry+6,2,2,P.k);px(rx+5,ry+6,2,2,P.k);
+   px(r.x+11+(k%12),r.y+33-((k>>3)%6),3,2,P.orange);break}
+  case 'Hex':{const cols=[P.red,P.w,P.gold,P.leaf,P.sky,P.orange];for(let i=0;i<3;i++)for(let j=0;j<3;j++)px(x+11+i*2,y+11+j*2,2,2,cols[(i+j*2+k)%6]);break}
+  case 'Scout':px(x+12,y+8,4,2,P.k);break}
+ if(Math.floor(t/1000)%3===0){const ny=y-4-(Math.floor(t/125)%8);px(x+14,ny,1,5,P.sky);px(x+12,ny+4,2,2,P.sky);px(x+15,ny,2,1,P.sky)}}
+// Mood icon above the head: heart when happy, ! when waiting on something from the owner.
+function drawMood(a){const x=Math.round(a.x)+5,y=Math.round(a.y)-7;
+ if(moodOf(a)==='need'){px(x+1,y-1,4,8,P.k);px(x+2,y,2,4,P.orange);px(x+2,y+5,2,1,P.orange)}
+ else{px(x,y,5,4,P.k);px(x+1,y,1,1,P.pink);px(x+3,y,1,1,P.pink);px(x,y+1,5,1,P.pink);px(x+1,y+2,3,1,P.pink);px(x+2,y+3,1,1,P.pink)}}
 function drawDesk(a,t){const d=a.desk,on=a.typing&&Math.floor(t/300+a.phase)%2;
  px(d.x+16,d.y+2,12,11,P.k);px(d.x+17,d.y+3,10,8,on?LOOK[a.name][0]:P.navy);px(d.x+21,d.y+11,2,2,P.k);
  px(d.x-5,d.y+12,34,11,P.k);px(d.x-4,d.y+13,32,3,P.orange);px(d.x-4,d.y+16,32,6,P.rust);px(d.x-2,d.y+18,28,1,P.mar)}
@@ -213,11 +322,11 @@ function frame(t){rafId=null;if(document.hidden)return;if(t-lastFrame>=frameGap(
  for(const a of Object.values(agents)){let budget=dt*.04;while(budget>0){const w=(a.path&&a.path[0])||{x:a.tx,y:a.ty};const dx=w.x-a.x,dy=w.y-a.y,dist=Math.hypot(dx,dy);
   if(dist<=budget){a.x=w.x;a.y=w.y;budget-=dist;if(a.path&&a.path.length)a.path.shift();else break}else{a.x+=dx/dist*budget;a.y+=dy/dist*budget;budget=0}}}
  for(const a of Object.values(agents))if(a.returnAt&&t>a.returnAt){a.returnAt=0;a.activity='Back at the desk after the staff meeting';goto(a,a.desk);renderRoster()}
+ lifeTick(t);
  if(sceneryLevel!==level)drawScenery(level);ctx.drawImage(scenery,0,0);
- const s=R.server;for(let i=0;i<2;i++)for(let j=0;j<6;j++){const on=Math.floor(t/250+i+j)%3;px(s.x+15+i*26,s.y+29+j*8,2,1,on?P.mint:P.leaf);px(s.x+19+i*26,s.y+29+j*8,2,1,on%2?P.red:P.mar)}
- const f=R.floor;for(let i=0;i<10;i++)px(f.x+12+i*16,f.y+18+((i*7+Math.floor(t/400))%5),10,2,i%3?P.mint:P.red);
+ drawProps(t);
  const things=Object.values(agents).map(a=>({y:a.y+20,draw:()=>drawAgent(a,t)})).concat(Object.values(agents).map(a=>({y:a.desk.y+20.5,draw:()=>drawDesk(a,t)})));
- things.sort((p,q)=>p.y-q.y).forEach(o=>o.draw());drawPlates();Object.values(agents).forEach(a=>drawBubble(a,t));
+ things.sort((p,q)=>p.y-q.y).forEach(o=>o.draw());Object.values(agents).forEach(a=>{drawHobby(a,t);drawMood(a)});drawPlates();Object.values(agents).forEach(a=>drawBubble(a,t));
  if(halted){box(ctx,40,112,400,46,P.red,P.red);px(42,114,396,42,P.k);text(ctx,'EMERGENCY STOP',240-14*6,119,P.w,2);text(ctx,'NO SIMULATED ORDERS',240-19*3,140,P.orange)}
  view.drawImage(buffer,0,0,480*scale,270*scale)}
  schedule()}
@@ -229,8 +338,8 @@ function agentAt(evt){const r=canvas.getBoundingClientRect();const x=(evt.client
 canvas.addEventListener('mousemove',evt=>{hovered=agentAt(evt);canvas.classList.toggle('pointing',!!hovered)});canvas.addEventListener('mouseleave',()=>{hovered=null;canvas.classList.remove('pointing')});
 $('office').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=order.indexOf(selected);const n=order.length;
  inspect(order[i<0?0:(i+(e.key==='ArrowRight'?1:n-1))%n]);e.preventDefault()});
-function renderRoster(){const ul=$('roster');ul.replaceChildren();for(const a of Object.values(agents)){const li=document.createElement('li');li.textContent=a.name+', '+a.role+': '+a.activity;ul.append(li)}if(selected)renderWho()}
-function renderWho(){const a=agents[selected];const h=document.createElement('h3');h.textContent=a.name;h.style.color=a.color;const p=document.createElement('p');p.textContent=a.role+' · '+a.activity;$('who').replaceChildren(h,p)}
+function renderRoster(){const ul=$('roster');ul.replaceChildren();for(const a of Object.values(agents)){const li=document.createElement('li');li.textContent=a.name+', '+a.role+': '+a.activity+(moodOf(a)==='need'?' (needs something)':'');ul.append(li)}if(selected)renderWho()}
+function renderWho(){const a=agents[selected];const h=document.createElement('h3');h.textContent=a.name;h.style.color=a.color;const p=document.createElement('p');p.textContent=a.role+' · '+a.activity+' · mood: '+(moodOf(a)==='need'?'waiting on something (see the staff meeting)':'happy');$('who').replaceChildren(h,p)}
 async function inspect(name){selected=name;$('msgfilter').textContent=(name||'All employees')+' · click a message to trace its reasoning chain';refreshMessages();
  if(!name){$('who').replaceChildren();$('whomsgs').replaceChildren();return}renderWho();
  try{const r=await fetch('/api/messages?limit=15&sender='+encodeURIComponent(name),{cache:'no-store'});const d=await r.json();$('whomsgs').replaceChildren();d.messages.slice().reverse().forEach(m=>msgLine($('whomsgs'),m,true))}catch(e){$('whomsgs').textContent='History unavailable.'}}
@@ -243,7 +352,7 @@ function msgLine(root,m,clickable){const e=document.createElement('div');e.class
 async function showThread(id){try{const r=await fetch('/api/messages/thread?id='+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();$('thread').replaceChildren();d.messages.forEach(m=>msgLine($('thread'),m,false))}catch(e){$('thread').textContent='Thread unavailable.'}}
 // ---- polling (skipped while hidden) ----
 async function refreshMessages(){if(document.hidden)return;try{const r=await fetch('/api/messages?limit=60',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();
- const seed=lastSeq===0;for(const m of d.messages){lastSender[m.message_id]=m.sender;if(m.sequence>lastSeq){react(m,seed||m.repeats>1);lastSeq=m.sequence}}
+ const seed=lastSeq===0;for(const m of d.messages){lastSender[m.message_id]=m.sender;if(m.sequence>lastSeq){react(m,seed||m.repeats>1);lastSeq=m.sequence}}seeded=true;
  $('messages').replaceChildren();d.messages.filter(m=>!selected||m.sender===selected).slice(-40).reverse().forEach(m=>msgLine($('messages'),m,true))}catch(e){$('messages').textContent='Messages unavailable.'}}
 async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('/api/state',{cache:'no-store'});if(r.status===503){$('status').textContent='STORAGE UNAVAILABLE (disk full or unwritable): simulation paused, no trades until it recovers';return}if(!r.ok)throw Error('offline');const s=await r.json();paused=s.paused;halted=!!s.halted;
  $('toggle').textContent=paused?'Resume entries':'Pause new entries';$('status').textContent=s.status+' · '+s.source+' · cycle '+s.tick+' · '+(halted?'EMERGENCY STOP':paused?'entries paused':'entries enabled');

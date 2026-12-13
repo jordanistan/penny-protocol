@@ -284,3 +284,28 @@
 - **Bug found while testing:** `bus.thread()` walks the reply chain upwards, so it returned only Penny's call. Minutes are now collected by meeting ID.
 - **Ledger observation (read-only, real company):** in the first ~5 hours (00:00–05:00 CST), all 566 entry decisions abstained: 561 for "signal or spread filter" and 5 for "incomplete feed". That reason does not say which check failed; recording momentum-versus-spread separately would make the reports more useful (backlog).
 - **Tests:** `tests/test_reports.py` (7). Live container: a note was written at start-up and served, path traversal returned 404, 0 tracebacks.
+
+## 2026-12-13 — Office redesign: central conference room, locked server corridor, idle hobbies (Claude Code, branch `claude/office-redesign`)
+
+- **Owner request:**
+  - a central conference room reachable without going through other rooms;
+  - a server room behind a long hallway and a locked door;
+  - a fun break room with games;
+  - richer rooms;
+  - employees who show they are idle by doing something in their own room;
+  - everyone happy.
+- **Routing:**
+  - Hall areas (`HALLS`) join each other. Doors exist only between a room and a hall.
+  - There are two walk grids, public and badge. The locked door is open only in the badge grid, and `findPath(p, q, key)` picks one.
+  - **Bug the new test caught:** the conference room has three doors, so the first version routed CEO to Risk straight through it. Routes are now limited to halls plus their own start and goal rooms (`ZONE` per cell).
+  - **Mutation check:** unlocking the door fails `test_server_room_is_locked_to_badge_holders`.
+- **Idle and mood rules:**
+  - Idle is derived from real message times. Replayed history uses each message's own timestamp, so a page load does not show stale work as current.
+  - Mood comes only from staff-meeting reports ("Need: nothing" or not).
+- **Tests:** routing tests now cover 1,089 routes and check:
+  - no wall crossings and no passing through other rooms;
+  - everyone except badge holders locked out;
+  - hobby and game spots inside their rooms and reachable.
+
+  Full suite OK.
+- **Checks:** staged headless screenshots (working, idle, game break), plus a live container. Real meeting needs showed **!** on Oracle and Newton. No page errors, 0 server tracebacks. A real-browser check is still left to the owner.
