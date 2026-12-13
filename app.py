@@ -1,4 +1,5 @@
 import json, os, re, threading, time, logging
+from datetime import datetime, timezone
 from collections import deque
 from urllib.parse import parse_qs, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -8,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from engine import COINS, initial, step, event
 from execution import ExecutionConfig
 from marketdata import attach_rules, parse_book, parse_product
+from research import ResearchGateway, publish_items
 from protocol import ROLES, MessageBus, ProtocolError, messages_from_journal
 from storage import iter_ledger, load as load_state, save as save_state
 from websocket_feed import CoinbaseWebSocketFeed
@@ -17,6 +19,7 @@ DB=Path(os.getenv('PENNY_DB','data/penny.sqlite3')); DB.parent.mkdir(parents=Tru
 LOCK=threading.Lock(); INTERVAL=max(15,int(os.getenv('PENNY_INTERVAL','30')))
 FEED=CoinbaseWebSocketFeed(); STOP=threading.Event(); BUS=MessageBus(500)
 MESSAGE_ID=re.compile(r'^msg-[0-9]{12}$'); RECORD_ID=re.compile(r'^ledger-[0-9]{20}$'); REBUILD_RECORDS=2000
+RESEARCH_ENABLED=os.getenv('PENNY_RESEARCH','0')=='1'; GATEWAY=ResearchGateway()
 CONFIG=ExecutionConfig(fee_rate=os.getenv('PENNY_FEE_RATE','0.006'),slippage_rate=os.getenv('PENNY_SLIPPAGE_RATE','0.001'),max_quote_age_seconds=int(os.getenv('PENNY_MAX_QUOTE_AGE','90')))
 def load(): return load_state(DB,initial)
 def save(s): save_state(DB,s)
@@ -50,6 +53,14 @@ def messages_api(url, bus=None):
     if decision is not None and not RECORD_ID.match(decision): return 400,{'error':'decision must be a ledger record id'}
     if not limit.isdigit() or not 1<=int(limit)<=500: return 400,{'error':'limit must be 1-500'}
     return 200,{'messages':bus.history(sender=sender,decision_id=decision,limit=int(limit))}
+def research_worker(gateway=None, bus=None, stop=None):
+    # Opt-in only. Research becomes Oracle messages; it never reaches the engine or risk gate.
+    gateway=gateway or GATEWAY; stop=stop or STOP
+    while not stop.is_set():
+        try:
+            now=datetime.now(timezone.utc); publish_items(gateway.poll(now),bus or BUS,now.isoformat())
+        except Exception: logging.exception('research cycle failed')
+        stop.wait(60)
 def worker():
     rules={}; cycles=0
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -76,6 +87,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(json.dumps(s).encode()); return
         if urlsplit(self.path).path in ('/api/messages','/api/messages/thread'):
             code,body=messages_api(self.path); self.send(json.dumps(body).encode(),code=code); return
+        if self.path=='/api/research':
+            self.send(json.dumps({'enabled':RESEARCH_ENABLED,'sources':GATEWAY.status()}).encode()); return
         if self.path=='/': self.send((ROOT/'web/index.html').read_bytes(),'text/html; charset=utf-8'); return
         self.send(b'Not found','text/plain',404)
     def do_POST(self):
@@ -89,5 +102,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send(b'{"ok":true}')
 if __name__=='__main__':
     logging.basicConfig(level=logging.INFO); rebuild_bus(); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
+    if RESEARCH_ENABLED: threading.Thread(target=research_worker,daemon=True).start()
     try: ThreadingHTTPServer((os.getenv('PENNY_BIND','127.0.0.1'),8080),Handler).serve_forever()
     finally: STOP.set()

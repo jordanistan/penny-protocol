@@ -46,6 +46,10 @@ python3 storage.py --db data/penny.sqlite3 > penny-ledger.jsonl
 
 Each engine cycle's ledger records are translated into structured employee messages (see [Agent profiles](docs/AGENT-PROFILES.md)). Every message cites the ledger record it came from, and only deterministic code can produce Guardian verdicts or Ace executions. The office shows a **Decision threads** panel: click a desk to filter by employee, or click a message to trace its reply chain (for example Newton analysis → Guardian verdict → Ace fill). Read-only JSON is available at `/api/messages?sender=Guardian&decision=<ledger id>&limit=50` and `/api/messages/thread?id=<message id>`. The last 500 messages are kept in memory and rebuilt from the most recent 2,000 ledger records on restart.
 
+## Optional research (Oracle)
+
+Off by default. Set `PENNY_RESEARCH: "1"` in `compose.yaml` (or `PENNY_RESEARCH=1` for `python3 app.py`) to let Oracle read four fixed official feeds: Federal Reserve press releases, Coinbase Status incident history, the Ethereum Foundation blog and Bitcoin Core project news. Each source is fetched at most every 15 minutes. Items from the last 7 days appear as Oracle observations citing the article link and its publication time. Undated, future-dated, off-site or instruction-like items are counted and withheld. Research is informational only: it does not influence the trading engine or Guardian. Source health is at `/api/research`.
+
 ## Performance and risk metrics
 
 Summarize any ledger JSONL (the `storage.py` export or a replay `--ledger-output` file) without modifying it:

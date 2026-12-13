@@ -27,7 +27,7 @@
 - [ ] Guardian: independent deterministic risk gate; Ace: paper fills only
 - [ ] Architect: candidate testing in isolated workspace; Penny: team coordination and compounding
 - [ ] Optional shared small local model (Ollama or compatible adapter), one inference queue, bounded context and token budgets
-- [ ] Read-only research tool with egress allowlist, no credentials, no arbitrary fetch targets, sanitized sources and prompt-injection tests
+- [x] Read-only research tool with egress allowlist, no credentials, no arbitrary fetch targets, sanitized sources and prompt-injection tests (`research.py`, opt-in)
 - [ ] Each agent has bounded memory, personality and observable work; no fabricated reports; explicit idle state
 - [ ] Strategy promotion requires human approval and out-of-sample evidence
 

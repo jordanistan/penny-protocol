@@ -82,5 +82,28 @@ class AppMessageTests(unittest.TestCase):
                           "record_id": "ledger-1", "payload": {}}], self.bus)
 
 
+    def test_research_worker_posts_oracle_messages_and_survives_errors(self):
+        import threading
+        from research import Item
+        stop = threading.Event()
+
+        class Gateway:
+            calls = 0
+
+            def poll(self, now):
+                Gateway.calls += 1
+                if Gateway.calls == 1:
+                    raise RuntimeError("simulated fault")
+                stop.set()
+                return [Item("fed", "Fixture headline", "https://www.federalreserve.gov/x.htm",
+                             "2026-12-11T19:00:00+00:00", False)]
+        stop_wait = stop.wait
+        stop.wait = lambda timeout: stop_wait(0)
+        with self.assertLogs(level="ERROR"):
+            app.research_worker(Gateway(), self.bus, stop)
+        messages = self.bus.history()
+        self.assertEqual([(m["sender"], m["kind"]) for m in messages], [("Oracle", "OBSERVATION")])
+        self.assertFalse(app.RESEARCH_ENABLED)  # opt-in only; default off
+
 if __name__ == "__main__":
     unittest.main()

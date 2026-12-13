@@ -99,7 +99,7 @@ class Evidence:
     def __post_init__(self):
         if self.type not in EVIDENCE_TYPES:
             raise ProtocolError(f"evidence type must be one of {EVIDENCE_TYPES}")
-        object.__setattr__(self, "reference", _text(self.reference, "evidence reference", 120))
+        object.__setattr__(self, "reference", _text(self.reference, "evidence reference", 300))
         object.__setattr__(self, "observed_at", _time(self.observed_at, "evidence observed_at"))
         object.__setattr__(self, "detail", _text(self.detail, "evidence detail", required=False) or "")
 

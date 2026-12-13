@@ -5,6 +5,8 @@ services:
     volumes: ["ledger:/app/data"]
     environment:
       PENNY_INTERVAL: "30"
+      # Set to "1" to let Oracle read the fixed official RSS allowlist in research.py.
+      PENNY_RESEARCH: "0"
     mem_limit: 256m
     cpus: 0.5
     read_only: true

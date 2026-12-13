@@ -3,7 +3,7 @@
 Shared state for the next coding agent (Claude Code or Codex). Update at the end of every task.
 
 ## Last completed task
-Structured agent message protocol, wired into `app.py`, API and UI; storage connection-close fix — Claude Code, 2026-12-12, branch `claude/agent-protocol` (stacked on `claude/risk-metrics`).
+Opt-in read-only research gateway for Oracle (`research.py`), on top of the agent message protocol wired into `app.py`/API/UI — Claude Code, 2026-12-12, branch `claude/agent-protocol` (stacked on `claude/risk-metrics`).
 Previous: ledger performance and risk metrics (`metrics.py`) on `claude/risk-metrics`.
 
 ## Branches
@@ -16,14 +16,14 @@ Previous: ledger performance and risk metrics (`metrics.py`) on `claude/risk-met
 Milestone 0 done except owner-machine Docker verification. Milestone 1: ledger, WebSocket, replay, execution model, benchmarks (Codex, uncommitted), metrics (this branch) done. Remaining: walk-forward/splits, calibrated probabilities, replay/outage integration tests. Milestone 2: message protocol and journal-to-conversation translator done and live in `app.py`, `/api/messages` and the Decision threads UI panel. Milestones 3–4 not started.
 
 ## Modified files
-`claude/agent-protocol`: `protocol.py` (new), `tests/test_protocol.py` (new), `tests/test_app_messages.py` (new), `app.py`, `storage.py`, `tests/test_storage.py`, `web/index.html`, `Dockerfile`, `README.md`, `docs/AGENT-PROFILES.md` (new), `docs/ROADMAP.md`, `docs/DEVLOG.md`, `docs/HANDOFF.md`.
+`claude/agent-protocol`: `research.py` (new), `tests/test_research.py` (new), `compose.yaml`, `SECURITY.md`, `protocol.py` (new), `tests/test_protocol.py` (new), `tests/test_app_messages.py` (new), `app.py`, `storage.py`, `tests/test_storage.py`, `web/index.html`, `Dockerfile`, `README.md`, `docs/AGENT-PROFILES.md` (new), `docs/ROADMAP.md`, `docs/DEVLOG.md`, `docs/HANDOFF.md`.
 `claude/risk-metrics`: `metrics.py` (new), `tests/test_metrics.py` (new), `README.md`, `docs/ROADMAP.md`, `docs/DEVLOG.md`, `docs/HANDOFF.md` (new).
 
 ## Tests
-`python3 -m unittest discover -s tests -v` — 83 passed on `claude/agent-protocol`; 61 on `claude/risk-metrics`.
+`python3 -m unittest discover -s tests -v` — 103 passed on `claude/agent-protocol`; 61 on `claude/risk-metrics`.
 
 ## Merge notes
-`docs/DEVLOG.md` will conflict trivially with Codex's appended benchmark section: keep both sections. `Dockerfile` COPY line conflicts with Codex's (it adds `benchmarks.py`, this adds `protocol.py`): keep both files. `README.md` and `docs/ROADMAP.md` edits touch different lines from Codex's changes. `metrics.py` is not copied into the Docker image (offline analysis tool).
+`docs/DEVLOG.md` will conflict trivially with Codex's appended benchmark section: keep both sections. `Dockerfile` COPY line conflicts with Codex's (it adds `benchmarks.py`, this adds `protocol.py research.py`): keep both files. `README.md` and `docs/ROADMAP.md` edits touch different lines from Codex's changes. `metrics.py` is not copied into the Docker image (offline analysis tool).
 
 ## Known defects / limitations
 - Exposure is unweighted across marks. Sharpe/Sortino need operator-stated periods per year.
@@ -31,14 +31,16 @@ Milestone 0 done except owner-machine Docker verification. Milestone 1: ledger, 
 - Equity marks assume full position liquidates at best bid (pre-existing).
 
 ## Outstanding security concerns
-- No research gateway yet; SSRF/egress allowlist required before any agent fetches external content (see SECURITY.md).
+- Research gateway injection filter is a regex tripwire. Before any language model reads research text, add a model-side wrapper that delimits it as quoted data and schema-validates outputs (`Message.parse`).
+- SEC source excluded pending owner decision on declaring a contact in the User-Agent.
 - CI actions not pinned by SHA; no SBOM or dependency/container scanning yet (Milestone 4).
 
 ## Next recommended task
 1. Owner/Codex: commit benchmark work on `codex/m1-scientific-simulation`, then merge `claude/risk-metrics`.
 2. Walk-forward train/validation/test splits over replay frames, reusing `metrics.summarize_ledger` per window (Codex's planned next item; coordinate before starting).
 3. Surface metrics in replay summary and dashboard.
-4. Read-only research gateway (Oracle): fixed host allowlist, no redirects off-list, size/time budgets, sanitized text emitted only as `research` evidence.
+4. Optional shared local model adapter (Milestone 2): one inference queue, bounded context, outputs only via `Message.parse` (origin `model`), opt-in like research.
+5. Collapse repeated idle/report messages so the 500-message window covers longer periods.
 
 ## Instructions for the next agent
 Read AGENTS.md, this file, docs/ROADMAP.md and the tail of docs/DEVLOG.md. Check `git status` on every branch/worktree before editing; do not commit another agent's uncommitted files. Use `claude/<feature>` or `codex/<feature>` branches.
