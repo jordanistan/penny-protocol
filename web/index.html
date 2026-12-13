@@ -119,7 +119,7 @@ async function showThread(id){try{const r=await fetch('/api/messages/thread?id='
 async function refreshMessages(){if(document.hidden)return;try{const r=await fetch('/api/messages?limit=60',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();
  const seed=lastSeq===0;for(const m of d.messages){lastSender[m.message_id]=m.sender;if(m.sequence>lastSeq){react(m,seed||m.repeats>1);lastSeq=m.sequence}}
  $('messages').replaceChildren();d.messages.filter(m=>!selected||m.sender===selected).slice(-40).reverse().forEach(m=>msgLine($('messages'),m,true))}catch(e){$('messages').textContent='Messages unavailable.'}}
-async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('offline');const s=await r.json();paused=s.paused;halted=!!s.halted;
+async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('/api/state',{cache:'no-store'});if(r.status===503){$('status').textContent='STORAGE UNAVAILABLE (disk full or unwritable): simulation paused, no trades until it recovers';return}if(!r.ok)throw Error('offline');const s=await r.json();paused=s.paused;halted=!!s.halted;
  $('toggle').textContent=paused?'Resume entries':'Pause new entries';$('status').textContent=s.status+' · '+s.source+' · cycle '+s.tick+' · '+(halted?'EMERGENCY STOP':paused?'entries paused':'entries enabled');
  $('equity').textContent=usd(s.equity);$('cash').textContent=usd(s.cash);$('ret').textContent=pct(Number(s.equity)/100-1);$('pos').textContent=Object.keys(s.positions).length;$('tick').textContent=s.tick;
  $('dd').textContent=pct(s.progress?s.progress.worst_drawdown:0);

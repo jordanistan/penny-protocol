@@ -14,8 +14,12 @@ LEDGER_KINDS = ("decision", "order", "fill", "equity")
 
 def connect(path):
     connection = sqlite3.connect(path)
-    connection.execute("PRAGMA journal_mode=WAL")
-    migrate(connection)
+    try:
+        connection.execute("PRAGMA journal_mode=WAL")
+        migrate(connection)
+    except BaseException:
+        connection.close()  # e.g. disk full: do not leak the half-opened handle
+        raise
     return connection
 
 
