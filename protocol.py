@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal as D, InvalidOperation
 
-ROLES = ("Scout", "Oracle", "Newton", "Sage", "Guardian", "Ace", "Architect", "Penny")
+ROLES = ("Scout", "Oracle", "Newton", "Sage", "Guardian", "Ace", "Architect", "Penny", "Hex")
 KINDS = ("OBSERVATION", "ANALYSIS", "PROPOSAL", "CHALLENGE", "VERDICT", "EXECUTION", "REPORT", "IDLE")
 ORIGINS = ("deterministic", "model")
 VERDICTS = ("APPROVE", "REJECT", "ABSTAIN")
@@ -28,6 +28,8 @@ PERMISSIONS = {
     "Ace": {"EXECUTION", "REPORT", "IDLE"},
     "Architect": {"ANALYSIS", "CHALLENGE", "REPORT", "IDLE"},
     "Penny": {"REPORT", "CHALLENGE", "IDLE"},
+    # Red team: reports and challenges only; it can never approve, execute or propose.
+    "Hex": {"REPORT", "CHALLENGE", "IDLE"},
 }
 MODEL_FORBIDDEN_KINDS = {"VERDICT", "EXECUTION"}
 MAX_SUMMARY = 280

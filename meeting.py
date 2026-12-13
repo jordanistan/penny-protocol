@@ -17,9 +17,9 @@ DUTIES = (
     ("paper execution", "Ace"),
     ("testing, sandboxes and reports", "Architect"),
     ("company oversight", "Penny"),
-    ("continuous adversarial testing of our own defences", None),
+    ("continuous adversarial testing of our own defences", "Hex"),
 )
-MEETING_ORDER = ("Scout", "Oracle", "Newton", "Sage", "Guardian", "Ace", "Architect")
+MEETING_ORDER = ("Scout", "Oracle", "Newton", "Sage", "Guardian", "Ace", "Architect", "Hex")
 
 
 def _pct(value):
@@ -71,6 +71,13 @@ def roll_call(state, context, limits):
     rows.append(("Architect", "run sandboxes, tests and reports",
                  "storage healthy" if storage.get("ok") else f"storage failing: {storage.get('error')}",
                  architect_needs))
+    sweep = context.get("redteam")
+    if not sweep:
+        hex_row = ("first security sweep has not run yet", [])
+    else:
+        hex_row = (f"last sweep: {sweep['held']} of {sweep['total']} defences held",
+                   [f"owner: fix the failing {probe} defence ({target})" for probe, target in sweep["failed"]])
+    rows.append(("Hex", "attack our own defences offline and report what breaks", *hex_row))
     return rows
 
 
@@ -103,7 +110,7 @@ def hold_meeting(state, context, limits, bus, now_iso, reason="scheduled"):
                   if gaps else "Staffing: every duty is covered."))
     posted.append(bus.post(Message("Penny", "REPORT", now_iso, closing[:280], evidence=evidence("Penny"),
                                    data={"meeting": meeting, "turn": str(len(MEETING_ORDER) + 1),
-                                         "open_items": str(len(needs)), "staffing_gaps": "; ".join(gaps)[:200],
+                                         "open_items": str(len(needs)), "staffing_gaps": "; ".join(gaps)[:200] or "none",
                                          "say": closing[:200]},
                                    in_reply_to=call)))
     return posted

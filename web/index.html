@@ -51,12 +51,13 @@ const ROOMS=[
  {id:'break',name:'Break room',x:360,y:180,w:120,h:90,floor:'#2c3324'}];
 const R=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
 const STAFF={Scout:['Market intelligence','intel','#3CBCFC'],Oracle:['Research','lab','#00E8D8'],Newton:['Mathematics','math','#CC88FC'],Sage:['Strategy','strat','#F478FC'],
- Guardian:['Risk & veto','risk','#FC9838'],Ace:['Paper execution','floor','#58F898'],Architect:['Engineering & QA','eng','#BCBCBC'],Penny:['CEO','ceo','#F0BC3C']};
+ Guardian:['Risk & veto','risk','#FC9838'],Ace:['Paper execution','floor','#58F898'],Architect:['Engineering & QA','eng','#BCBCBC'],Penny:['CEO','ceo','#F0BC3C'],Hex:['Red team','server','#D82800']};
+const DESK_X={Hex:86};  // Hex's desk sits beside the server racks, not in the middle of the room
 const order=Object.keys(STAFF);const agents={};const lastSender={};
-order.forEach((name,i)=>{const [role,room,color]=STAFF[name];const r=R[room];const desk={x:r.x+r.w/2-14,y:r.y+r.h/2+4};
+order.forEach((name,i)=>{const [role,room,color]=STAFF[name];const r=R[room];const desk={x:r.x+(DESK_X[name]??r.w/2)-14,y:r.y+r.h/2+4};
  agents[name]={name,role,room,color,desk,x:desk.x,y:desk.y,tx:desk.x,ty:desk.y,activity:'Waiting for the first market cycle',bubble:'',bubbleUntil:0,bubbleColor:'#fff',typing:false,jumpUntil:0,phase:i}});
 // <office-paths> Pure layout and routing (no DOM); tests/test_office_paths.py runs this block in Node.
-function spot(room,slot){const r=R[room];const cols=Math.max(1,Math.floor((r.w-20)/24));return {x:r.x+12+(slot%cols)*24,y:r.y+16+Math.floor(slot/cols)*30}}
+function spot(room,slot){const r=R[room];const cols=Math.max(1,Math.floor((r.w-28)/22)+1);return {x:r.x+12+(slot%cols)*22,y:r.y+16+Math.floor(slot/cols)*30}}
 // A doorway in every shared wall, so every room is reachable without crossing walls. Top-wall doors sit at the
 // right end of the wall, clear of the room's name on the left.
 const DOORS=[];for(const a of ROOMS)for(const b of ROOMS){
@@ -90,7 +91,7 @@ function goto(a,p){a.tx=p.x;a.ty=p.y;a.path=[];if(reduceMotion){a.x=p.x;a.y=p.y;
  if(route)a.path=route.map(w=>({x:w.x-FEET.x,y:w.y-FEET.y}))}
 function say(a,msg,color,ms,delay){a.bubble=String(msg).slice(0,200);a.bubbleShape=[26,3];a.bubbleColor=TONE[color]||P.w;const now=performance.now();a.bubbleFrom=delay?now+delay:0;a.bubbleUntil=now+(delay||0)+(ms||6000)}
 // Staff meeting: everyone walks to the conference room, speaks in turn, then returns to their desk.
-const TURN_MS=4500,MEETING_TURNS=9;
+const TURN_MS=4500,MEETING_TURNS=order.length+1;  // Penny's call, one turn per employee, Penny's close
 function attendMeeting(a,m,quiet){const turn=Number(m.data.turn)||0;a.activity='In the staff meeting';a.typing=false;goto(a,spot('conf',order.indexOf(a.name)));
  a.returnAt=performance.now()+MEETING_TURNS*TURN_MS+3000;if(turn===0)for(const b of Object.values(agents))if(b!==a){b.activity='Heading to the staff meeting';goto(b,spot('conf',order.indexOf(b.name)));b.returnAt=a.returnAt}
  if(!quiet){say(a,m.data.say||m.summary,a.name==='Penny'?'#e3d37b':'#dbe6ee',TURN_MS-300,turn*TURN_MS);a.bubbleShape=[34,5]}renderRoster()}
@@ -124,7 +125,7 @@ const THEME={ceo:['CEO OFFICE','carpet',P.vio,P.ind],lab:['RESEARCH LAB','tile',
  strat:['STRATEGY','carpet',P.plum,P.vio],break:['BREAK ROOM','check',P.navy,P.dg]};
 const LOOK={Penny:[P.gold,P.olive,P.crimson,P.cream],Scout:[P.sky,'#0070EC',P.brn,P.rust],Oracle:[P.cyan,'#008088',P.dg,'#FCBCB0'],
  Newton:[P.lilac,'#8000F0',P.w,'#FCBCB0'],Sage:[P.pink,'#BC00BC',P.mar,P.cream],Guardian:[P.orange,P.rust,P.brn,'#FCBCB0'],
- Ace:[P.mint,P.leaf,P.gold,P.cream],Architect:[P.lg,P.dg,P.olive,P.rust]};
+ Ace:[P.mint,P.leaf,P.gold,P.cream],Architect:[P.lg,P.dg,P.olive,P.rust],Hex:[P.red,P.crimson,P.navy,'#FCBCB0']};
 // Speech colors from the message type, mapped onto the NES palette.
 const TONE={'#75e6ad':P.mint,'#f3bc71':P.orange,'#e3d37b':P.gold,'#dbe6ee':P.w,'#bca4ff':P.lilac,'#6fd6e4':P.sky};
 const FONT={" ": "00000000000000", "A": "0E11111F111111", "B": "1E11111E11111E", "C": "0E11101010110E", "D": "1E11111111111E", "E": "1F10101E10101F", "F": "1F10101E101010", "G": "0E11101711110F", "H": "1111111F111111", "I": "0E04040404040E", "J": "0702020202120C", "K": "11121418141211", "L": "1010101010101F", "M": "111B1515111111", "N": "11111915131111", "O": "0E11111111110E", "P": "1E11111E101010", "Q": "0E11111115120D", "R": "1E11111E141211", "S": "0F10100E01011E", "T": "1F040404040404", "U": "1111111111110E", "V": "11111111110A04", "W": "1111111515150A", "X": "11110A040A1111", "Y": "11110A04040404", "Z": "1F01020408101F", "0": "0E11131519110E", "1": "040C040404040E", "2": "0E11010204081F", "3": "1E01010E01011E", "4": "02060A121F0202", "5": "1F101E0101110E", "6": "0E10101E11110E", "7": "1F010204080808", "8": "0E11110E11110E", "9": "0E11110F01010E", ".": "00000000000C0C", ",": "000000000C0408", ":": "000C0C000C0C00", ";": "000C0C000C0408", "!": "04040404040004", "?": "0E110102040004", "'": "04040800000000", "\"": "0A0A0000000000", "-": "0000001F000000", "+": "0004041F040400", "=": "00001F001F0000", "/": "01010204081010", "(": "02040808080402", ")": "08040202020408", "$": "040F140E051E04", "%": "18190204081303", "&": "0C12140815120D", "#": "0A0A1F0A1F0A0A", "*": "0004150E150400", "<": "02040810080402", ">": "08040201020408", "_": "0000000000001F", "@": "0E11171517100E", "[": "0E08080808080E", "]": "0E02020202020E", "|": "04040404040404", "×": "00110A040A1100", "✓": "00000102140800", "…": "00000000000015", "·": "00000004000000"};
@@ -174,10 +175,10 @@ function drawScenery(lv){const c=(scenery=scenery||Object.assign(document.create
  for(const d of DOORS){if(d.vertical){px(d.x-2,d.y-8,4,16,P.olive,c);px(d.x-2,d.y-9,4,1,P.k,c);px(d.x-2,d.y+8,4,1,P.k,c)}
   else{px(d.x-8,d.y-2,16,14,P.brn,c);px(d.x-7,d.y-2,14,13,P.olive,c);px(d.x-9,d.y-2,1,14,P.k,c);px(d.x+8,d.y-2,1,14,P.k,c)}}
  for(const r of ROOMS)shadowText(c,THEME[r.id][0],r.x+4,r.y+2,P.w);
- const s=R.server;for(let i=0;i<4;i++){const x=s.x+12+i*26;px(x-1,s.y+23,18,54,P.k,c);px(x,s.y+24,16,52,P.dg,c);for(let j=0;j<6;j++)px(x+2,s.y+27+j*8,12,5,P.k,c)}
+ const s=R.server;for(let i=0;i<2;i++){const x=s.x+12+i*26;px(x-1,s.y+23,18,54,P.k,c);px(x,s.y+24,16,52,P.dg,c);for(let j=0;j<6;j++)px(x+2,s.y+27+j*8,12,5,P.k,c)}
  const m=R.math;px(m.x+50,m.y+16,66,16,P.k,c);px(m.x+51,m.y+17,64,14,P.w,c);text(c,'EV=PG-QL-C',m.x+54,m.y+20,P.blue);px(m.x+52,m.y+32,2,5,P.dg,c);px(m.x+112,m.y+32,2,5,P.dg,c);
  const f=R.floor;px(f.x+7,f.y+15,166,12,P.dg,c);px(f.x+8,f.y+16,164,10,P.k,c);
- const cf=R.conf;px(cf.x+39,cf.y+45,102,28,P.k,c);px(cf.x+40,cf.y+46,100,22,P.rust,c);px(cf.x+40,cf.y+68,100,4,P.mar,c);for(let i=0;i<5;i++)px(cf.x+46+i*20,cf.y+48,8,1,P.orange,c);
+ const cf=R.conf;px(cf.x+55,cf.y+45,102,28,P.k,c);px(cf.x+56,cf.y+46,100,22,P.rust,c);px(cf.x+56,cf.y+68,100,4,P.mar,c);for(let i=0;i<5;i++)px(cf.x+62+i*20,cf.y+48,8,1,P.orange,c);
  const b=R.break;px(b.x+11,b.y+21,16,22,P.k,c);px(b.x+12,b.y+22,14,20,P.lg,c);px(b.x+14,b.y+25,10,6,P.k,c);px(b.x+16,b.y+34,6,5,P.w,c);
  px(b.x+69,b.y+51,38,17,P.k,c);px(b.x+70,b.y+52,36,8,'#A80010',c);px(b.x+70,b.y+60,36,7,'#E40058',c);px(b.x+87,b.y+60,1,7,'#A80010',c);
  const plant=(x,y)=>{px(x+1,y+10,8,6,P.k,c);px(x+2,y+11,6,4,P.rust,c);px(x,y,10,10,P.k,c);px(x+1,y+1,8,8,P.leaf,c);px(x+3,y+3,2,2,P.mint,c)};
@@ -213,7 +214,7 @@ function frame(t){rafId=null;if(document.hidden)return;if(t-lastFrame>=frameGap(
   if(dist<=budget){a.x=w.x;a.y=w.y;budget-=dist;if(a.path&&a.path.length)a.path.shift();else break}else{a.x+=dx/dist*budget;a.y+=dy/dist*budget;budget=0}}}
  for(const a of Object.values(agents))if(a.returnAt&&t>a.returnAt){a.returnAt=0;a.activity='Back at the desk after the staff meeting';goto(a,a.desk);renderRoster()}
  if(sceneryLevel!==level)drawScenery(level);ctx.drawImage(scenery,0,0);
- const s=R.server;for(let i=0;i<4;i++)for(let j=0;j<6;j++){const on=Math.floor(t/250+i+j)%3;px(s.x+15+i*26,s.y+29+j*8,2,1,on?P.mint:P.leaf);px(s.x+19+i*26,s.y+29+j*8,2,1,on%2?P.red:P.mar)}
+ const s=R.server;for(let i=0;i<2;i++)for(let j=0;j<6;j++){const on=Math.floor(t/250+i+j)%3;px(s.x+15+i*26,s.y+29+j*8,2,1,on?P.mint:P.leaf);px(s.x+19+i*26,s.y+29+j*8,2,1,on%2?P.red:P.mar)}
  const f=R.floor;for(let i=0;i<10;i++)px(f.x+12+i*16,f.y+18+((i*7+Math.floor(t/400))%5),10,2,i%3?P.mint:P.red);
  const things=Object.values(agents).map(a=>({y:a.y+20,draw:()=>drawAgent(a,t)})).concat(Object.values(agents).map(a=>({y:a.desk.y+20.5,draw:()=>drawDesk(a,t)})));
  things.sort((p,q)=>p.y-q.y).forEach(o=>o.draw());drawPlates();Object.values(agents).forEach(a=>drawBubble(a,t));

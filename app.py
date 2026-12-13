@@ -12,6 +12,7 @@ from marketdata import attach_rules, parse_book, parse_product
 import competition as comp_mod
 import progression
 import meeting as meeting_mod
+import redteam
 from guardian import DEFAULT_LIMITS
 from protocol import Evidence, Message
 from inference import InferenceError, InferenceService, ReviewScheduler, validate_endpoint
@@ -117,6 +118,34 @@ def announce(records, earned, bus=None):
         (bus or BUS).post(Message('Penny','REPORT',marks[-1]['occurred_at'],
             (f'Company level reached: {title}.' if kind=='level' else f'Achievement earned: {title}.')+' A game milestone, not a forecast.',
             evidence=(Evidence('ledger',marks[-1]['record_id'],marks[-1]['occurred_at'],'equity mark'),),data={'milestone':title}))
+def allowed_origin(origin, host):
+    # Controls accept only same-origin requests from the loopback dashboard (blocks CSRF and DNS rebinding).
+    return host in ('localhost:8080','127.0.0.1:8080') and origin==f'http://{host}'
+def probe_control_origin():
+    attacks={'cross-site page':('http://evil.example','localhost:8080'),'DNS rebinding':('http://evil.example:8080','evil.example:8080'),
+             'missing origin':('','localhost:8080'),'origin/host mismatch':('http://127.0.0.1:8080','localhost:8080'),'other port':('http://localhost:9999','localhost:9999')}
+    leaked=[n for n,(o,h) in attacks.items() if allowed_origin(o,h)]
+    if not allowed_origin('http://localhost:8080','localhost:8080'): return False,'probe is invalid: the real dashboard was refused'
+    return not leaked,(f"accepted: {', '.join(leaked)}" if leaked else f'refused all {len(attacks)} forged control requests')
+def probe_api_parameters():
+    attacks=['/api/messages?limit=999999','/api/messages?limit=-1','/api/messages?sender=Mallory','/api/messages?sender=Hex&sender=Penny',
+             '/api/messages?decision=../../etc/passwd','/api/messages/thread?id=msg-1%27%20OR%201=1','/api/messages?unknown=1']
+    leaked=[a for a in attacks if messages_api(a,MessageBus())[0]!=400]
+    return not leaked,(f'accepted: {leaked}' if leaked else f'rejected all {len(attacks)} malformed API queries')
+APP_PROBES=(redteam.Probe('control-origin','Penny','forged control requests (CSRF, DNS rebinding)',probe_control_origin),
+            redteam.Probe('api-parameters','Architect','malformed and injected API query parameters',probe_api_parameters))
+REDTEAM_EVERY=120; LAST_SWEEP={'at':None,'results':[]}
+def security_sweep(now, bus=None):
+    # Hex's sweep: offline probes of our own defences. Results are reported; nothing is changed.
+    results=redteam.run_sweep(redteam.CORE_PROBES+APP_PROBES)
+    LAST_SWEEP.update(at=now.isoformat(),results=results)
+    redteam.publish_sweep(results,bus or BUS,now.isoformat())
+    return results
+def sweep_summary():
+    results=LAST_SWEEP['results']
+    if not results: return None
+    failed=[(r['probe'],r['target']) for r in results if not r['held']]
+    return {'held':len(results)-len(failed),'total':len(results),'failed':failed}
 def meeting_context(s, now):
     quotes=s.get('quotes') or {}
     rows=comp_mod.leaderboard(s['competition']) if s.get('competition') else []
@@ -124,7 +153,7 @@ def meeting_context(s, now):
     return {'source':s.get('source') or 'no feed yet','fresh':len(comp_mod.fresh_quotes(quotes,now,CONFIG)),'total':len(COINS),
             'research_enabled':RESEARCH_ENABLED,'research':GATEWAY.status(),'model':MODEL.stats() if MODEL else None,
             'storage':STORAGE.status(),'leader':candidates[0] if candidates else None,
-            'eligible':[r['strategy'] for r in candidates if comp_mod.promotion_report(r,rows)['eligible']]}
+            'eligible':[r['strategy'] for r in candidates if comp_mod.promotion_report(r,rows)['eligible']],'redteam':sweep_summary()}
 def staff_meeting(s, now, bus=None, reason='called by the owner'):
     return meeting_mod.hold_meeting(s,meeting_context(s,now),DEFAULT_LIMITS,bus or BUS,now.isoformat(),reason)
 def meeting_due(s, now):
@@ -171,6 +200,7 @@ def worker():
                 with LOCK:
                     s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); meet=meeting_due(s,now); save(s); STORAGE.ok(); publish(records); announce(records,earned)
                     feed_seen=scout_watch(feed_seen,source,len(comp_mod.fresh_quotes(quotes,now,CONFIG)),len(COINS),now)
+                    if cycles%REDTEAM_EVERY==0: security_sweep(now)
                     if meet: staff_meeting(s,now,reason='daily')
             except sqlite3.Error as exc: STORAGE.failed(exc)
             except Exception: logging.exception('worker cycle failed')
@@ -230,6 +260,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send(json.dumps(progression.summary(s.get('progress') or progression.new_progress(),s['peak'])).encode()); return
         if self.path=='/api/inference':
             self.send(json.dumps({'enabled':MODEL is not None,**(MODEL.stats() if MODEL else {})}).encode()); return
+        if self.path=='/api/redteam':
+            self.send(json.dumps({'at':LAST_SWEEP['at'],'results':LAST_SWEEP['results']}).encode()); return
         if self.path=='/api/research':
             self.send(json.dumps({'enabled':RESEARCH_ENABLED,'sources':GATEWAY.status()}).encode()); return
         if self.path=='/': self.send((ROOT/'web/index.html').read_bytes(),'text/html; charset=utf-8'); return
@@ -237,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
     def route_post(self):
         # Local-only, reject cross-origin browser requests; no order endpoints.
         origin=self.headers.get('Origin',''); host=self.headers.get('Host','')
-        if origin!=f'http://{host}' or host not in ('localhost:8080','127.0.0.1:8080'):
+        if not allowed_origin(origin,host):
             self.send(b'Forbidden','text/plain',403); return
         if self.path in ('/api/pause','/api/resume'):
             with LOCK:

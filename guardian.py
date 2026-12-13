@@ -23,6 +23,24 @@ class RiskLimits:
 DEFAULT_LIMITS = RiskLimits()
 
 
+def quote_problem(quote):
+    """Why a quote cannot be traded on, or None. Never raises.
+
+    The feed parsers already reject these quotes; this check makes the risk gate and the
+    engine safe on their own (defence in depth, found by Hex's red-team sweep)."""
+    try:
+        bid, ask = D(str(quote["bid"])), D(str(quote["ask"]))
+    except (KeyError, TypeError, ValueError, ArithmeticError):
+        return "unreadable price"
+    if not (bid.is_finite() and ask.is_finite()):
+        return "non-finite price"
+    if bid <= 0 or ask <= 0:
+        return "non-positive price"
+    if bid > ask:
+        return "crossed book"
+    return None
+
+
 def entry_check(equity, cash, peak, day_start, positions, entries_today, quote, complete_feed, paused,
                 limits=DEFAULT_LIMITS, budget=None):
     """Return (approved_budget, None) or (None, reason). Order of checks is fixed."""
@@ -30,6 +48,9 @@ def entry_check(equity, cash, peak, day_start, positions, entries_today, quote, 
         return None, "operator paused entries"
     if not complete_feed:
         return None, "incomplete feed"
+    problem = quote_problem(quote)
+    if problem:
+        return None, f"invalid quote: {problem}"
     if equity <= day_start * (1 - limits.daily_loss_halt):
         return None, "daily loss halt"
     if equity <= peak * (1 - limits.drawdown_halt):

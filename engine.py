@@ -2,9 +2,10 @@
 from decimal import Decimal as D
 from datetime import datetime, timezone
 from execution import DEFAULT_CONFIG, buy_fill, sell_fill
+from guardian import quote_problem
 
 COINS = ('BTC-USD','ETH-USD','SOL-USD','LINK-USD','AVAX-USD')
-ROLES = {'Scout':'Market intelligence','Oracle':'Data reconnaissance','Newton':'Quantitative analysis','Sage':'Strategy','Guardian':'Risk','Ace':'Paper execution','Architect':'Quality assurance','Penny':'Portfolio management'}
+ROLES = {'Scout':'Market intelligence','Oracle':'Data reconnaissance','Newton':'Quantitative analysis','Sage':'Strategy','Guardian':'Risk','Ace':'Paper execution','Architect':'Quality assurance','Penny':'Portfolio management','Hex':'Red team'}
 def current_time(now=None):
     value=now if now is not None else datetime.now(timezone.utc)
     if value.tzinfo is None: raise ValueError('time must include a timezone')
@@ -52,7 +53,10 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG):
     s['tick']+=1
     fresh={}
     for coin,market in quotes.items():
-        observed=datetime.fromisoformat(market['time'].replace('Z','+00:00'))
+        # Unusable quotes are treated as missing (defence in depth; the feed parsers reject them first).
+        if quote_problem(market): continue
+        try: observed=datetime.fromisoformat(str(market['time']).replace('Z','+00:00'))
+        except (KeyError,ValueError): continue
         if observed.tzinfo is not None and D(0)<=D(str((now-observed.astimezone(timezone.utc)).total_seconds()))<=D(config.max_quote_age_seconds): fresh[coin]=market
     quotes=fresh
     s['execution_assumptions']=dict(fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),max_quote_age_seconds=config.max_quote_age_seconds)
