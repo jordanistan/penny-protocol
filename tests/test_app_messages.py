@@ -129,5 +129,71 @@ class AppMessageTests(unittest.TestCase):
         with self.assertLogs(level="ERROR"):
             self.assertIsNone(app.configure_model("http://u:p@127.0.0.1:11434", "m", self.bus))
 
+    def test_sandboxes_run_isolated_from_main_wallet_and_report(self):
+        from datetime import datetime, timezone
+        state = load(self.db, initial)
+        old = app.REPORT_EVERY
+        app.REPORT_EVERY = 12
+        try:
+            for price in ["100"] * 11 + ["101"]:
+                observed = quotes(price)
+                now = datetime.now(timezone.utc)
+                step(state, observed, now)
+                app.run_sandboxes(state, observed, now, self.bus)
+        finally:
+            app.REPORT_EVERY = old
+        save(self.db, state)
+        reloaded = load(self.db, initial)
+        self.assertEqual(reloaded["competition"]["ticks"], 12)
+        api = app.competition_api(reloaded)
+        self.assertEqual(len(api["leaderboard"]), 8)
+        self.assertTrue(all(not r["eligible"] for r in api["promotion"]))
+        self.assertEqual(len(state["positions"]), 1)  # main engine unaffected by sandbox entries
+        report = self.bus.history(sender="Architect")
+        self.assertEqual(len(report), 1)
+        self.assertIn("not evidence of an edge", report[0]["summary"])
+
+    def test_emergency_stop_blocks_all_simulated_orders_until_confirmed_resume(self):
+        from datetime import datetime, timezone
+        code, _ = app.control("/api/halt", {}, self.db, self.bus)
+        self.assertEqual(code, 200)
+        state = load(self.db, initial)
+        for price in ["100"] * 11 + ["101"]:
+            observed = quotes(price)
+            self.assertEqual(app.cycle(state, observed, datetime.now(timezone.utc), self.bus), [])
+        self.assertEqual(state["positions"], {})
+        self.assertNotIn("competition", state)
+        self.assertIn("EMERGENCY STOP", state["status"])
+        self.assertEqual(app.control("/api/resume-trading", {"confirm": "yes"}, self.db, self.bus)[0], 400)
+        self.assertEqual(app.control("/api/resume-trading", {"confirm": "RESUME"}, self.db, self.bus)[0], 200)
+        self.assertFalse(load(self.db, initial)["halted"])
+
+    def test_new_company_requires_confirmation_and_archives(self):
+        self.run_cycles()
+        self.assertEqual(app.control("/api/new-company", {}, self.db, self.bus)[0], 400)
+        self.assertTrue(self.db.exists())
+        code, body = app.control("/api/new-company", {"confirm": "NEW COMPANY"}, self.db, self.bus)
+        self.assertEqual(code, 200)
+        self.assertFalse(self.db.exists())
+        archived = self.db.parent / "archive" / body["archived"][0]
+        self.assertTrue(archived.exists())
+        from storage import iter_ledger
+        self.assertTrue(list(iter_ledger(archived)))
+        self.assertEqual(self.bus.history(), [])
+        self.assertEqual(load(self.db, initial)["cash"], "100")
+
+    def test_cycle_tracks_progress_and_announces_milestones(self):
+        from datetime import datetime, timezone
+        state = load(self.db, initial)
+        for price in ["100"] * 11 + ["101"]:
+            observed = quotes(price)
+            records = app.cycle(state, observed, datetime.now(timezone.utc), self.bus)
+            app.announce(records, state.pop("_milestones", []), self.bus)
+        self.assertEqual(state["progress"]["cycles"], 12)
+        self.assertIn("first_paper_trade", state["progress"]["achievements"])
+        penny = [m for m in self.bus.history(sender="Penny") if "Achievement" in m["summary"]]
+        self.assertEqual(len(penny), 1)
+        self.assertIn("not a forecast", penny[0]["summary"])
+
 if __name__ == "__main__":
     unittest.main()

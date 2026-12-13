@@ -83,11 +83,11 @@ def validate_endpoint(url, resolver=socket.getaddrinfo):
 def ollama_chat(base_url, model, messages, opener=None):
     body = json.dumps({"model": model, "messages": messages, "stream": False, "format": OUTPUT_SCHEMA,
                        "options": {"num_predict": MAX_OUTPUT_TOKENS, "temperature": 0.2}}).encode()
-    request = Request(f"{base_url}/api/chat", data=body, method="POST",
+    request = Request(f"{base_url}/api/chat", data=body, method="POST",  # nosec B310 - validated local endpoint
                       headers={"Content-Type": "application/json"})
     opener = opener or build_opener(_NoRedirect)
     try:
-        with opener.open(request, timeout=TIMEOUT_SECONDS) as response:
+        with opener.open(request, timeout=TIMEOUT_SECONDS) as response:  # nosec B310
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except InferenceError:
         raise

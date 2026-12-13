@@ -10,15 +10,22 @@ Install Docker with the Compose plugin, then:
 docker compose up --build -d
 ```
 
-Open <http://localhost:8080>. The container polls every 30 seconds; allow about six minutes of observations before a potential entry. The browser can be closed without stopping the backend. `docker compose logs -f` shows service logs. `docker compose down` stops it while preserving the ledger; `docker compose down -v` irreversibly resets the virtual wallet. Alternatively run `python3 app.py` from this directory (Python 3.12 recommended); no third-party Python packages are required. Stop the native server with Ctrl+C. Do not run multiple processes against the same ledger.
+Open <http://localhost:8080>. The container polls every 30 seconds; allow about six minutes of observations before a potential entry. The browser can be closed without stopping the backend. `docker compose logs -f` shows service logs. `docker compose down` stops it while preserving the ledger; `docker compose down -v` irreversibly deletes the ledger volume; prefer **New company…** in the UI, which archives it. Alternatively run `python3 app.py` from this directory (Python 3.12 recommended); no third-party Python packages are required. Stop the native server with Ctrl+C. Do not run multiple processes against the same ledger.
 
-## Implemented in v0.1
+## What is implemented
+
+- **Office game:** a canvas pixel office with 11 rooms and 8 employees who move, meet, take breaks and speak only in response to real engine, research and model messages. Click to inspect evidence and reply threads. It also has company levels and achievements, a strategy leaderboard, and controls for pause, emergency stop and new company.
+- **Agents:** structured messages with provenance, permissions enforced in code, opt-in research (Oracle) and an opt-in shared local model (reviewers only). See [Agent profiles](docs/AGENT-PROFILES.md).
+- **Science:** eight isolated sandbox strategies with benchmarks, walk-forward validation, uncertainty intervals, calibration scoring, risk metrics and a promotion checklist.
+- **Docs:** [Architecture](docs/ARCHITECTURE.md), [Strategies](docs/TRADING-STRATEGIES.md), [Research method](docs/QUANTITATIVE-RESEARCH.md), [Game design](docs/GAME-DESIGN.md), [Security architecture](docs/SECURITY-ARCHITECTURE.md), [Performance](docs/PERFORMANCE.md), [Testing](docs/TESTING.md), [Backlog](docs/BACKLOG.md), [Handoff](docs/HANDOFF.md).
+
+### Foundations (v0.1 and Milestone 1)
 
 - Persistent $100 paper wallet, simulated long-only buys/sells, Decimal accounting, equity curve and recent fills.
 - Public Coinbase Exchange batched WebSocket ticker with heartbeat/sequence monitoring (BTC, ETH, SOL, LINK, AVAX against USD), plus public level-one book fallback and product-rule metadata. No account, API keys or authenticated endpoints. [WebSocket documentation](https://docs.cdp.coinbase.com/exchange/websocket-feed/overview).
-- Eight named **rule-based roles**, animated desks, and live event messages tied to actual engine activity. These are not independent LLM agents yet.
+- Eight employees are deterministic roles; the optional local model can only add reviewed commentary.
 - No purchases, withdrawals, real order routes, leverage, or live-trading mode. Operator may pause new entries while exits continue.
-- SQLite snapshot persistence, loopback-only Docker publishing, non-root runtime, read-only root filesystem, CPU and memory ceilings. Hidden tabs skip refresh and pause CSS character animation.
+- SQLite snapshot persistence, loopback-only Docker publishing, non-root runtime, read-only root filesystem, CPU and memory ceilings. Hidden tabs skip polling and canvas rendering.
 - Transactional append-only SQLite records for decisions, simulated orders, fills and equity marks. Existing v0.1 databases migrate automatically.
 - Unit tests and GitHub Actions CI configuration.
 
@@ -29,6 +36,18 @@ A 12-sample momentum threshold of 0.8%, maximum quoted spread 0.3%, 10% of equit
 Paper fills use observed best bid/ask size only, round prices and quantities conservatively to public product increments, enforce the public minimum notional, and leave unfilled quantity open as a partial fill. They do not assume unobserved deeper liquidity. Displayed equity still marks a whole position at the best bid with modeled costs and is therefore an estimate, not a guaranteed liquidation value. Tax and latency modeling remain out of scope. The wallet compounds by using current equity for sizing, not by forcing daily returns. No validated odds or claimed profitable edge.
 
 The market adapter uses one small stdlib-only WebSocket thread and falls back to REST polling when all five fresh quotes are not available. Historical replay, out-of-sample validation, authentic multi-agent reasoning and news research are roadmap items. No risk-free strategy is assumed. Resource caps are configured, not measured usage.
+
+## Backup and restore
+
+Stop writes first (`docker compose stop`), then copy the database out of the volume:
+
+```sh
+docker compose cp penny:/app/data/penny.sqlite3 ./penny-backup.sqlite3   # backup
+docker compose cp ./penny-backup.sqlite3 penny:/app/data/penny.sqlite3   # restore
+docker compose start
+```
+
+For a portable, human-readable copy of the scientific record, export the append-only ledger as JSONL (`python3 storage.py --db penny-backup.sqlite3 > ledger.jsonl`). Archived companies live in `/app/data/archive/`.
 
 ## Tests
 
@@ -55,6 +74,27 @@ Off by default. Set `PENNY_RESEARCH: "1"` in `compose.yaml` (or `PENNY_RESEARCH=
 Off by default. Set `PENNY_MODEL_URL` (for example `http://127.0.0.1:11434`) and `PENNY_MODEL` to an Ollama-compatible server you run yourself. The URL must resolve to a loopback or private-network address, so prompts never leave your machine or Docker network; anything else disables the model. All employees share one worker and one queue (4 pending tasks, extra tasks dropped), with a 20,000-token hourly budget and 120 output tokens per reply.
 
 The model only comments. Newton reviews every Guardian approval; Sage reviews a rejection when its reason changes, at most once per 15 minutes. Replies appear in Decision threads labeled `model output`, carry the reviewed message's evidence, and must be a valid `ANALYSIS` or `CHALLENGE`. Model output can never approve, reject or execute trades, attach confidence, or reach the engine. Usage, latency, drops and rejected outputs are at `/api/inference`. A model running on the host is not reachable from the default container on `127.0.0.1`. Either run `python3 app.py` natively, or put the model in a Compose service on the same network and point `PENNY_MODEL_URL` at it.
+
+## Company progression and safety controls
+
+Levels follow the highest virtual equity reached and are never lost: The Garage ($100), The Startup ($250), The Trading Firm ($1,000), The Hedge Fund ($10,000), The Institution ($100,000), The Penny Empire ($1,000,000). These are game milestones, not expected returns. Each unlocks office items. Achievements reward discipline rather than activity: honest abstention during an outage, 1,000 cycles without trading, 100 Guardian rejections, a day with drawdown under 5%, capital preserved, and beating BTC buy-and-hold. Penny announces each one with ledger evidence. See `/api/progress`.
+
+Safety controls (loopback browser origin only):
+- `POST /api/halt` engages an **emergency stop**: no simulated orders of any kind, main or sandbox, until released.
+- `POST /api/resume-trading` with `{"confirm": "RESUME"}` releases it.
+- `POST /api/new-company` with `{"confirm": "NEW COMPANY"}` starts a fresh $100 company. The previous database is moved to `data/archive/`, never deleted.
+
+## Strategy competition
+
+Eight isolated $100 sandbox portfolios trade alongside the main wallet on the same fresh public quotes: cash, BTC buy-and-hold, BTC dollar-cost averaging ($10 every 120 observations), momentum, mean reversion, breakout, trend following and volatility squeeze. All use the same fee/slippage model and pass the same deterministic Guardian rules (`guardian.py`): 10% sizing, 3 positions, $5 minimum, 0.3% maximum spread, 2% daily-loss and 10% drawdown halts, 10 entries per day and a -2.5% stop. Sandboxes never touch the main wallet. `/api/competition` returns the leaderboard and, for each non-benchmark strategy, a promotion checklist. Eligibility requires 30 exits, 2,880 observations, beating cash and BTC buy-and-hold after fees, at most 15% drawdown, a profit factor above 1, and a walk-forward mean-return interval above zero. Even then promotion is never automatic: it needs your approval and a reviewed code change. Architect posts an hourly leaderboard report. Replay: `python3 competition.py market-quotes.jsonl`. Statistical arbitrage is not implemented, because it needs pair-selection research and cross-product data alignment that this replay format does not yet guarantee.
+
+## Walk-forward validation
+
+```sh
+python3 validation.py market-quotes.jsonl --train-frames 2000 --test-frames 500
+```
+
+Splits replay data chronologically into rolling (or `--anchored`) windows. Each test window starts strictly after its training window and is replayed from a fresh $100. The report lists per-window return and drawdown, plus cross-window consistency: the positive fraction with a Wilson 95% interval and the mean return with a seeded bootstrap interval. Consistency is reported only with at least 3 windows. `validation.calibration_report` scores recorded probability forecasts (Brier, expected calibration error, reliability bins) once 30 have resolved. Results apply only to the supplied history.
 
 ## Performance and risk metrics
 

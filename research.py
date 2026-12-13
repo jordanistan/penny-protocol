@@ -139,14 +139,14 @@ def https_get(url, resolver=socket.getaddrinfo, connection_class=_PinnedHTTPSCon
 
 
 _TAG = re.compile(r"<[^>]*>")
-_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f​-‏‪-‮⁠-⁤﻿]")
+_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
 
 
 def clean_text(value, limit=MAX_TITLE):
     text = html.unescape(_TAG.sub(" ", value or ""))
     text = _CONTROL.sub(" ", text)
     text = re.sub(r"\s+", " ", text).strip()
-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "\u2026"
 
 
 def _published(raw):
@@ -184,7 +184,7 @@ def parse_feed(body, source, now):
     if b"<!doctype" in head or b"<!entity" in body.lower():
         raise ResearchError("DOCTYPE/ENTITY declarations are not accepted")
     try:
-        root = ET.fromstring(body)
+        root = ET.fromstring(body)  # nosec B314 - DOCTYPE/ENTITY rejected above; size-capped
     except ET.ParseError as exc:
         raise ResearchError("malformed XML") from exc
     entries = [e for e in root.iter() if _local(e.tag) in ("item", "entry")]

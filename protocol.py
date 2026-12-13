@@ -231,6 +231,12 @@ class MessageBus:
             self._ids[message_id] = entry
             return message_id
 
+    def clear(self):
+        """Forget retained messages (used when the operator starts a new company)."""
+        with self._lock:
+            self._log.clear()
+            self._ids.clear()
+
     def contains(self, message_id):
         with self._lock:
             return message_id in self._ids
