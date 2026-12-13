@@ -194,3 +194,26 @@
 - Dependabot: PRs #2–#5 (action bumps) passed CI. Merging them through `gh pr merge` was declined by the session's permission system, so they are left for the owner. #1 is superseded by the Python 3.13 change above.
 
 - Cleanup (2026-12-13, owner-approved): after #1–#6 merged, deleted the merged local and remote feature branches and the `penny-protocol-claude` worktree. Each was confirmed an ancestor of `main` first. Also removed stale local images (`penny:313`, `penny-protocol:test`, `python:3.12-slim`) and `__pycache__`. The `penny-protocol_ledger` volume was kept.
+
+## 2026-12-13 — NES-style office (Claude Code, branch `claude/nes-office`)
+
+- Owner feedback: employee names and room labels were hard to read and "too blocky". Two causes. First, text was drawn with the browser's 6–7 px monospace font, then upscaled. Second, the 480×270 canvas was stretched by a fractional factor (≈1.67× in the old two-column layout), so logical pixels were 1 or 2 device pixels wide, unevenly.
+- Rendering:
+  - The canvas is now sized to a whole-number device-pixel scale (`floor(available × devicePixelRatio / 480)`), and the office takes the full page width (the inspector moved below it), so 1080p gets 2× and HiDPI gets 3–4×.
+  - Frames are drawn at 1× into a buffer and scaled once with nearest-neighbour sampling.
+  - The canvas uses `box-sizing: content-box`, because the global border-box rule would otherwise shrink the drawing area by the border width and bring back fractional scaling.
+- Art:
+  - Colours come only from the NES hardware palette.
+  - An original 5×7 bitmap font (generated from a hex table by a script, then previewed as ASCII before use).
+  - 16×22 outlined sprites with two walk frames, and tiled floors with wall bands.
+  - Doorways for top walls moved to the right end, so they no longer split room names such as "RISK OFF|ICE".
+  - Employees sit behind their desks, with depth sorting.
+  - NES dialog boxes, a selection cursor, hover highlighting, and an emergency-stop banner.
+- Name plates never overlap: in the crowded break room, colliding plates shrink to an initial. The first render showed the break room's second row and its plates cut off at the canvas edge. `spot()` rows moved to y+16/y+46, and `tests/test_office_paths.py` now also requires sprite plus plate to fit below the wall band and inside the room.
+- Performance: headless Chromium, software rendering, 300 frames (an upper bound).
+  - 2×: 1.0–1.2 ms without bubbles, 1.3–1.6 ms with 8 bubbles.
+  - 4×: 3.1 ms without bubbles, 3.4–4.3 ms with 8 bubbles.
+  - Per-glyph drawing first cost 4.4 ms (2×) and 7.7 ms (4×) with 8 bubbles; caching each text line as one image fixed that.
+  - The frame rate drops to ~8 FPS when nobody is moving.
+  - A first text-cache helper was named `line`, which silently replaced the page's existing `line()` log helper. The benchmark broke, which exposed it, and it was renamed.
+- Verified by screenshots at device pixel ratios 1 and 2, plus a scripted preview with a crowded break room, two speech bubbles, a selected employee and the emergency-stop banner. No console errors. Not checked in a visible browser session.

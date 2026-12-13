@@ -40,7 +40,7 @@ results.spotsOutside = [];
 for (const room of ROOMS) for (let slot = 0; slot < 8; slot++) {
   const s = spot(room.id, slot), feet = {x: s.x + 8, y: s.y + 20};
   const inside = roomOf(feet.x, feet.y);
-  if (!inside || inside.id !== room.id || s.x < 0 || s.x + 16 > 480 || s.y < 0 || s.y + 30 > 270)
+  if (!inside || inside.id !== room.id || s.x < 0 || s.x + 16 > 480 || s.y < 0 || s.y + 30 > 270 || s.y < room.y + 12 || s.y + 22 + 1 + 10 > room.y + room.h)
     results.spotsOutside.push([room.id, slot]);
 }
 const d = desks[0], sameRoom = findPath(d, {x: d.x + 20, y: d.y - 10});

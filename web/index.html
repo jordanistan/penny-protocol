@@ -6,14 +6,15 @@ header{display:flex;justify-content:space-between;align-items:center;gap:10px;fl
 .controls{display:flex;gap:6px;flex-wrap:wrap}button{background:#263748;color:white;border:1px solid #536b80;padding:8px 10px;border-radius:4px;cursor:pointer}button.danger{background:#5a1f24;border-color:#b5474f}
 button:focus-visible,canvas:focus-visible{outline:2px solid #75e6ad;outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}.panel{background:#15212d;border:1px solid #2b3b4d;border-radius:8px;padding:12px;min-width:0}
-.stats strong{font-size:20px;display:block;margin-top:4px}.officewrap{display:grid;grid-template-columns:3fr 1.2fr;gap:12px}
-canvas#office{width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#0a0f15;border-radius:8px;border:1px solid #2b3b4d;cursor:pointer;display:block}
+.stats strong{font-size:20px;display:block;margin-top:4px}.officewrap{display:block}
+canvas#office{box-sizing:content-box;display:block;margin:0 auto;image-rendering:pixelated;background:#000;border:4px solid #000;box-shadow:0 0 0 2px #BCBCBC}canvas#office.pointing{cursor:pointer}
+#inspector{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:12px;margin-top:12px}#inspector>h3,#inspector>p{grid-column:1/-1}#officenote{display:block;text-align:center;margin-top:6px}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.log{max-height:300px;overflow:auto}.line{padding:6px 0;border-bottom:1px solid #293b4b;overflow-wrap:anywhere}
 .line b{color:#75e6ad}.msg{cursor:pointer}.msg:hover{background:#1b2a38}.ev{display:block;font-size:11px;color:#9aacbe}.verdict-APPROVE{color:#75e6ad}.verdict-REJECT,.verdict-ABSTAIN{color:#f3bc71}
 svg{width:100%;height:110px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #293b4b}
 .badge{display:inline-block;margin:2px;padding:3px 7px;border-radius:10px;border:1px solid #3b5166;font-size:12px}.badge.earned{border-color:#e3d37b;color:#e3d37b}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#inspector h3{margin:0 0 4px}
-@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.officewrap,.columns{grid-template-columns:1fr}}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.columns,#inspector{grid-template-columns:1fr}}
 </style>
 <main>
 <header><div><h1>PENNY PROTOCOL</h1><small id="level">THE GARAGE</small></div><span class="tag">PAPER ONLY · NO REAL MONEY</span>
@@ -22,7 +23,7 @@ svg{width:100%;height:110px}table{width:100%;border-collapse:collapse;font-size:
 <div class="stats"><div class="panel">Virtual equity<strong id="equity">$100.00</strong></div><div class="panel">Cash<strong id="cash">$100.00</strong></div><div class="panel">Return<strong id="ret">0%</strong></div><div class="panel">Positions<strong id="pos">0</strong></div><div class="panel">Worst drawdown<strong id="dd">0%</strong></div><div class="panel">Cycle<strong id="tick">0</strong></div></div>
 <div class="officewrap">
 <div><canvas id="office" width="480" height="270" tabindex="0" aria-label="Pixel-art trading office. Employees move according to real engine messages. Click, or focus and use arrow keys, to inspect someone."></canvas>
-<small>Employees act only on recorded engine, research and model messages; with nothing to do they take a break.</small><ul id="roster" class="sr" aria-live="polite"></ul></div>
+<small id="officenote">Employees act only on recorded engine, research and model messages; with nothing to do they take a break.</small><ul id="roster" class="sr" aria-live="polite"></ul></div>
 <section class="panel" id="inspector"><h3>Inspector</h3><p class="muted">Click an employee to see what they are doing, their recent messages and the evidence behind them.</p><div id="who"></div><div id="whomsgs" class="log"></div></section>
 </div>
 <div class="panel" style="margin-top:12px"><small>Portfolio history · estimated liquidation value</small><svg viewBox="0 0 800 110" preserveAspectRatio="none" aria-label="Equity curve"><polyline id="curve" fill="none" stroke="#75e6ad" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
@@ -49,17 +50,18 @@ const ROOMS=[
  {id:'eng',name:'Engineering',x:120,y:180,w:120,h:90,floor:'#232a33'},{id:'strat',name:'Strategy',x:240,y:180,w:120,h:90,floor:'#2f2333'},
  {id:'break',name:'Break room',x:360,y:180,w:120,h:90,floor:'#2c3324'}];
 const R=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
-const STAFF={Scout:['Market intelligence','intel','#65b8f2'],Oracle:['Research','lab','#6fd6e4'],Newton:['Mathematics','math','#bca4ff'],Sage:['Strategy','strat','#d19ae9'],
- Guardian:['Risk & veto','risk','#f3bc71'],Ace:['Paper execution','floor','#75e6ad'],Architect:['Engineering & QA','eng','#a0aec0'],Penny:['CEO','ceo','#e3d37b']};
+const STAFF={Scout:['Market intelligence','intel','#3CBCFC'],Oracle:['Research','lab','#00E8D8'],Newton:['Mathematics','math','#CC88FC'],Sage:['Strategy','strat','#F478FC'],
+ Guardian:['Risk & veto','risk','#FC9838'],Ace:['Paper execution','floor','#58F898'],Architect:['Engineering & QA','eng','#BCBCBC'],Penny:['CEO','ceo','#F0BC3C']};
 const order=Object.keys(STAFF);const agents={};const lastSender={};
 order.forEach((name,i)=>{const [role,room,color]=STAFF[name];const r=R[room];const desk={x:r.x+r.w/2-14,y:r.y+r.h/2+4};
  agents[name]={name,role,room,color,desk,x:desk.x,y:desk.y,tx:desk.x,ty:desk.y,activity:'Waiting for the first market cycle',bubble:'',bubbleUntil:0,bubbleColor:'#fff',typing:false,jumpUntil:0,phase:i}});
 // <office-paths> Pure layout and routing (no DOM); tests/test_office_paths.py runs this block in Node.
-function spot(room,slot){const r=R[room];const cols=Math.max(1,Math.floor((r.w-20)/24));return {x:r.x+12+(slot%cols)*24,y:r.y+36+Math.floor(slot/cols)*22}}
-// A doorway in the middle of every shared wall, so every room is reachable without crossing walls.
+function spot(room,slot){const r=R[room];const cols=Math.max(1,Math.floor((r.w-20)/24));return {x:r.x+12+(slot%cols)*24,y:r.y+16+Math.floor(slot/cols)*30}}
+// A doorway in every shared wall, so every room is reachable without crossing walls. Top-wall doors sit at the
+// right end of the wall, clear of the room's name on the left.
 const DOORS=[];for(const a of ROOMS)for(const b of ROOMS){
  if(a.x+a.w===b.x){const y0=Math.max(a.y,b.y),y1=Math.min(a.y+a.h,b.y+b.h);if(y1-y0>=24)DOORS.push({x:b.x,y:(y0+y1)/2,vertical:true})}
- if(a.y+a.h===b.y){const x0=Math.max(a.x,b.x),x1=Math.min(a.x+a.w,b.x+b.w);if(x1-x0>=24)DOORS.push({x:(x0+x1)/2,y:b.y,vertical:false})}}
+ if(a.y+a.h===b.y){const x0=Math.max(a.x,b.x),x1=Math.min(a.x+a.w,b.x+b.w);if(x1-x0>=24)DOORS.push({x:x1-14,y:b.y,vertical:false})}}
 const CELL=6,GW=Math.ceil(480/CELL),GH=Math.ceil(270/CELL),WALK=new Uint8Array(GW*GH);
 for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=i*CELL+CELL/2,y=j*CELL+CELL/2;const r=ROOMS.find(q=>x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h);if(!r)continue;
  const nearWall=Math.min(x-r.x,r.x+r.w-x,y-r.y,r.y+r.h-y)<4;
@@ -86,7 +88,7 @@ const FEET={x:8,y:20};
 function goto(a,p){a.tx=p.x;a.ty=p.y;a.path=[];if(reduceMotion){a.x=p.x;a.y=p.y;return}
  const route=findPath({x:a.x+FEET.x,y:a.y+FEET.y},{x:p.x+FEET.x,y:p.y+FEET.y});
  if(route)a.path=route.map(w=>({x:w.x-FEET.x,y:w.y-FEET.y}))}
-function say(a,text,color,ms){a.bubble=text.length>58?text.slice(0,57)+'…':text;a.bubbleColor=color||'#fff';a.bubbleUntil=performance.now()+(ms||6000)}
+function say(a,msg,color,ms){a.bubble=String(msg).slice(0,200);a.bubbleColor=TONE[color]||P.w;a.bubbleUntil=performance.now()+(ms||6000)}
 function react(m,quiet){const a=agents[m.sender];if(!a)return;const slot=order.indexOf(m.sender);
  switch(m.kind){
   case 'IDLE':a.activity='On a break while there is nothing to evaluate';goto(a,spot('break',slot));a.typing=false;break;
@@ -102,36 +104,121 @@ function react(m,quiet){const a=agents[m.sender];if(!a)return;const slot=order.i
   default:a.activity={OBSERVATION:'Reviewing new information',ANALYSIS:'Working through the numbers',PROPOSAL:'Drafting a strategy proposal'}[m.kind]||'Working';
    goto(a,a.desk);a.typing=true;if(!quiet)say(a,m.summary,m.origin==='model'?'#bca4ff':m.kind==='OBSERVATION'?'#6fd6e4':'#dbe6ee')}
  renderRoster()}
-// ---- rendering: at most ~30 FPS and only while the tab is visible ----
-const ctx=$('office').getContext('2d');ctx.imageSmoothingEnabled=false;let rafId=null,lastFrame=0;
-function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
-function drawRoom(r){px(r.x,r.y,r.w,r.h,r.floor);ctx.strokeStyle='#0a0f15';ctx.lineWidth=2;ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);
- ctx.fillStyle='#9aacbe';ctx.font='7px monospace';ctx.fillText(r.name,r.x+4,r.y+9)}
-function furniture(t){
- for(const a of Object.values(agents)){const d=a.desk;px(d.x-6,d.y+12,28,8,'#5b4a3a');px(d.x+2,d.y+2,12,9,'#0a1119');px(d.x+3,d.y+3,10,7,a.typing&&Math.floor(t/300+a.phase)%2?a.color:'#22384a')}
- const s=R.server;for(let i=0;i<4;i++){px(s.x+12+i*26,s.y+24,16,52,'#2b3846');for(let j=0;j<6;j++)px(s.x+15+i*26,s.y+28+j*8,3,2,Math.floor(t/250+i+j)%3?'#3cbf7a':'#14532d')}
- const c=R.conf;px(c.x+40,c.y+46,100,26,'#5b4a3a');const b=R.break;px(b.x+12,b.y+22,14,20,'#8c8f96');px(b.x+14,b.y+25,10,6,'#3a2a1a');px(b.x+70,b.y+52,36,14,'#6b4b6b');
- px(R.math.x+66,R.math.y+16,44,22,'#e8eef2');ctx.fillStyle='#4a5a8a';ctx.font='6px monospace';ctx.fillText('EV=pG-qL-c',R.math.x+68,R.math.y+29);
- px(R.floor.x+8,R.floor.y+14,164,10,'#0a1119');for(let i=0;i<10;i++)px(R.floor.x+12+i*16,R.floor.y+16+((i*7+Math.floor(t/400))%5),10,2,i%3?'#3cbf7a':'#e05a5a');
- if(level>=1){px(R.lab.x+96,R.lab.y+60,10,16,'#2f6f3a');px(R.ceo.x+96,R.ceo.y+60,10,16,'#2f6f3a')}
- if(level>=2){px(R.conf.x+150,R.conf.y+14,24,16,'#0a1119');px(R.conf.x+152,R.conf.y+16,20,12,'#1f6f8b')}
- if(level>=3){for(let i=0;i<3;i++)px(R.ceo.x+10+i*14,R.ceo.y+14,10,12,['#b5474f','#e3d37b','#65b8f2'][i])}}
-function drawAgent(a,t){const walking=Math.hypot(a.tx-a.x,a.ty-a.y)>1;const lift=t<a.jumpUntil?-Math.abs(Math.sin(t/90))*4:0;const step=walking?Math.floor(t/150)%2:0;
- const x=a.x,y=a.y+lift;px(x+3,y+20,10,2,'rgba(0,0,0,.35)');px(x+4,y+15,3,5-step,'#2a3442');px(x+9,y+15,3,4+step,'#2a3442');px(x+3,y+7,10,9,a.color);px(x+4,y,8,7,'#d4a58d');px(x+4,y,8,2,'#3a2a1a');
- if(selected===a.name){ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.strokeRect(Math.round(x)+1.5,Math.round(y)-1.5,13,24)}
- ctx.fillStyle='#dbe6ee';ctx.font='6px monospace';ctx.fillText(a.name,x-2,y+29)}
-function drawBubble(a,t){if(t>a.bubbleUntil||!a.bubble)return;ctx.font='7px monospace';const w=Math.min(200,ctx.measureText(a.bubble).width+8);const bx=Math.min(480-w-2,Math.max(2,a.x-w/2+8)),by=Math.max(2,a.y-18);
- px(bx,by,w,12,'#0b1118');ctx.strokeStyle=a.bubbleColor;ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,w-1,11);ctx.fillStyle=a.bubbleColor;ctx.save();ctx.beginPath();ctx.rect(bx,by,w,12);ctx.clip();ctx.fillText(a.bubble,bx+4,by+9);ctx.restore()}
-function frame(t){rafId=null;if(document.hidden)return;if(t-lastFrame>=33){const dt=Math.min(100,t-lastFrame);lastFrame=t;
+// ---- NES-style rendering: 480x270 logical pixels, whole-number scaling, NES palette, 5x7 bitmap font ----
+// Redrawn at most ~30 FPS and only while the tab is visible. Static scenery is cached.
+// Each frame is drawn at 1x into a 480x270 buffer, then scaled onto the visible canvas in one nearest-neighbour blit.
+const canvas=$('office'),view=canvas.getContext('2d'),buffer=Object.assign(document.createElement('canvas'),{width:480,height:270}),ctx=buffer.getContext('2d');
+let rafId=null,lastFrame=0,scale=1,hovered=null;
+const P={k:'#000000',dg:'#747474',lg:'#BCBCBC',w:'#FCFCFC',navy:'#183C5C',blue:'#0000A8',ind:'#24188C',vio:'#440094',plum:'#8C0074',
+ mar:'#7C0800',brn:'#402C00',olive:'#887000',rust:'#C84C0C',dgreen:'#003C14',green:'#005000',leaf:'#00A800',mint:'#58F898',
+ red:'#D82800',crimson:'#A80010',gold:'#F0BC3C',orange:'#FC9838',sky:'#3CBCFC',cyan:'#00E8D8',lilac:'#CC88FC',pink:'#F478FC',cream:'#FCD8A8'};
+const THEME={ceo:['CEO OFFICE','carpet',P.vio,P.ind],lab:['RESEARCH LAB','tile',P.navy,P.ind],math:['MATHEMATICS','carpet',P.ind,P.blue],
+ server:['SERVER ROOM','grate',P.k,P.navy],intel:['MARKET INTEL','tile',P.blue,P.ind],floor:['TRADING FLOOR','check',P.dgreen,P.green],
+ conf:['CONFERENCE','wood',P.olive,P.brn],risk:['RISK OFFICE','carpet',P.mar,P.brn],eng:['ENGINEERING','check',P.ind,P.navy],
+ strat:['STRATEGY','carpet',P.plum,P.vio],break:['BREAK ROOM','check',P.navy,P.dg]};
+const LOOK={Penny:[P.gold,P.olive,P.crimson,P.cream],Scout:[P.sky,'#0070EC',P.brn,P.rust],Oracle:[P.cyan,'#008088',P.dg,'#FCBCB0'],
+ Newton:[P.lilac,'#8000F0',P.w,'#FCBCB0'],Sage:[P.pink,'#BC00BC',P.mar,P.cream],Guardian:[P.orange,P.rust,P.brn,'#FCBCB0'],
+ Ace:[P.mint,P.leaf,P.gold,P.cream],Architect:[P.lg,P.dg,P.olive,P.rust]};
+// Speech colors from the message type, mapped onto the NES palette.
+const TONE={'#75e6ad':P.mint,'#f3bc71':P.orange,'#e3d37b':P.gold,'#dbe6ee':P.w,'#bca4ff':P.lilac,'#6fd6e4':P.sky};
+const FONT={" ": "00000000000000", "A": "0E11111F111111", "B": "1E11111E11111E", "C": "0E11101010110E", "D": "1E11111111111E", "E": "1F10101E10101F", "F": "1F10101E101010", "G": "0E11101711110F", "H": "1111111F111111", "I": "0E04040404040E", "J": "0702020202120C", "K": "11121418141211", "L": "1010101010101F", "M": "111B1515111111", "N": "11111915131111", "O": "0E11111111110E", "P": "1E11111E101010", "Q": "0E11111115120D", "R": "1E11111E141211", "S": "0F10100E01011E", "T": "1F040404040404", "U": "1111111111110E", "V": "11111111110A04", "W": "1111111515150A", "X": "11110A040A1111", "Y": "11110A04040404", "Z": "1F01020408101F", "0": "0E11131519110E", "1": "040C040404040E", "2": "0E11010204081F", "3": "1E01010E01011E", "4": "02060A121F0202", "5": "1F101E0101110E", "6": "0E10101E11110E", "7": "1F010204080808", "8": "0E11110E11110E", "9": "0E11110F01010E", ".": "00000000000C0C", ",": "000000000C0408", ":": "000C0C000C0C00", ";": "000C0C000C0408", "!": "04040404040004", "?": "0E110102040004", "'": "04040800000000", "\"": "0A0A0000000000", "-": "0000001F000000", "+": "0004041F040400", "=": "00001F001F0000", "/": "01010204081010", "(": "02040808080402", ")": "08040202020408", "$": "040F140E051E04", "%": "18190204081303", "&": "0C12140815120D", "#": "0A0A1F0A1F0A0A", "*": "0004150E150400", "<": "02040810080402", ">": "08040201020408", "_": "0000000000001F", "@": "0E11171517100E", "[": "0E08080808080E", "]": "0E02020202020E", "|": "04040404040404", "×": "00110A040A1100", "✓": "00000102140800", "…": "00000000000015", "·": "00000004000000"};
+const FONT_KEYS=Object.keys(FONT),FONT_INDEX=Object.fromEntries(FONT_KEYS.map((c,i)=>[c,i])),atlases=new Map();
+const FOLD={'✔':'✓','✖':'×','—':'-','–':'-','’':"'",'‘':"'",'“':'"','”':'"'};
+function glyphs(color){let a=atlases.get(color);if(a)return a;a=document.createElement('canvas');a.width=FONT_KEYS.length*6;a.height=8;const g=a.getContext('2d');g.fillStyle=color;
+ FONT_KEYS.forEach((c,i)=>{const h=FONT[c];for(let r=0;r<7;r++){const bits=parseInt(h.substr(r*2,2),16);for(let b=0;b<5;b++)if(bits>>(4-b)&1)g.fillRect(i*6+b,r,1,1)}});atlases.set(color,a);return a}
+function norm(s){return [...String(s).toUpperCase()].map(c=>FOLD[c]||c).map(c=>c in FONT_INDEX?c:'?').join('')}
+// Each rendered string is cached as one small image (bounded), so a line costs one draw call per frame.
+const textLines=new Map();
+function textLine(t,color){const key=color+'|'+t;let l=textLines.get(key);if(l){textLines.delete(key);textLines.set(key,l);return l}
+ const a=glyphs(color);l=document.createElement('canvas');l.width=Math.max(1,t.length*6);l.height=8;const g=l.getContext('2d');
+ for(let i=0;i<t.length;i++)g.drawImage(a,FONT_INDEX[t[i]]*6,0,6,8,i*6,0,6,8);
+ textLines.set(key,l);if(textLines.size>256)textLines.delete(textLines.keys().next().value);return l}
+function text(c,s,x,y,color,size){const t=norm(s);if(!t)return;const l=textLine(t,color),z=size||1;c.drawImage(l,Math.round(x),Math.round(y),l.width*z,8*z)}
+function shadowText(c,s,x,y,color,size){text(c,s,x+1,y+1,P.k,size);text(c,s,x,y,color,size)}
+function wrap(s,width,maxLines){const words=norm(s).split(' '),lines=[];let cur='';
+ for(const w of words){const next=cur?cur+' '+w:w;if(next.length<=width){cur=next;continue}if(cur)lines.push(cur);cur=w.length>width?w.slice(0,width):w}
+ if(cur)lines.push(cur);if(lines.length>maxLines){lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].slice(0,width-1)+'…'}return lines}
+function box(c,x,y,w,h,fill,edge){c.fillStyle=edge;c.fillRect(x+1,y,w-2,h);c.fillRect(x,y+1,w,h-2);c.fillStyle=fill;c.fillRect(x+1,y+1,w-2,h-2)}
+function px(x,y,w,h,col,c){(c||ctx).fillStyle=col;(c||ctx).fillRect(Math.round(x),Math.round(y),w,h)}
+// ---- sprites: 16x22, black outline; h hair, s skin, w eye white, c shirt, d shirt shade, p trousers, b shoes ----
+const BODY=['....kkkkkkkk....','...khhhhhhhhk...','..khhhhhhhhhhk..','..khhssssssshk..','..khswksswkshk..','..kssssssssssk..',
+ '...kssssssssk...','....kssssssk....','...kkcccccckk...','..kcccccccccck..','.kcccccccccccck.','.kccdccccccdcck.','.kccdccccccdcck.',
+ '.kssdccccccdssk.','.kkkdccccccdkkk.','...kppppppppk...'];
+const LEGS=[['...kppk..kppk...','...kppk..kppk...','...kppk..kppk...','..kbbbk..kbbbk..','..kkkkk..kkkkk..','................'],
+ ['...kppk..kppk...','...kppk..kppk...','..kbbbk..kppk...','..kkkkk..kppk...','........kbbbk...','........kkkkk...'],
+ ['...kppk..kppk...','...kppk..kppk...','...kppk..kbbbk..','...kppk..kkkkk..','..kbbbk.........','..kkkkk.........']];
+const sprites={};
+function buildSprite(name){const [shirt,shade,hair,skin]=LOOK[name];const map={k:P.k,h:hair,s:skin,w:P.w,c:shirt,d:shade,p:P.ind,b:P.brn};
+ sprites[name]=LEGS.map(legs=>{const s=document.createElement('canvas');s.width=16;s.height=22;const g=s.getContext('2d');
+  BODY.concat(legs).forEach((row,y)=>[...row].forEach((ch,x)=>{if(map[ch]){g.fillStyle=map[ch];g.fillRect(x,y,1,1)}}));return s})}
+order.forEach(buildSprite);
+// ---- static scenery (rebuilt when the company level changes) ----
+let scenery=null,sceneryLevel=-1;
+function floorTile(c,r){const [,kind,a,b]=THEME[r.id];px(r.x,r.y,r.w,r.h,a,c);c.fillStyle=b;
+ for(let y=r.y;y<r.y+r.h;y+=4)for(let x=r.x;x<r.x+r.w;x+=4){const i=(x-r.x)/4,j=(y-r.y)/4;
+  if(kind==='check'&&(Math.floor(i/2)+Math.floor(j/2))%2)c.fillRect(x,y,4,4);
+  else if(kind==='carpet'&&i%2===0&&j%2===(i/2)%2)c.fillRect(x+1,y+1,1,1);
+  else if(kind==='tile'&&(i%2===0||j%2===0)){if(i%2===0)c.fillRect(x,y,1,4);if(j%2===0)c.fillRect(x,y,4,1)}
+  else if(kind==='wood'&&j%2===0){c.fillRect(x,y,4,1);if((i+j)%6===0)c.fillRect(x,y,1,8)}
+  else if(kind==='grate'&&j%2===0)c.fillRect(x,y+3,4,1)}}
+function drawScenery(lv){const c=(scenery=scenery||Object.assign(document.createElement('canvas'),{width:480,height:270})).getContext('2d');
+ c.fillStyle=P.k;c.fillRect(0,0,480,270);
+ for(const r of ROOMS){floorTile(c,r);px(r.x,r.y,r.w,12,P.dg,c);px(r.x,r.y,r.w,1,P.lg,c);px(r.x,r.y+11,r.w,1,P.k,c);
+  c.fillStyle=P.k;c.fillRect(r.x,r.y,2,r.h);c.fillRect(r.x+r.w-2,r.y,2,r.h);c.fillRect(r.x,r.y+r.h-2,r.w,2);c.fillRect(r.x,r.y,r.w,1)}
+ for(const d of DOORS){if(d.vertical){px(d.x-2,d.y-8,4,16,P.olive,c);px(d.x-2,d.y-9,4,1,P.k,c);px(d.x-2,d.y+8,4,1,P.k,c)}
+  else{px(d.x-8,d.y-2,16,14,P.brn,c);px(d.x-7,d.y-2,14,13,P.olive,c);px(d.x-9,d.y-2,1,14,P.k,c);px(d.x+8,d.y-2,1,14,P.k,c)}}
+ for(const r of ROOMS)shadowText(c,THEME[r.id][0],r.x+4,r.y+2,P.w);
+ const s=R.server;for(let i=0;i<4;i++){const x=s.x+12+i*26;px(x-1,s.y+23,18,54,P.k,c);px(x,s.y+24,16,52,P.dg,c);for(let j=0;j<6;j++)px(x+2,s.y+27+j*8,12,5,P.k,c)}
+ const m=R.math;px(m.x+50,m.y+16,66,16,P.k,c);px(m.x+51,m.y+17,64,14,P.w,c);text(c,'EV=PG-QL-C',m.x+54,m.y+20,P.blue);px(m.x+52,m.y+32,2,5,P.dg,c);px(m.x+112,m.y+32,2,5,P.dg,c);
+ const f=R.floor;px(f.x+7,f.y+15,166,12,P.dg,c);px(f.x+8,f.y+16,164,10,P.k,c);
+ const cf=R.conf;px(cf.x+39,cf.y+45,102,28,P.k,c);px(cf.x+40,cf.y+46,100,22,P.rust,c);px(cf.x+40,cf.y+68,100,4,P.mar,c);for(let i=0;i<5;i++)px(cf.x+46+i*20,cf.y+48,8,1,P.orange,c);
+ const b=R.break;px(b.x+11,b.y+21,16,22,P.k,c);px(b.x+12,b.y+22,14,20,P.lg,c);px(b.x+14,b.y+25,10,6,P.k,c);px(b.x+16,b.y+34,6,5,P.w,c);
+ px(b.x+69,b.y+51,38,17,P.k,c);px(b.x+70,b.y+52,36,8,'#A80010',c);px(b.x+70,b.y+60,36,7,'#E40058',c);px(b.x+87,b.y+60,1,7,'#A80010',c);
+ const plant=(x,y)=>{px(x+1,y+10,8,6,P.k,c);px(x+2,y+11,6,4,P.rust,c);px(x,y,10,10,P.k,c);px(x+1,y+1,8,8,P.leaf,c);px(x+3,y+3,2,2,P.mint,c)};
+ if(lv>=1){plant(R.lab.x+98,R.lab.y+58);plant(R.ceo.x+98,R.ceo.y+58)}
+ if(lv>=2){const t=R.conf;px(t.x+149,t.y+15,26,18,P.k,c);px(t.x+151,t.y+17,22,12,'#0070EC',c);px(t.x+160,t.y+33,4,3,P.k,c)}
+ if(lv>=3)for(let i=0;i<3;i++){const x=R.ceo.x+10+i*14;px(x-1,R.ceo.y+15,12,14,P.k,c);px(x,R.ceo.y+16,10,12,[P.red,P.gold,P.sky][i],c);px(x+3,R.ceo.y+19,4,4,P.w,c)}
+ sceneryLevel=lv}
+function drawDesk(a,t){const d=a.desk,on=a.typing&&Math.floor(t/300+a.phase)%2;
+ px(d.x+16,d.y+2,12,11,P.k);px(d.x+17,d.y+3,10,8,on?LOOK[a.name][0]:P.navy);px(d.x+21,d.y+11,2,2,P.k);
+ px(d.x-5,d.y+12,34,11,P.k);px(d.x-4,d.y+13,32,3,P.orange);px(d.x-4,d.y+16,32,6,P.rust);px(d.x-2,d.y+18,28,1,P.mar)}
+function drawAgent(a,t){const moving=(a.path&&a.path.length)||Math.hypot(a.tx-a.x,a.ty-a.y)>1;const lift=!reduceMotion&&t<a.jumpUntil?-Math.round(Math.abs(Math.sin(t/90))*4):0;
+ const frame=moving?1+Math.floor(t/160)%2:0;ctx.drawImage(sprites[a.name][frame],Math.round(a.x),Math.round(a.y)+lift);
+ if(selected===a.name&&Math.floor(t/400)%2===0){const x=Math.round(a.x)+4,y=Math.round(a.y)+lift-8;px(x,y,8,1,P.k);px(x+1,y+1,6,1,P.w);px(x+2,y+2,4,1,P.w);px(x+3,y+3,2,1,P.w);px(x,y+1,1,1,P.k);px(x+7,y+1,1,1,P.k)}}
+// Name plates never overlap: a plate that would collide shrinks to the employee's initial, or is skipped.
+function drawPlates(){const placed=[],hit=(x,y,w,h)=>placed.some(p=>x<p.x+p.w&&p.x<x+w&&y<p.y+p.h&&p.y<y+h);
+ const list=Object.values(agents).sort((p,q)=>(q.name===selected)-(p.name===selected)||(q.name===hovered)-(p.name===hovered)||order.indexOf(p.name)-order.indexOf(q.name));
+ for(const a of list){const name=norm(a.name),cx=Math.round(a.x)+8,y=Math.min(260,Math.round(a.y)+23);const color=a.name===selected?P.gold:P.w;
+  for(const label of [name,name[0]]){const w=label.length*6+3,x=Math.max(0,Math.min(480-w,cx-Math.floor(w/2)));if(hit(x,y,w,10))continue;
+   placed.push({x,y,w,h:10});box(ctx,x,y,w,10,P.k,a.name===selected?P.gold:P.dg);text(ctx,label,x+2,y+1,color);break}}}
+function drawBubble(a,t){if(t>a.bubbleUntil||!a.bubble)return;if(a.wrapped?.src!==a.bubble)a.wrapped={src:a.bubble,lines:wrap(a.bubble,26,3)};const lines=a.wrapped.lines;const w=Math.max(...lines.map(l=>l.length))*6+7,h=lines.length*9+5;
+ const cx=Math.round(a.x)+8;let x=Math.max(1,Math.min(480-w-1,cx-Math.floor(w/2))),y=Math.round(a.y)-h-5,below=y<1;if(below)y=Math.round(a.y)+35;
+ box(ctx,x,y,w,h,a.bubbleColor,a.bubbleColor);px(x+1,y+1,w-2,h-2,P.k);
+ const tx=Math.max(x+3,Math.min(x+w-6,cx-1));if(below){px(tx,y-2,3,2,a.bubbleColor);px(tx+1,y-3,1,1,a.bubbleColor)}else{px(tx,y+h,3,2,a.bubbleColor);px(tx+1,y+h+2,1,1,a.bubbleColor)}
+ lines.forEach((l,i)=>text(ctx,l,x+4,y+3+i*9,P.w))}
+function fit(){const dpr=window.devicePixelRatio||1,avail=Math.max(240,canvas.parentElement.clientWidth-8);scale=Math.max(1,Math.floor(avail*dpr/480));
+ canvas.width=480*scale;canvas.height=270*scale;canvas.style.width=480*scale/dpr+'px';canvas.style.height=270*scale/dpr+'px';
+ view.imageSmoothingEnabled=false;lastFrame=0;schedule()}
+addEventListener('resize',()=>requestAnimationFrame(fit));
+// ~30 FPS while anyone walks or jumps; ~8 FPS otherwise (blinking lights and the ticker change only a few times a second).
+function frameGap(t){return Object.values(agents).some(a=>(a.path&&a.path.length)||a.x!==a.tx||a.y!==a.ty||t<a.jumpUntil)?33:125}
+function frame(t){rafId=null;if(document.hidden)return;if(t-lastFrame>=frameGap(t)){const dt=Math.min(100,t-lastFrame);lastFrame=t;
  for(const a of Object.values(agents)){let budget=dt*.04;while(budget>0){const w=(a.path&&a.path[0])||{x:a.tx,y:a.ty};const dx=w.x-a.x,dy=w.y-a.y,dist=Math.hypot(dx,dy);
   if(dist<=budget){a.x=w.x;a.y=w.y;budget-=dist;if(a.path&&a.path.length)a.path.shift();else break}else{a.x+=dx/dist*budget;a.y+=dy/dist*budget;budget=0}}}
- ROOMS.forEach(drawRoom);DOORS.forEach(d=>d.vertical?px(d.x-3,d.y-8,6,16,'#4a3b2a'):px(d.x-8,d.y-3,16,6,'#4a3b2a'));furniture(t);Object.values(agents).sort((p,q)=>p.y-q.y).forEach(a=>drawAgent(a,t));Object.values(agents).forEach(a=>drawBubble(a,t));
- if(halted){px(0,120,480,30,'rgba(90,31,36,.85)');ctx.fillStyle='#fff';ctx.font='12px monospace';ctx.fillText('EMERGENCY STOP — NO SIMULATED ORDERS',90,139)}}
+ if(sceneryLevel!==level)drawScenery(level);ctx.drawImage(scenery,0,0);
+ const s=R.server;for(let i=0;i<4;i++)for(let j=0;j<6;j++){const on=Math.floor(t/250+i+j)%3;px(s.x+15+i*26,s.y+29+j*8,2,1,on?P.mint:P.leaf);px(s.x+19+i*26,s.y+29+j*8,2,1,on%2?P.red:P.mar)}
+ const f=R.floor;for(let i=0;i<10;i++)px(f.x+12+i*16,f.y+18+((i*7+Math.floor(t/400))%5),10,2,i%3?P.mint:P.red);
+ const things=Object.values(agents).map(a=>({y:a.y+20,draw:()=>drawAgent(a,t)})).concat(Object.values(agents).map(a=>({y:a.desk.y+20.5,draw:()=>drawDesk(a,t)})));
+ things.sort((p,q)=>p.y-q.y).forEach(o=>o.draw());drawPlates();Object.values(agents).forEach(a=>drawBubble(a,t));
+ if(halted){box(ctx,40,112,400,46,P.red,P.red);px(42,114,396,42,P.k);text(ctx,'EMERGENCY STOP',240-14*6,119,P.w,2);text(ctx,'NO SIMULATED ORDERS',240-19*3,140,P.orange)}
+ view.drawImage(buffer,0,0,480*scale,270*scale)}
  schedule()}
 function schedule(){if(rafId===null&&!document.hidden)rafId=requestAnimationFrame(frame)}
 // ---- interaction ----
-$('office').addEventListener('click',evt=>{const r=$('office').getBoundingClientRect();const x=(evt.clientX-r.left)*480/r.width,y=(evt.clientY-r.top)*270/r.height;
- let best=null,bd=14;for(const a of Object.values(agents)){const d=Math.hypot(a.x+8-x,a.y+10-y);if(d<bd){bd=d;best=a.name}}inspect(best)});
+canvas.addEventListener('click',evt=>inspect(agentAt(evt)));
+function agentAt(evt){const r=canvas.getBoundingClientRect();const x=(evt.clientX-r.left)*480/r.width,y=(evt.clientY-r.top)*270/r.height;
+ let best=null,bd=14;for(const a of Object.values(agents)){const d=Math.hypot(a.x+8-x,a.y+10-y);if(d<bd){bd=d;best=a.name}}return best}
+canvas.addEventListener('mousemove',evt=>{hovered=agentAt(evt);canvas.classList.toggle('pointing',!!hovered)});canvas.addEventListener('mouseleave',()=>{hovered=null;canvas.classList.remove('pointing')});
 $('office').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=order.indexOf(selected);const n=order.length;
  inspect(order[i<0?0:(i+(e.key==='ArrowRight'?1:n-1))%n]);e.preventDefault()});
 function renderRoster(){const ul=$('roster');ul.replaceChildren();for(const a of Object.values(agents)){const li=document.createElement('li');li.textContent=a.name+', '+a.role+': '+a.activity;ul.append(li)}if(selected)renderWho()}
@@ -169,5 +256,5 @@ $('halt').onclick=()=>post('/api/halt').catch(()=>$('status').textContent='Emerg
 $('release').onclick=()=>{const v=prompt('Type RESUME to release the emergency stop.');if(v)post('/api/resume-trading',{confirm:v}).catch(()=>$('status').textContent='Release refused: confirmation did not match')};
 $('newco').onclick=()=>{const v=prompt('Start a new $100 company? The current company is archived, not deleted. Type NEW COMPANY to confirm.');if(v)post('/api/new-company',{confirm:v}).then(()=>location.reload()).catch(()=>$('status').textContent='New company refused: confirmation did not match')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();refreshMessages();schedule()}});
-renderRoster();refresh();refreshMessages();refreshSlow();schedule();setInterval(refresh,2000);setInterval(refreshMessages,5000);setInterval(refreshSlow,30000);
+renderRoster();refresh();refreshMessages();refreshSlow();fit();setInterval(refresh,2000);setInterval(refreshMessages,5000);setInterval(refreshSlow,30000);
 </script>
