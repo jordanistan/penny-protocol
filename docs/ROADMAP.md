@@ -21,12 +21,13 @@
 - [ ] Replay and outage integration tests
 
 ## Milestone 2: AI employees
-- [ ] Structured agent message protocol with provenance, timestamps, inputs and decision IDs
+- [x] Structured agent message protocol with provenance, timestamps, inputs and decision IDs (`protocol.py`)
+- [x] Wire the message bus into the engine loop, HTTP API and office UI (decision threads, desk filter)
 - [ ] Scout: market scan, Oracle: verified research, Newton: statistical estimates, Sage: strategy proposals
 - [ ] Guardian: independent deterministic risk gate; Ace: paper fills only
 - [ ] Architect: candidate testing in isolated workspace; Penny: team coordination and compounding
-- [ ] Optional shared small local model (Ollama or compatible adapter), one inference queue, bounded context and token budgets
-- [ ] Read-only research tool with egress allowlist, no credentials, no arbitrary fetch targets, sanitized sources and prompt-injection tests
+- [x] Optional shared small local model (Ollama or compatible adapter), one inference queue, bounded context and token budgets (`inference.py`, opt-in)
+- [x] Read-only research tool with egress allowlist, no credentials, no arbitrary fetch targets, sanitized sources and prompt-injection tests (`research.py`, opt-in)
 - [ ] Each agent has bounded memory, personality and observable work; no fabricated reports; explicit idle state
 - [ ] Strategy promotion requires human approval and out-of-sample evidence
 

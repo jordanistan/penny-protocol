@@ -4,6 +4,7 @@ import argparse
 import json
 import sqlite3
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 
@@ -16,6 +17,17 @@ def connect(path):
     connection.execute("PRAGMA journal_mode=WAL")
     migrate(connection)
     return connection
+
+
+@contextmanager
+def session(path):
+    """Transaction that commits on success, rolls back on error, and always closes."""
+    connection = connect(path)
+    try:
+        with connection:
+            yield connection
+    finally:
+        connection.close()
 
 
 def migrate(connection):
@@ -55,7 +67,7 @@ def migrate(connection):
 
 
 def load(path, initial_factory):
-    with connect(path) as connection:
+    with session(path) as connection:
         row = connection.execute("SELECT body FROM state WHERE id = 1").fetchone()
     state = json.loads(row[0]) if row else initial_factory()
     state["_journal"] = []
@@ -67,7 +79,7 @@ def save(path, state):
     pending = list(state.get("_journal", ()))
     snapshot = dict(state)
     snapshot.pop("_journal", None)
-    with connect(path) as connection:
+    with session(path) as connection:
         for record in pending:
             connection.execute(
                 "INSERT INTO ledger "
@@ -91,7 +103,7 @@ def save(path, state):
 
 
 def iter_ledger(path):
-    with connect(path) as connection:
+    with session(path) as connection:
         rows = connection.execute(
             "SELECT sequence, record_id, kind, occurred_at, decision_id, payload "
             "FROM ledger ORDER BY sequence"

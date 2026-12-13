@@ -1,0 +1,133 @@
+import os
+import sys
+import tempfile
+import unittest
+from decimal import Decimal as D
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+_TMP = tempfile.TemporaryDirectory()
+os.environ.setdefault("PENNY_DB", str(Path(_TMP.name) / "import.sqlite3"))
+
+import app  # noqa: E402
+from engine import COINS, initial, stamp, step  # noqa: E402
+from protocol import MessageBus  # noqa: E402
+from storage import load, save  # noqa: E402
+
+
+def tearDownModule():
+    _TMP.cleanup()
+
+
+def quotes(price):
+    # Synthetic unit-test fixture; not real market data.
+    return {c: dict(bid=str(price), ask=str(D(price) * D("1.0001")), bid_size="100", ask_size="100",
+                    base_increment="0.00000001", quote_increment="0.01", min_notional="1",
+                    trading_enabled=True, time=stamp()) for c in COINS}
+
+
+class AppMessageTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.db = Path(self.tmp.name) / "penny.sqlite3"
+        self.bus = MessageBus()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cycles(self):
+        state = load(self.db, initial)
+        for price in ["100"] * 11 + ["101"]:
+            step(state, quotes(price))
+            records = list(state["_journal"])
+            save(self.db, state)
+            app.publish(records, self.bus)
+
+    def test_live_cycle_and_restart_rebuild_match(self):
+        self.run_cycles()
+        live = [(m["sender"], m["kind"], m["summary"]) for m in self.bus.history(limit=500)]
+        self.assertIn(("Guardian", "VERDICT"), [(s, k) for s, k, _ in live])
+        rebuilt = MessageBus()
+        app.rebuild_bus(self.db, rebuilt)
+        self.assertEqual([(m["sender"], m["kind"], m["summary"]) for m in rebuilt.history(limit=500)], live)
+
+    def test_rebuild_without_database_is_empty(self):
+        app.rebuild_bus(Path(self.tmp.name) / "missing.sqlite3", self.bus)
+        self.assertEqual(self.bus.history(), [])
+
+    def test_messages_api_filters_and_threads(self):
+        self.run_cycles()
+        code, body = app.messages_api("/api/messages?sender=Guardian&limit=5", self.bus)
+        self.assertEqual(code, 200)
+        self.assertTrue(body["messages"] and all(m["sender"] == "Guardian" for m in body["messages"]))
+        verdict = body["messages"][-1]
+        code, body = app.messages_api(f"/api/messages?decision={verdict['decision_id']}", self.bus)
+        self.assertEqual({m["decision_id"] for m in body["messages"]}, {verdict["decision_id"]})
+        code, body = app.messages_api(f"/api/messages/thread?id={verdict['message_id']}", self.bus)
+        self.assertEqual(code, 200)
+        self.assertEqual(body["messages"][-1]["message_id"], verdict["message_id"])
+        self.assertEqual(body["messages"][0]["sender"], "Newton")
+
+    def test_messages_api_rejects_bad_input(self):
+        for url in ("/api/messages?sender=Mallory", "/api/messages?limit=0", "/api/messages?limit=501",
+                    "/api/messages?limit=abc", "/api/messages?decision=../../etc", "/api/messages?x=1",
+                    "/api/messages?sender=Ace&sender=Sage", "/api/messages/thread", "/api/messages/thread?id=1"):
+            code, body = app.messages_api(url, self.bus)
+            self.assertEqual(code, 400, url)
+            self.assertIn("error", body)
+
+    def test_translation_fault_does_not_raise(self):
+        with self.assertLogs(level="ERROR"):
+            app.publish([{"kind": "equity", "occurred_at": "2026-01-01T00:00:00+00:00",
+                          "record_id": "ledger-1", "payload": {}}], self.bus)
+
+
+    def test_research_worker_posts_oracle_messages_and_survives_errors(self):
+        import threading
+        from research import Item
+        stop = threading.Event()
+
+        class Gateway:
+            calls = 0
+
+            def poll(self, now):
+                Gateway.calls += 1
+                if Gateway.calls == 1:
+                    raise RuntimeError("simulated fault")
+                stop.set()
+                return [Item("fed", "Fixture headline", "https://www.federalreserve.gov/x.htm",
+                             "2026-12-11T19:00:00+00:00", False)]
+        stop_wait = stop.wait
+        stop.wait = lambda timeout: stop_wait(0)
+        with self.assertLogs(level="ERROR"):
+            app.research_worker(Gateway(), self.bus, stop)
+        messages = self.bus.history()
+        self.assertEqual([(m["sender"], m["kind"]) for m in messages], [("Oracle", "OBSERVATION")])
+        self.assertFalse(app.RESEARCH_ENABLED)  # opt-in only; default off
+
+    def test_publish_submits_verdicts_to_model_reviewers(self):
+        from inference import ReviewScheduler
+
+        class Model:
+            submitted = []
+
+            def submit(self, agent, message_id):
+                self.submitted.append((agent, self_bus.thread(message_id)[-1]["verdict"]))
+        self_bus = self.bus
+        model = Model()
+        state = load(self.db, initial)
+        reviews = ReviewScheduler()
+        for price in ["100"] * 11 + ["101"]:
+            step(state, quotes(price))
+            records = list(state["_journal"])
+            save(self.db, state)
+            app.publish(records, self.bus, model=model, reviews=reviews)
+        self.assertEqual(model.submitted, [("Newton", "APPROVE")])
+
+    def test_invalid_model_configuration_disables_model(self):
+        self.assertIsNone(app.configure_model(None, "m"))
+        with self.assertLogs(level="ERROR"):
+            self.assertIsNone(app.configure_model("http://u:p@127.0.0.1:11434", "m", self.bus))
+
+if __name__ == "__main__":
+    unittest.main()
