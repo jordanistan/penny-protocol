@@ -42,6 +42,16 @@ class HygieneTests(unittest.TestCase):
             for pattern in FORBIDDEN_RUNTIME:
                 self.assertIsNone(pattern.search(text), f"{path.name}: {pattern.pattern}")
 
+    def test_no_invisible_or_bidi_characters_in_source(self):
+        # Trojan Source (CWE-838): zero-width and bidi controls must be written as escapes.
+        hidden = {*range(0x200B, 0x2010), *range(0x202A, 0x202F), *range(0x2060, 0x2065), 0xFEFF}
+        for path in tracked():
+            if path.suffix not in {".py", ".html", ".js", ".css", ".md", ".yml", ".yaml", ".toml"}:
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            found = sorted({hex(ord(c)) for c in text if ord(c) in hidden})
+            self.assertEqual(found, [], f"{path.relative_to(ROOT)} contains {found}")
+
     def test_compose_stays_loopback_and_unprivileged(self):
         compose = (ROOT / "compose.yaml").read_text()
         self.assertIn('"127.0.0.1:8080:8080"', compose)

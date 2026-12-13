@@ -160,3 +160,11 @@
 - Measured resources (see docs/PERFORMANCE.md): ~3 minutes, 11 samples, live WebSocket and research enabled: 0.03–0.13% of one core steady state after a 51.6% startup sample; 33.7 MiB memory; ≈1.6 MB network in, mostly the first research downloads. Image 119.6 MB.
 - Docs added: ARCHITECTURE, SECURITY-ARCHITECTURE (threat model), TRADING-STRATEGIES, QUANTITATIVE-RESEARCH, GAME-DESIGN, PERFORMANCE, TESTING, BACKLOG and five ADRs in `docs/decisions/`. The README no longer claims "v0.1 only" or CSS desks, and documents backup/restore.
 - Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 162 tests passed (157 prior + 5 hygiene).
+
+## 2026-12-12 — First CI run: Bandit findings fixed
+
+- Pushed to GitHub. The first Bandit run on `claude/milestone-completion` failed with two High findings that the local suite could not see:
+  - B613 (Trojan Source, CWE-838): the research sanitizer regex in `research.py` held literal zero-width and bidi control characters instead of escapes. The editor tooling had converted typed escapes into real characters. Rewritten as `\uXXXX` escapes; behaviour unchanged.
+  - B324: `websocket_feed.py` uses SHA-1 for the RFC 6455 `Sec-WebSocket-Accept` check. The protocol requires it; it is not a security hash. Now passes `usedforsecurity=False`.
+- New hygiene test rejects zero-width/bidi characters in tracked source and docs. Verified it flags the previous `research.py`.
+- Test result (2026-12-12): `python3 -m unittest discover -s tests` — 163 tests passed.
