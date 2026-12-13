@@ -42,3 +42,19 @@
 - Container verification (2026-12-12): `docker build -t penny-protocol:test .` passed as image `sha256:effc1966dbd9b44c6d0d4077b60bca9327ec93f90613bdf8798b76863a9035df`.
 - Test fixtures use values explicitly labeled `synthetic unit-test fixture; not real market data`; no performance claim is derived from them.
 - Failures encountered: none.
+
+### Conservative execution model
+- Added deterministic paper-fill functions with configurable fee, adverse slippage and maximum quote-age inputs. Defaults remain the documented illustrative 0.6%, 0.1% and 90 seconds; assumptions are persisted in state and replay output.
+- Live quotes now carry observed best bid/ask sizes. Public product metadata supplies base/quote increments, minimum notional and current market restrictions; metadata is refreshed hourly and missing/failed refreshes disable fills instead of retaining or inventing rules.
+- Buy and sell quantities round down to base precision. Modeled buy prices round up and sells round down to quote precision. Fills are capped at observed level-one size and recorded as `FULL` or `PARTIAL`; partial exits preserve proportional cost basis and the remaining position.
+- The REST fallback now reads the public level-one book rather than a size-free ticker. Auction or restricted-product states block simulated market fills. The WebSocket and REST paths remain unauthenticated and fixed to the five allowlisted products.
+- Replay now requires depth, precision, minimum-notional and boolean trading-status fields. It accepts explicit fee/slippage options and never supplies missing execution inputs.
+- Architectural decision: model only observed level-one liquidity. The simulator does not infer deeper book volume; a marketable paper order can therefore remain partially filled even though a real market order might continue through additional levels.
+- Assumption: the public `min_market_funds` value is the minimum submitted paper-order notional. A valid buy order may record a smaller observed partial fill when level-one size is insufficient.
+- Limitation: equity still marks the full position at best bid with modeled fee/slippage and does not haircut unobserved depth. Latency, queue position, deeper price levels and tax remain unmodeled.
+- Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 40 tests passed in 0.045s.
+- Test result (2026-12-12): `python3 -m py_compile app.py engine.py execution.py marketdata.py replay.py storage.py websocket_feed.py tests/test_engine.py tests/test_execution.py tests/test_marketdata.py tests/test_replay.py tests/test_storage.py tests/test_websocket_feed.py` — passed with no output.
+- Container verification (2026-12-12): `docker build -t penny-protocol:test .` passed as image `sha256:8a4edf92ae99a4e00009b9cf2df08aae5b45671f8c6734dc5db8f2d6705c23f8`.
+- End-to-end verification (2026-12-12): a temporary read-only container returned the untouched `$100` wallet, five fresh public WebSocket quotes, five active heartbeats, zero reconnects, public BTC precision/minimum fields, and the configured execution assumptions. The container was stopped and removed.
+- Live schema verification (2026-12-12): public `BTC-USD` product and level-one book responses passed the new validators; observed metadata reported base increment `1E-8`, quote increment `0.01`, minimum notional `1`, and enabled trading. Values are recorded only as verification output, not hard-coded.
+- Failures encountered: the sandboxed live check could not resolve DNS; the first permitted request received HTTP 403 without an identifying User-Agent; the application-equivalent retry with `PennyProtocol/0.2` succeeded.

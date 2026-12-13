@@ -15,7 +15,7 @@ Open <http://localhost:8080>. The container polls every 30 seconds; allow about 
 ## Implemented in v0.1
 
 - Persistent $100 paper wallet, simulated long-only buys/sells, Decimal accounting, equity curve and recent fills.
-- Public Coinbase Exchange batched WebSocket ticker with heartbeat/sequence monitoring (BTC, ETH, SOL, LINK, AVAX against USD), plus REST fallback. No account, API keys or authenticated endpoints. [WebSocket documentation](https://docs.cdp.coinbase.com/exchange/websocket-feed/overview).
+- Public Coinbase Exchange batched WebSocket ticker with heartbeat/sequence monitoring (BTC, ETH, SOL, LINK, AVAX against USD), plus public level-one book fallback and product-rule metadata. No account, API keys or authenticated endpoints. [WebSocket documentation](https://docs.cdp.coinbase.com/exchange/websocket-feed/overview).
 - Eight named **rule-based roles**, animated desks, and live event messages tied to actual engine activity. These are not independent LLM agents yet.
 - No purchases, withdrawals, real order routes, leverage, or live-trading mode. Operator may pause new entries while exits continue.
 - SQLite snapshot persistence, loopback-only Docker publishing, non-root runtime, read-only root filesystem, CPU and memory ceilings. Hidden tabs skip refresh and pause CSS character animation.
@@ -24,7 +24,9 @@ Open <http://localhost:8080>. The container polls every 30 seconds; allow about 
 
 ## Experimental strategy, not financial advice
 
-A 12-sample momentum threshold of 0.8%, maximum quoted spread 0.3%, 10% of equity per position (minimum $5), maximum three concurrent positions. The engine assumes 0.6% fee and 0.1% slippage per side in addition to the quoted spread; these are illustrative values, not actual Coinbase account pricing. It attempts exits at +3% or -2.5% net liquidation return, or 60 engine cycles. Stops are not guaranteed. Entry halts on incomplete data, 2% UTC-day loss or 10% peak-to-current equity drawdown. Current positions can still lose money during a halt. Missing quotes are not used for fills; displayed equity may use cached marks and is only an estimate. No order-book depth, exchange precision constraints, partial fills or tax modeling yet. The wallet compounds by using current equity for sizing, not by forcing daily returns. No validated odds or claimed profitable edge.
+A 12-sample momentum threshold of 0.8%, maximum quoted spread 0.3%, 10% of equity per position (minimum $5), maximum three concurrent positions. The default model charges 0.6% fee and 0.1% adverse slippage per side in addition to the quoted spread; these are conservative illustrative inputs, not actual Coinbase account pricing. Set `PENNY_FEE_RATE`, `PENNY_SLIPPAGE_RATE`, and `PENNY_MAX_QUOTE_AGE` to explicit paper-simulation assumptions if needed. It attempts exits at +3% or -2.5% net liquidation return, or 60 engine cycles. Stops are not guaranteed. Entry halts on incomplete data, stale quotes, unavailable product rules, 2% UTC-day loss or 10% peak-to-current equity drawdown. Current positions can still lose money during a halt.
+
+Paper fills use observed best bid/ask size only, round prices and quantities conservatively to public product increments, enforce the public minimum notional, and leave unfilled quantity open as a partial fill. They do not assume unobserved deeper liquidity. Displayed equity still marks a whole position at the best bid with modeled costs and is therefore an estimate, not a guaranteed liquidation value. Tax and latency modeling remain out of scope. The wallet compounds by using current equity for sizing, not by forcing daily returns. No validated odds or claimed profitable edge.
 
 The market adapter uses one small stdlib-only WebSocket thread and falls back to REST polling when all five fresh quotes are not available. Historical replay, out-of-sample validation, authentic multi-agent reasoning and news research are roadmap items. No risk-free strategy is assumed. Resource caps are configured, not measured usage.
 
@@ -42,10 +44,10 @@ python3 storage.py --db data/penny.sqlite3 > penny-ledger.jsonl
 
 ## Deterministic historical replay
 
-Replay accepts chronological JSON Lines supplied by the operator. Every record must contain `time` (timezone-aware ISO-8601), one allowlisted `product_id`, positive `bid` and `ask`, and a non-empty `source` describing the real dataset provenance. Records sharing a timestamp form one frame. Missing products remain missing; they are never synthesized, and the normal incomplete-feed risk gate still applies.
+Replay accepts chronological JSON Lines supplied by the operator. Every record must contain `time` (timezone-aware ISO-8601), one allowlisted `product_id`, positive `bid`, `ask`, `bid_size`, `ask_size`, `base_increment`, `quote_increment`, and `min_notional`, a boolean `trading_enabled`, and a non-empty `source` describing the real dataset provenance. Records sharing a timestamp form one frame. Missing products or execution fields remain missing; they are never synthesized, and the normal risk gates still apply.
 
 ```sh
-python3 replay.py market-quotes.jsonl --ledger-output replay-ledger.jsonl
+python3 replay.py market-quotes.jsonl --ledger-output replay-ledger.jsonl --fee-rate 0.006 --slippage-rate 0.001
 ```
 
 The command prints a final paper-only summary. `--ledger-output` must name a new file and streams the replay's decisions, simulated orders, fills and equity records without loading them all into memory. Replay results are simulations and do not demonstrate a trading edge.

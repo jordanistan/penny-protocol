@@ -170,9 +170,9 @@ class CoinbaseWebSocketFeed:
             return False
         parsed = None
         if kind == "ticker":
-            if not all(key in message for key in ("best_bid", "best_ask", "time")):
+            if not all(key in message for key in ("best_bid", "best_ask", "best_bid_size", "best_ask_size", "time")):
                 return False
-            parsed = quote({"bid": message["best_bid"], "ask": message["best_ask"], "time": message["time"]})
+            parsed = quote({"bid": message["best_bid"], "ask": message["best_ask"], "bid_size": message["best_bid_size"], "ask_size": message["best_ask_size"], "time": message["time"]})
         sequence = message["sequence"]
         with self.lock:
             previous = self.sequences.get(product)

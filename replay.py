@@ -9,6 +9,7 @@ from itertools import chain
 from pathlib import Path
 
 from engine import COINS, initial, quote, step
+from execution import DEFAULT_CONFIG, ExecutionConfig
 
 
 MAX_LINE_BYTES = 65_536
@@ -73,7 +74,7 @@ def read_frames(path):
                 raise ValueError(f"line {line_number}: invalid JSON") from exc
             if not isinstance(row, dict):
                 raise ValueError(f"line {line_number}: record must be an object")
-            required = ("time", "product_id", "bid", "ask", "source")
+            required = ("time", "product_id", "bid", "ask", "bid_size", "ask_size", "base_increment", "quote_increment", "min_notional", "trading_enabled", "source")
             if any(key not in row for key in required):
                 raise ValueError(f"line {line_number}: missing required replay field")
             observed_at = parse_time(row["time"])
@@ -93,7 +94,7 @@ def read_frames(path):
                 raise ValueError(f"line {line_number}: duplicate product at timestamp")
             current_time = observed_at
             current_quotes[product] = quote(
-                {"bid": row["bid"], "ask": row["ask"], "time": row["time"]},
+                {name: row[name] for name in required if name not in ("product_id", "source")},
                 observed_at,
             )
             sources.add(provenance.strip())
@@ -101,7 +102,7 @@ def read_frames(path):
         yield ReplayFrame(current_time, dict(current_quotes), tuple(sorted(sources)))
 
 
-def run_replay(frames, observer=None, record_sink=None):
+def run_replay(frames, observer=None, record_sink=None, config=DEFAULT_CONFIG):
     iterator = iter(frames)
     try:
         first = next(iterator)
@@ -117,7 +118,7 @@ def run_replay(frames, observer=None, record_sink=None):
     for frame in chain((first,), iterator):
         clock.advance(frame.time)
         seen_sources.update(frame.sources)
-        step(state, frame.quotes, clock.now())
+        step(state, frame.quotes, clock.now(),config)
         if observer is not None:
             observer(state, frame)
         records = tuple(state["_journal"])
@@ -131,6 +132,7 @@ def run_replay(frames, observer=None, record_sink=None):
         "frames": state["tick"],
         "ledger_records": record_count,
         "sources": sorted(seen_sources),
+        "execution_assumptions": state["execution_assumptions"],
     }
     return state
 
@@ -151,6 +153,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Deterministically replay provenance-bearing market JSONL")
     parser.add_argument("input", type=Path)
     parser.add_argument("--ledger-output", type=Path, help="new JSONL file for replay decisions, orders, fills and equity")
+    parser.add_argument("--fee-rate", default="0.006")
+    parser.add_argument("--slippage-rate", default="0.001")
     args = parser.parse_args(argv)
     ledger = None
     try:
@@ -162,7 +166,8 @@ def main(argv=None):
                     ledger.write(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
         else:
             write_records = None
-        state = run_replay(read_frames(args.input), record_sink=write_records)
+        config=ExecutionConfig(fee_rate=args.fee_rate,slippage_rate=args.slippage_rate)
+        state = run_replay(read_frames(args.input), record_sink=write_records,config=config)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     finally:

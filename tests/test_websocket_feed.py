@@ -77,7 +77,7 @@ class FeedTests(unittest.TestCase):
         self.feed.connected = True
 
     def ticker(self, sequence=1, product="BTC-USD"):
-        return {"type": "ticker", "product_id": product, "sequence": sequence, "best_bid": "100", "best_ask": "101", "time": NOW}
+        return {"type": "ticker", "product_id": product, "sequence": sequence, "best_bid": "100", "best_ask": "101", "best_bid_size": "2", "best_ask_size": "3", "time": NOW}
 
     def test_subscription_is_public_batched_and_bounded(self):
         subscription = self.feed.subscription()

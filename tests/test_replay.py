@@ -18,7 +18,7 @@ def rows(frame_count=12):
         observed = (START + timedelta(minutes=index)).isoformat()
         for product in COINS:
             price = "101" if index == 11 and product == "BTC-USD" else "100"
-            result.append({"time": observed, "product_id": product, "bid": price, "ask": price, "source": SOURCE})
+            result.append({"time": observed, "product_id": product, "bid": price, "ask": price, "bid_size": "100", "ask_size": "100", "base_increment": "0.00000001", "quote_increment": "0.01", "min_notional": "1", "trading_enabled": True, "source": SOURCE})
     return result
 
 

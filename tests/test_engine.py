@@ -3,7 +3,7 @@ from decimal import Decimal as D
 from engine import initial,step,COINS,quote,stamp,equity
 
 def quotes(price):
-    return {c:dict(bid=str(price),ask=str(D(price)*D('1.0001')),time=stamp()) for c in COINS}
+    return {c:dict(bid=str(price),ask=str(D(price)*D('1.0001')),bid_size='100',ask_size='100',base_increment='0.00000001',quote_increment='0.01',min_notional='1',trading_enabled=True,time=stamp()) for c in COINS}
 class EngineTests(unittest.TestCase):
     def test_start(self): self.assertEqual(equity(initial()),D(100))
     def test_outage(self):
@@ -13,7 +13,7 @@ class EngineTests(unittest.TestCase):
     def test_entry_exit_and_costs(self):
         s=initial()
         for _ in range(11): step(s,quotes('100'))
-        step(s,quotes('101')); self.assertEqual(len(s['positions']),1); self.assertEqual(D(s['cash']),D(90)); self.assertLess(equity(s),D(100))
+        step(s,quotes('101')); self.assertEqual(len(s['positions']),1); self.assertGreaterEqual(D(s['cash']),D(90)); self.assertLess(D(s['cash']),D('90.01')); self.assertLess(equity(s),D(100))
         s['paused']=True; step(s,quotes('106')); self.assertEqual(len(s['positions']),0); self.assertGreater(D(s['cash']),D(100))
     def test_no_immediate_exit_from_assumed_fees(self):
         s=initial()
@@ -43,4 +43,38 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(order['decision_id'],decision['record_id'])
         self.assertEqual(fill['decision_id'],decision['record_id'])
         self.assertEqual(fill['payload']['order_id'],order['record_id'])
+    def test_partial_depth_fill_uses_observed_size(self):
+        s=initial()
+        for _ in range(11): step(s,quotes('100'))
+        shallow=quotes('100')
+        shallow['BTC-USD']['bid']='101'; shallow['BTC-USD']['ask']='101.0101'; shallow['BTC-USD']['ask_size']='0.02'
+        step(s,shallow)
+        position=s['positions']['BTC-USD']
+        self.assertEqual(D(position['qty']),D('0.02'))
+        self.assertEqual(s['trades'][-1]['status'],'PARTIAL')
+    def test_missing_rules_and_stale_quotes_cannot_fill(self):
+        s=initial()
+        for _ in range(11): step(s,quotes('100'))
+        missing=quotes('101')
+        for market in missing.values(): market.pop('min_notional')
+        step(s,missing)
+        self.assertFalse(s['positions'])
+        self.assertIn('missing market depth',s['agents']['Guardian']['message'])
+        stale=quotes('101')
+        for market in stale.values(): market['time']='2020-01-01T00:00:00+00:00'
+        step(s,stale)
+        self.assertIn('unavailable',s['status'])
+        self.assertFalse(s['positions'])
+    def test_exit_can_fill_partially_without_erasing_remainder(self):
+        s=initial()
+        for _ in range(11): step(s,quotes('100'))
+        step(s,quotes('101'))
+        coin=next(iter(s['positions']))
+        original=D(s['positions'][coin]['qty'])
+        exits=quotes('106'); exits[coin]['bid_size']='0.02'; s['paused']=True
+        step(s,exits)
+        self.assertIn(coin,s['positions'])
+        self.assertEqual(D(s['positions'][coin]['qty']),original-D('0.02'))
+        self.assertEqual(s['trades'][-1]['side'],'SELL')
+        self.assertEqual(s['trades'][-1]['status'],'PARTIAL')
 if __name__=='__main__': unittest.main()
