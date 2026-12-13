@@ -32,13 +32,13 @@
 - [x] Strategy promotion requires human approval and out-of-sample evidence (eligibility checklist; switching the main portfolio stays a reviewed code change)
 
 ## Milestone 3: Game experience
-- [ ] Lightweight pixel-art walkable headquarters (evaluate Canvas/Phaser vs existing CSS)
-- [ ] Agent schedules, meetings, visible task queues and speech bubbles linked to events
-- [ ] Click agents to inspect evidence, work history, confidence and decisions
+- [x] Lightweight pixel-art headquarters: dependency-free 480×270 canvas, 11 rooms, 8 procedurally drawn employees (Phaser rejected: dependency and size)
+- [x] Movement, meetings (challenges walk to the conference room), breaks (IDLE) and speech bubbles driven only by message-bus events
+- [x] Click or arrow-key inspection of activity, recent messages, evidence and reply threads
 - [x] Separate sandbox portfolios and strategy competition (`competition.py`, live and replay)
 - [x] Achievements for robust testing, low drawdown and accuracy, not forced trading (`progression.py`); company levels with unlocks
 - [ ] Save/resume, export, replay speed and virtual office upgrades
-- [ ] Browser hidden-tab throttling and accessibility
+- [x] Hidden-tab rendering/polling suspension, ≤30 FPS, reduced-motion support, keyboard navigation, screen-reader roster
 
 ## Milestone 4: Performance and release
 - [ ] Benchmark idle/active RAM, CPU, network, storage on Omarchy; target under 256 MB for backend and low idle CPU excluding optional model

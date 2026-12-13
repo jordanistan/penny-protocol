@@ -141,3 +141,13 @@
 - Assumption: emergency stop also suspends exits. The operator asked for everything to stop; positions stay marked at last prices and their risk continues. This is shown in the status line and documented.
 - Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 157 tests passed (147 prior + 10 new).
 - Failures encountered: none.
+
+### Canvas pixel office (Claude Code, branch `claude/milestone-completion`)
+- Replaced the CSS desk grid in `web/index.html` with a dependency-free 480×270 canvas office scaled with pixelated rendering. Eleven rooms: CEO, research lab, mathematics, server room, market intelligence, trading floor, conference room, risk office, engineering, strategy and break room. Eight procedurally drawn sprites walk, type, jump and show speech bubbles. Furniture is added at levels 2–4.
+- Behavior comes only from message-bus events: IDLE sends an employee to the break room; CHALLENGE moves challenger and challenged to the conference room; VERDICT, EXECUTION and REPORT animate the desk with colored bubbles; model output shows violet bubbles; achievements make everyone celebrate. Messages present at page load set positions silently, with no replayed bubbles.
+- Performance: frames are processed at most every 33 ms; `requestAnimationFrame` is not rescheduled while `document.hidden`, and all polling (state 2 s, messages 5 s, competition/progress 30 s) skips hidden tabs.
+- Accessibility: reduced-motion teleports instead of walking; the canvas is focusable with arrow-key employee selection; a visually hidden live roster describes every employee's activity; messages are keyboard-activatable. All dynamic text uses `textContent` or canvas `fillText`.
+- Added leaderboard, progress (level, next milestone, achievements), worst drawdown, emergency stop / release / new-company controls. Release and new company require typing the confirmation phrase, and the server re-checks it.
+- Verification (2026-12-12): extracted script passed `node --check`. The app served on a spare loopback port against a scratch DB with the live public WebSocket; headless Chromium screenshots showed the office, inspector, live leaderboard (BTC hold $98.62 and DCA $99.86 after modeled entry costs, others $100 with no signals), progress badges and engine log, with no console errors and no server tracebacks.
+- Limitation: walking is straight-line between rooms (no pathfinding). Headless Chromium advances few animation frames under virtual time, so motion was verified by partial displacement rather than a full walk. Manual check in a real browser is recommended.
+- Failures encountered: a `pkill -f` cleanup pattern matched its own shell and aborted that command; it was rerun without it.

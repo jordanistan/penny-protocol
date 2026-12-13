@@ -1,14 +1,141 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Penny Protocol</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1118;color:#dbe6ee;font:14px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:24px}h1{letter-spacing:.12em;margin:0;color:#75e6ad}small,.muted{color:#9aacbe}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tag{border:1px solid #75e6ad;color:#75e6ad;padding:6px 10px;border-radius:4px}button{background:#263748;color:white;border:1px solid #536b80;padding:10px;border-radius:4px;cursor:pointer}.stats,.office{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.panel,.desk{background:#15212d;border:1px solid #2b3b4d;border-radius:8px;padding:14px;min-width:0}.stats strong{font-size:24px;display:block;margin-top:5px}.desk{position:relative;min-height:174px;overflow:hidden}.desk h3{margin:0;color:var(--accent)}.desk p{font-size:12px;line-height:1.4;overflow-wrap:anywhere}.station{height:57px;display:flex;align-items:center;justify-content:center;gap:6px}.monitor{width:53px;height:32px;background:#0a1119;border:3px solid #4c6073;border-radius:3px;color:var(--accent);text-align:center;padding-top:4px}.person{width:25px;height:30px;border-radius:9px 9px 4px 4px;background:var(--accent);position:relative;animation:work 2s ease-in-out infinite}.person:before{content:'';position:absolute;background:#d4a58d;width:15px;height:15px;left:5px;top:-9px;border-radius:50%}.desk:nth-child(even) .person{animation-delay:-1s}@keyframes work{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){.person{animation:none}}body.hidden .person{animation:none}.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}.log{max-height:310px;overflow:auto}.line{padding:7px 0;border-bottom:1px solid #293b4b;overflow-wrap:anywhere}.line b{color:#75e6ad}.desk{cursor:pointer}.desk.selected{outline:2px solid var(--accent)}.msg{cursor:pointer}.msg:hover{background:#1b2a38}.ev{display:block;font-size:11px;color:#9aacbe}.verdict-APPROVE{color:#75e6ad}.verdict-REJECT,.verdict-ABSTAIN{color:#f3bc71}svg{width:100%;height:120px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 4px;border-bottom:1px solid #293b4b} @media(max-width:750px){.office,.stats{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}}
-</style><main><header><div><h1>PENNY PROTOCOL</h1><small>LOCAL TRADING HEADQUARTERS / v0.1</small></div><span class="tag">PAPER ONLY · NO REAL MONEY</span><button id="toggle">Pause new entries</button></header><p id="status" class="muted">Connecting to local engine...</p><div class="stats"><div class="panel">Virtual equity<strong id="equity">$100.00</strong></div><div class="panel">Cash<strong id="cash">$100.00</strong></div><div class="panel">Return<strong id="ret">0%</strong></div><div class="panel">Positions<strong id="pos">0</strong></div></div><div class="panel"><small>Portfolio history · estimated liquidation value</small><svg viewBox="0 0 800 120" preserveAspectRatio="none" aria-label="Equity curve"><polyline id="curve" fill="none" stroke="#75e6ad" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div><h2>Trading floor</h2><small>Rule-based agents reporting real engine events. Language-model reasoning is not installed.</small><div id="office" class="office"></div><div class="columns"><section class="panel"><h2>Agent communications</h2><div id="log" class="log"></div></section><section class="panel"><h2>Market snapshots</h2><table><thead><tr><th>Pair</th><th>Bid</th><th>Ask</th><th>Age</th></tr></thead><tbody id="market"></tbody></table><h2>Paper fills</h2><div id="fills" class="log"></div></section></div><section class="panel"><h2>Decision threads</h2><small id="msgfilter">All employees · click a desk to filter, click a message to trace its reasoning chain</small><div id="messages" class="log"></div><h2>Selected thread</h2><div id="thread" class="log"><span class="muted">No message selected.</span></div></section><p class="muted">Experimental strategy. Fees and slippage are assumptions; paper fills do not model depth. No guarantee of profit.</p></main>
+*{box-sizing:border-box}body{margin:0;background:#0b1118;color:#dbe6ee;font:14px system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:20px}
+h1{letter-spacing:.12em;margin:0;color:#75e6ad}h2{font-size:16px;margin:14px 0 8px}small,.muted{color:#9aacbe}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tag{border:1px solid #75e6ad;color:#75e6ad;padding:6px 10px;border-radius:4px}
+.controls{display:flex;gap:6px;flex-wrap:wrap}button{background:#263748;color:white;border:1px solid #536b80;padding:8px 10px;border-radius:4px;cursor:pointer}button.danger{background:#5a1f24;border-color:#b5474f}
+button:focus-visible,canvas:focus-visible{outline:2px solid #75e6ad;outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}.panel{background:#15212d;border:1px solid #2b3b4d;border-radius:8px;padding:12px;min-width:0}
+.stats strong{font-size:20px;display:block;margin-top:4px}.officewrap{display:grid;grid-template-columns:3fr 1.2fr;gap:12px}
+canvas#office{width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#0a0f15;border-radius:8px;border:1px solid #2b3b4d;cursor:pointer;display:block}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.log{max-height:300px;overflow:auto}.line{padding:6px 0;border-bottom:1px solid #293b4b;overflow-wrap:anywhere}
+.line b{color:#75e6ad}.msg{cursor:pointer}.msg:hover{background:#1b2a38}.ev{display:block;font-size:11px;color:#9aacbe}.verdict-APPROVE{color:#75e6ad}.verdict-REJECT,.verdict-ABSTAIN{color:#f3bc71}
+svg{width:100%;height:110px}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid #293b4b}
+.badge{display:inline-block;margin:2px;padding:3px 7px;border-radius:10px;border:1px solid #3b5166;font-size:12px}.badge.earned{border-color:#e3d37b;color:#e3d37b}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#inspector h3{margin:0 0 4px}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.officewrap,.columns{grid-template-columns:1fr}}
+</style>
+<main>
+<header><div><h1>PENNY PROTOCOL</h1><small id="level">THE GARAGE</small></div><span class="tag">PAPER ONLY · NO REAL MONEY</span>
+<div class="controls"><button id="toggle">Pause new entries</button><button id="halt" class="danger">Emergency stop</button><button id="release">Release stop</button><button id="newco">New company…</button></div></header>
+<p id="status" class="muted" role="status">Connecting to local engine...</p>
+<div class="stats"><div class="panel">Virtual equity<strong id="equity">$100.00</strong></div><div class="panel">Cash<strong id="cash">$100.00</strong></div><div class="panel">Return<strong id="ret">0%</strong></div><div class="panel">Positions<strong id="pos">0</strong></div><div class="panel">Worst drawdown<strong id="dd">0%</strong></div><div class="panel">Cycle<strong id="tick">0</strong></div></div>
+<div class="officewrap">
+<div><canvas id="office" width="480" height="270" tabindex="0" aria-label="Pixel-art trading office. Employees move according to real engine messages. Click, or focus and use arrow keys, to inspect someone."></canvas>
+<small>Employees act only on recorded engine, research and model messages; with nothing to do they take a break.</small><ul id="roster" class="sr" aria-live="polite"></ul></div>
+<section class="panel" id="inspector"><h3>Inspector</h3><p class="muted">Click an employee to see what they are doing, their recent messages and the evidence behind them.</p><div id="who"></div><div id="whomsgs" class="log"></div></section>
+</div>
+<div class="panel" style="margin-top:12px"><small>Portfolio history · estimated liquidation value</small><svg viewBox="0 0 800 110" preserveAspectRatio="none" aria-label="Equity curve"><polyline id="curve" fill="none" stroke="#75e6ad" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="columns">
+<section class="panel"><h2>Decision threads</h2><small id="msgfilter">All employees · click a message to trace its reasoning chain</small><div id="messages" class="log"></div><h2>Selected thread</h2><div id="thread" class="log"><span class="muted">No message selected.</span></div></section>
+<section class="panel"><h2>Strategy competition</h2><small>Isolated $100 sandboxes on the same live quotes. Promotion needs evidence, owner approval and reviewed code.</small><table><thead><tr><th>Strategy</th><th>Equity</th><th>Max DD</th><th>Exits</th><th>Fees</th></tr></thead><tbody id="league"></tbody></table>
+<h2>Company progress</h2><div id="nextlevel" class="muted"></div><div id="badges"></div></section>
+<section class="panel"><h2>Market snapshots</h2><table><thead><tr><th>Pair</th><th>Bid</th><th>Ask</th><th>Age</th></tr></thead><tbody id="market"></tbody></table><h2>Paper fills</h2><div id="fills" class="log"></div></section>
+<section class="panel"><h2>Engine log</h2><div id="log" class="log"></div></section>
+</div>
+<p class="muted">Experimental strategies. Fees and slippage are assumptions; fills use observed level-one depth only. No guarantee of profit.</p>
+</main>
 <script>
-const roles={Scout:'Market intelligence',Oracle:'Data reconnaissance',Newton:'Quantitative analysis',Sage:'Strategy',Guardian:'Risk',Ace:'Paper execution',Architect:'Quality assurance',Penny:'Portfolio management'};const colors=['#65b8f2','#6fd6e4','#bca4ff','#d19ae9','#f3bc71','#75e6ad','#a0aec0','#e3d37b'];const $=id=>document.getElementById(id);const usd=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});let paused=false,busy=false,selected=null;
-Object.entries(roles).forEach(([name,role],i)=>{let el=document.createElement('article');el.className='desk';el.style.setProperty('--accent',colors[i]);el.innerHTML=`<h3>${name}</h3><small>${role}</small><div class="station"><div class="person"></div><div class="monitor">▁▃▂▅</div></div><p id="agent-${name}">Awaiting work</p>`;el.onclick=()=>{selected=selected===name?null:name;document.querySelectorAll('.desk').forEach(d=>d.classList.toggle('selected',d===el&&selected!==null));$('msgfilter').textContent=(selected||'All employees')+' · click a desk to filter, click a message to trace its reasoning chain';refreshMessages()};$('office').append(el)});
-function msgLine(root,m,clickable){let e=document.createElement('div');e.className='line'+(clickable?' msg':'');let b=document.createElement('b');b.textContent=m.sender+' · '+m.kind+' '+m.time.slice(11,19);e.append(b);if(m.verdict){let v=document.createElement('strong');v.className='verdict-'+m.verdict;v.textContent=' '+m.verdict;e.append(v)}e.append(document.createTextNode(' '+m.summary));let ev=document.createElement('span');ev.className='ev';ev.textContent=(m.origin==='model'?'model output · ':'deterministic · ')+'evidence: '+(m.evidence.map(x=>x.type+' '+x.reference).join(', ')||'none (idle)');e.append(ev);if(clickable)e.onclick=()=>showThread(m.message_id);root.append(e)}
-async function showThread(id){try{let r=await fetch('/api/messages/thread?id='+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw Error();let d=await r.json();$('thread').replaceChildren();d.messages.forEach(m=>msgLine($('thread'),m,false))}catch(e){$('thread').textContent='Thread unavailable.'}}
-async function refreshMessages(){if(document.hidden)return;try{let r=await fetch('/api/messages?limit=40'+(selected?'&sender='+encodeURIComponent(selected):''),{cache:'no-store'});if(!r.ok)throw Error();let d=await r.json();$('messages').replaceChildren();d.messages.slice().reverse().forEach(m=>msgLine($('messages'),m,true))}catch(e){$('messages').textContent='Messages unavailable.'}}
-function line(root,heading,body){let e=document.createElement('div');e.className='line';let b=document.createElement('b');b.textContent=heading;e.append(b,document.createTextNode(' '+body));root.append(e)}
-async function refresh(){if(busy||document.hidden)return;busy=true;try{let r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('offline');let s=await r.json();paused=s.paused;$('toggle').textContent=paused?'Resume entries':'Pause new entries';$('status').textContent=s.status+' · '+s.source+' · cycle '+s.tick+' · '+(paused?'entries paused':'entries enabled');$('equity').textContent=usd(s.equity);$('cash').textContent=usd(s.cash);$('ret').textContent=(Number(s.equity)-100).toFixed(2)+'%';$('pos').textContent=Object.keys(s.positions).length;for(let n of Object.keys(roles))$('agent-'+n).textContent=s.agents[n]?.message||'Awaiting work';let a=s.curve.map(x=>Number(x.value));let lo=Math.min(100,...a),hi=Math.max(100,...a);$('curve').setAttribute('points',a.map((v,i)=>`${i*800/Math.max(1,a.length-1)},${110-(v-lo)*100/Math.max(.01,hi-lo)}`).join(' '));$('log').replaceChildren();s.events.slice(-30).reverse().forEach(e=>line($('log'),e.agent+' '+e.time.slice(11,19),e.message));$('market').replaceChildren();for(let [c,q] of Object.entries(s.quotes)){let tr=document.createElement('tr');let age=Math.max(0,Math.round((Date.now()-Date.parse(q.time))/1000));[c,usd(q.bid),usd(q.ask),age>120?'STALE':age+'s'].forEach(t=>{let td=document.createElement('td');td.textContent=t;tr.append(td)});$('market').append(tr)}$('fills').replaceChildren();s.trades.slice(-20).reverse().forEach(t=>line($('fills'),t.side+' '+t.coin,usd(t.value)+(t.pnl===null?'':' · P/L '+usd(t.pnl))));}catch(e){$('status').textContent='Local engine unavailable — display may be stale';}finally{busy=false}}
-$('toggle').onclick=async()=>{try{let r=await fetch(paused?'/api/resume':'/api/pause',{method:'POST'});if(!r.ok)throw Error();await refresh()}catch(e){$('status').textContent='Control request failed'}};document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('hidden',document.hidden);if(!document.hidden)refresh()});refresh();setInterval(refresh,2000);refreshMessages();setInterval(refreshMessages,5000);
-</script></html>
+'use strict';
+const $=id=>document.getElementById(id);const usd=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});const pct=n=>(Number(n)*100).toFixed(2)+'%';
+let paused=false,busy=false,selected=null,lastSeq=0,level=0,halted=false;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---- office layout (480x270 logical pixels) ----
+const ROOMS=[
+ {id:'ceo',name:'CEO office',x:0,y:0,w:120,h:90,floor:'#2a2438'},{id:'lab',name:'Research lab',x:120,y:0,w:120,h:90,floor:'#1f3037'},
+ {id:'math',name:'Mathematics',x:240,y:0,w:120,h:90,floor:'#272a3d'},{id:'server',name:'Server room',x:360,y:0,w:120,h:90,floor:'#1a2028'},
+ {id:'intel',name:'Market intelligence',x:0,y:90,w:120,h:90,floor:'#1d2c3a'},{id:'floor',name:'Trading floor',x:120,y:90,w:180,h:90,floor:'#20332b'},
+ {id:'conf',name:'Conference room',x:300,y:90,w:180,h:90,floor:'#33291f'},{id:'risk',name:'Risk office',x:0,y:180,w:120,h:90,floor:'#38261f'},
+ {id:'eng',name:'Engineering',x:120,y:180,w:120,h:90,floor:'#232a33'},{id:'strat',name:'Strategy',x:240,y:180,w:120,h:90,floor:'#2f2333'},
+ {id:'break',name:'Break room',x:360,y:180,w:120,h:90,floor:'#2c3324'}];
+const R=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
+const STAFF={Scout:['Market intelligence','intel','#65b8f2'],Oracle:['Research','lab','#6fd6e4'],Newton:['Mathematics','math','#bca4ff'],Sage:['Strategy','strat','#d19ae9'],
+ Guardian:['Risk & veto','risk','#f3bc71'],Ace:['Paper execution','floor','#75e6ad'],Architect:['Engineering & QA','eng','#a0aec0'],Penny:['CEO','ceo','#e3d37b']};
+const order=Object.keys(STAFF);const agents={};const lastSender={};
+order.forEach((name,i)=>{const [role,room,color]=STAFF[name];const r=R[room];const desk={x:r.x+r.w/2-14,y:r.y+r.h/2+4};
+ agents[name]={name,role,room,color,desk,x:desk.x,y:desk.y,tx:desk.x,ty:desk.y,activity:'Waiting for the first market cycle',bubble:'',bubbleUntil:0,bubbleColor:'#fff',typing:false,jumpUntil:0,phase:i}});
+function spot(room,slot){const r=R[room];return {x:r.x+24+(slot%5)*26,y:r.y+40+Math.floor(slot/5)*22}}
+function goto(a,p){a.tx=p.x;a.ty=p.y;if(reduceMotion){a.x=p.x;a.y=p.y}}
+function say(a,text,color,ms){a.bubble=text.length>58?text.slice(0,57)+'…':text;a.bubbleColor=color||'#fff';a.bubbleUntil=performance.now()+(ms||6000)}
+function react(m,quiet){const a=agents[m.sender];if(!a)return;const slot=order.indexOf(m.sender);
+ switch(m.kind){
+  case 'IDLE':a.activity='On a break while there is nothing to evaluate';goto(a,spot('break',slot));a.typing=false;break;
+  case 'CHALLENGE':{a.activity='Challenging a colleague in the conference room';goto(a,spot('conf',slot));const target=m.in_reply_to&&lastSender[m.in_reply_to];
+   if(target&&agents[target]&&target!==m.sender){goto(agents[target],spot('conf',order.indexOf(target)));agents[target].activity='Answering a challenge from '+m.sender}
+   if(!quiet)say(a,m.summary,'#f3bc71');break}
+  case 'VERDICT':a.activity=(m.verdict==='APPROVE'?'Approved':'Turned down')+' a paper order';goto(a,a.desk);a.typing=true;
+   if(!quiet)say(a,(m.verdict==='APPROVE'?'✔ ':'✖ ')+m.summary,m.verdict==='APPROVE'?'#75e6ad':'#f3bc71');break;
+  case 'EXECUTION':a.activity='Recording a simulated fill';goto(a,a.desk);a.typing=true;if(!quiet){say(a,m.summary,'#75e6ad');a.jumpUntil=performance.now()+600}break;
+  case 'REPORT':a.activity=a.name==='Penny'?'Reviewing company performance':'Publishing a report';goto(a,a.desk);a.typing=true;
+   if(!quiet&&/Achievement|level reached/.test(m.summary)){Object.values(agents).forEach(b=>b.jumpUntil=performance.now()+2500);say(a,m.summary,'#e3d37b',9000)}
+   else if(!quiet&&a.name!=='Penny')say(a,m.summary,'#dbe6ee');break;
+  default:a.activity={OBSERVATION:'Reviewing new information',ANALYSIS:'Working through the numbers',PROPOSAL:'Drafting a strategy proposal'}[m.kind]||'Working';
+   goto(a,a.desk);a.typing=true;if(!quiet)say(a,m.summary,m.origin==='model'?'#bca4ff':m.kind==='OBSERVATION'?'#6fd6e4':'#dbe6ee')}
+ renderRoster()}
+// ---- rendering: at most ~30 FPS and only while the tab is visible ----
+const ctx=$('office').getContext('2d');ctx.imageSmoothingEnabled=false;let rafId=null,lastFrame=0;
+function px(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawRoom(r){px(r.x,r.y,r.w,r.h,r.floor);ctx.strokeStyle='#0a0f15';ctx.lineWidth=2;ctx.strokeRect(r.x+1,r.y+1,r.w-2,r.h-2);
+ px(r.x+r.w/2-8,r.y+r.h-2,16,2,r.floor);ctx.fillStyle='#9aacbe';ctx.font='7px monospace';ctx.fillText(r.name,r.x+4,r.y+9)}
+function furniture(t){
+ for(const a of Object.values(agents)){const d=a.desk;px(d.x-6,d.y+12,28,8,'#5b4a3a');px(d.x+2,d.y+2,12,9,'#0a1119');px(d.x+3,d.y+3,10,7,a.typing&&Math.floor(t/300+a.phase)%2?a.color:'#22384a')}
+ const s=R.server;for(let i=0;i<4;i++){px(s.x+12+i*26,s.y+24,16,52,'#2b3846');for(let j=0;j<6;j++)px(s.x+15+i*26,s.y+28+j*8,3,2,Math.floor(t/250+i+j)%3?'#3cbf7a':'#14532d')}
+ const c=R.conf;px(c.x+40,c.y+46,100,26,'#5b4a3a');const b=R.break;px(b.x+12,b.y+22,14,20,'#8c8f96');px(b.x+14,b.y+25,10,6,'#3a2a1a');px(b.x+70,b.y+52,36,14,'#6b4b6b');
+ px(R.math.x+66,R.math.y+16,44,22,'#e8eef2');ctx.fillStyle='#4a5a8a';ctx.font='6px monospace';ctx.fillText('EV=pG-qL-c',R.math.x+68,R.math.y+29);
+ px(R.floor.x+8,R.floor.y+14,164,10,'#0a1119');for(let i=0;i<10;i++)px(R.floor.x+12+i*16,R.floor.y+16+((i*7+Math.floor(t/400))%5),10,2,i%3?'#3cbf7a':'#e05a5a');
+ if(level>=1){px(R.lab.x+96,R.lab.y+60,10,16,'#2f6f3a');px(R.ceo.x+96,R.ceo.y+60,10,16,'#2f6f3a')}
+ if(level>=2){px(R.conf.x+150,R.conf.y+14,24,16,'#0a1119');px(R.conf.x+152,R.conf.y+16,20,12,'#1f6f8b')}
+ if(level>=3){for(let i=0;i<3;i++)px(R.ceo.x+10+i*14,R.ceo.y+14,10,12,['#b5474f','#e3d37b','#65b8f2'][i])}}
+function drawAgent(a,t){const walking=Math.hypot(a.tx-a.x,a.ty-a.y)>1;const lift=t<a.jumpUntil?-Math.abs(Math.sin(t/90))*4:0;const step=walking?Math.floor(t/150)%2:0;
+ const x=a.x,y=a.y+lift;px(x+3,y+20,10,2,'rgba(0,0,0,.35)');px(x+4,y+15,3,5-step,'#2a3442');px(x+9,y+15,3,4+step,'#2a3442');px(x+3,y+7,10,9,a.color);px(x+4,y,8,7,'#d4a58d');px(x+4,y,8,2,'#3a2a1a');
+ if(selected===a.name){ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.strokeRect(Math.round(x)+1.5,Math.round(y)-1.5,13,24)}
+ ctx.fillStyle='#dbe6ee';ctx.font='6px monospace';ctx.fillText(a.name,x-2,y+29)}
+function drawBubble(a,t){if(t>a.bubbleUntil||!a.bubble)return;ctx.font='7px monospace';const w=Math.min(200,ctx.measureText(a.bubble).width+8);const bx=Math.min(480-w-2,Math.max(2,a.x-w/2+8)),by=Math.max(2,a.y-18);
+ px(bx,by,w,12,'#0b1118');ctx.strokeStyle=a.bubbleColor;ctx.lineWidth=1;ctx.strokeRect(bx+.5,by+.5,w-1,11);ctx.fillStyle=a.bubbleColor;ctx.save();ctx.beginPath();ctx.rect(bx,by,w,12);ctx.clip();ctx.fillText(a.bubble,bx+4,by+9);ctx.restore()}
+function frame(t){rafId=null;if(document.hidden)return;if(t-lastFrame>=33){const dt=Math.min(100,t-lastFrame);lastFrame=t;
+ for(const a of Object.values(agents)){const dx=a.tx-a.x,dy=a.ty-a.y,dist=Math.hypot(dx,dy);if(dist>1){const v=Math.min(dist,dt*.04);a.x+=dx/dist*v;a.y+=dy/dist*v}else{a.x=a.tx;a.y=a.ty}}
+ ROOMS.forEach(drawRoom);furniture(t);Object.values(agents).sort((p,q)=>p.y-q.y).forEach(a=>drawAgent(a,t));Object.values(agents).forEach(a=>drawBubble(a,t));
+ if(halted){px(0,120,480,30,'rgba(90,31,36,.85)');ctx.fillStyle='#fff';ctx.font='12px monospace';ctx.fillText('EMERGENCY STOP — NO SIMULATED ORDERS',90,139)}}
+ schedule()}
+function schedule(){if(rafId===null&&!document.hidden)rafId=requestAnimationFrame(frame)}
+// ---- interaction ----
+$('office').addEventListener('click',evt=>{const r=$('office').getBoundingClientRect();const x=(evt.clientX-r.left)*480/r.width,y=(evt.clientY-r.top)*270/r.height;
+ let best=null,bd=14;for(const a of Object.values(agents)){const d=Math.hypot(a.x+8-x,a.y+10-y);if(d<bd){bd=d;best=a.name}}inspect(best)});
+$('office').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=order.indexOf(selected);const n=order.length;
+ inspect(order[i<0?0:(i+(e.key==='ArrowRight'?1:n-1))%n]);e.preventDefault()});
+function renderRoster(){const ul=$('roster');ul.replaceChildren();for(const a of Object.values(agents)){const li=document.createElement('li');li.textContent=a.name+', '+a.role+': '+a.activity;ul.append(li)}if(selected)renderWho()}
+function renderWho(){const a=agents[selected];const h=document.createElement('h3');h.textContent=a.name;h.style.color=a.color;const p=document.createElement('p');p.textContent=a.role+' · '+a.activity;$('who').replaceChildren(h,p)}
+async function inspect(name){selected=name;$('msgfilter').textContent=(name||'All employees')+' · click a message to trace its reasoning chain';refreshMessages();
+ if(!name){$('who').replaceChildren();$('whomsgs').replaceChildren();return}renderWho();
+ try{const r=await fetch('/api/messages?limit=15&sender='+encodeURIComponent(name),{cache:'no-store'});const d=await r.json();$('whomsgs').replaceChildren();d.messages.slice().reverse().forEach(m=>msgLine($('whomsgs'),m,true))}catch(e){$('whomsgs').textContent='History unavailable.'}}
+function line(root,heading,body){const e=document.createElement('div');e.className='line';const b=document.createElement('b');b.textContent=heading;e.append(b,document.createTextNode(' '+body));root.append(e)}
+function msgLine(root,m,clickable){const e=document.createElement('div');e.className='line'+(clickable?' msg':'');const b=document.createElement('b');b.textContent=m.sender+' · '+m.kind+' '+m.time.slice(11,19);e.append(b);
+ if(m.verdict){const v=document.createElement('strong');v.className='verdict-'+m.verdict;v.textContent=' '+m.verdict;e.append(v)}e.append(document.createTextNode(' '+m.summary));
+ const ev=document.createElement('span');ev.className='ev';ev.textContent=(m.origin==='model'?'model output · ':'deterministic · ')+'evidence: '+(m.evidence.map(x=>x.type+' '+x.reference).join(', ')||'none (idle)');e.append(ev);
+ if(clickable){e.tabIndex=0;e.onclick=()=>showThread(m.message_id);e.onkeydown=k=>{if(k.key==='Enter')showThread(m.message_id)}}root.append(e)}
+async function showThread(id){try{const r=await fetch('/api/messages/thread?id='+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();$('thread').replaceChildren();d.messages.forEach(m=>msgLine($('thread'),m,false))}catch(e){$('thread').textContent='Thread unavailable.'}}
+// ---- polling (skipped while hidden) ----
+async function refreshMessages(){if(document.hidden)return;try{const r=await fetch('/api/messages?limit=60',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();
+ const seed=lastSeq===0;for(const m of d.messages){lastSender[m.message_id]=m.sender;if(m.sequence>lastSeq){react(m,seed);lastSeq=m.sequence}}
+ $('messages').replaceChildren();d.messages.filter(m=>!selected||m.sender===selected).slice(-40).reverse().forEach(m=>msgLine($('messages'),m,true))}catch(e){$('messages').textContent='Messages unavailable.'}}
+async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('offline');const s=await r.json();paused=s.paused;halted=!!s.halted;
+ $('toggle').textContent=paused?'Resume entries':'Pause new entries';$('status').textContent=s.status+' · '+s.source+' · cycle '+s.tick+' · '+(halted?'EMERGENCY STOP':paused?'entries paused':'entries enabled');
+ $('equity').textContent=usd(s.equity);$('cash').textContent=usd(s.cash);$('ret').textContent=pct(Number(s.equity)/100-1);$('pos').textContent=Object.keys(s.positions).length;$('tick').textContent=s.tick;
+ $('dd').textContent=pct(s.progress?s.progress.worst_drawdown:0);
+ const a=s.curve.map(x=>Number(x.value));const lo=Math.min(100,...a),hi=Math.max(100,...a);$('curve').setAttribute('points',a.map((v,i)=>`${i*800/Math.max(1,a.length-1)},${105-(v-lo)*100/Math.max(.01,hi-lo)}`).join(' '));
+ $('log').replaceChildren();s.events.slice(-30).reverse().forEach(e=>line($('log'),e.agent+' '+e.time.slice(11,19),e.message));
+ $('market').replaceChildren();for(const [c,q] of Object.entries(s.quotes)){const tr=document.createElement('tr');const age=Math.max(0,Math.round((Date.now()-Date.parse(q.time))/1000));[c,usd(q.bid),usd(q.ask),age>120?'STALE':age+'s'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.append(td)});$('market').append(tr)}
+ $('fills').replaceChildren();s.trades.slice(-20).reverse().forEach(t=>line($('fills'),t.side+' '+t.coin,usd(t.value)+(t.pnl===null?'':' · P/L '+usd(t.pnl))));
+ }catch(e){$('status').textContent='Local engine unavailable — display may be stale'}finally{busy=false}}
+async function refreshSlow(){if(document.hidden)return;try{const [c,p]=await Promise.all([fetch('/api/competition',{cache:'no-store'}).then(r=>r.json()),fetch('/api/progress',{cache:'no-store'}).then(r=>r.json())]);
+ $('league').replaceChildren();c.leaderboard.forEach(row=>{const tr=document.createElement('tr');[row.strategy+(row.benchmark?' (benchmark)':''),usd(row.equity),pct(row.max_drawdown),row.exits,usd(row.fees)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.append(td)});tr.title=row.description;$('league').append(tr)});
+ level=p.level.index;$('level').textContent=p.level.name.toUpperCase()+' · LEVEL '+(level+1);$('nextlevel').textContent=p.level.next?`Next: ${p.level.next.name} at ${usd(p.level.next.at)} peak equity (a game milestone, not a forecast).`:'Final level reached.';
+ $('badges').replaceChildren();p.achievements.forEach(x=>{const s=document.createElement('span');s.className='badge'+(x.earned_at?' earned':'');s.textContent=(x.earned_at?'★ ':'☆ ')+x.title;s.title=x.description;$('badges').append(s)})}catch(e){}}
+async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok)throw Error();await refresh()}
+$('toggle').onclick=()=>post(paused?'/api/resume':'/api/pause').catch(()=>$('status').textContent='Control request failed');
+$('halt').onclick=()=>post('/api/halt').catch(()=>$('status').textContent='Emergency stop request failed');
+$('release').onclick=()=>{const v=prompt('Type RESUME to release the emergency stop.');if(v)post('/api/resume-trading',{confirm:v}).catch(()=>$('status').textContent='Release refused: confirmation did not match')};
+$('newco').onclick=()=>{const v=prompt('Start a new $100 company? The current company is archived, not deleted. Type NEW COMPANY to confirm.');if(v)post('/api/new-company',{confirm:v}).then(()=>location.reload()).catch(()=>$('status').textContent='New company refused: confirmation did not match')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();refreshMessages();schedule()}});
+renderRoster();refresh();refreshMessages();refreshSlow();schedule();setInterval(refresh,2000);setInterval(refreshMessages,5000);setInterval(refreshSlow,30000);
+</script>
