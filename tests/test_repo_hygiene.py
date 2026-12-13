@@ -60,6 +60,8 @@ class HygieneTests(unittest.TestCase):
         self.assertNotIn("privileged", compose)
         self.assertNotIn("docker.sock", compose)
         self.assertIn("USER penny", (ROOT / "Dockerfile").read_text())
+        # The runtime is stdlib-only; no package installer ships in the image.
+        self.assertRegex((ROOT / "Dockerfile").read_text(), r"pip uninstall -y pip\b")
 
     def test_ci_actions_pinned_by_commit(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()

@@ -1,7 +1,6 @@
-import json, os, re, threading, time, logging
+import json, os, re, sqlite3, threading, time, logging
 from datetime import datetime, timezone
 from decimal import Decimal as D
-from collections import deque
 from urllib.parse import parse_qs, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -55,7 +54,7 @@ def publish(records, bus=None, model=None, reviews=None):
     return posted
 def rebuild_bus(path=None, bus=None):
     path=path or DB
-    if Path(path).exists(): publish(list(deque(iter_ledger(path),maxlen=REBUILD_RECORDS)),bus)
+    if Path(path).exists(): publish(list(iter_ledger(path,tail=REBUILD_RECORDS)),bus)
 def messages_api(url, bus=None):
     bus=bus or BUS; parts=urlsplit(url); query=parse_qs(parts.query,keep_blank_values=True)
     if any(len(v)!=1 for v in query.values()): return 400,{'error':'repeated parameter'}
@@ -116,6 +115,22 @@ def announce(records, earned, bus=None):
         (bus or BUS).post(Message('Penny','REPORT',marks[-1]['occurred_at'],
             (f'Company level reached: {title}.' if kind=='level' else f'Achievement earned: {title}.')+' A game milestone, not a forecast.',
             evidence=(Evidence('ledger',marks[-1]['record_id'],marks[-1]['occurred_at'],'equity mark'),),data={'milestone':title}))
+class StorageHealth:
+    """Tracks persistence failures (e.g. a full disk). While storage fails, no cycle
+    is committed, so no simulated trade happens on unsaved state. Logs once per outage."""
+    def __init__(self): self._lock=threading.Lock(); self._error=None; self._since=None; self._failures=0
+    def failed(self, exc):
+        with self._lock:
+            first=self._error is None; self._failures+=1; self._error=str(exc)[:160]
+            self._since=self._since or datetime.now(timezone.utc).isoformat()
+        if first: logging.error('storage unavailable; simulation paused until it recovers: %s',exc)
+    def ok(self):
+        with self._lock:
+            failures=self._failures if self._error else 0; self._error=None; self._since=None; self._failures=0
+        if failures: logging.warning('storage recovered after %d failed attempts',failures)
+    def status(self):
+        with self._lock: return {'ok':self._error is None,'error':self._error,'since':self._since,'failed_attempts':self._failures}
+STORAGE=StorageHealth()
 def worker():
     rules={}; cycles=0
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -129,7 +144,8 @@ def worker():
                     quotes=attach_rules({c:q for c,q in pool.map(fetch,COINS) if q is not None},rules)
                     source='Coinbase public REST fallback'
                 with LOCK:
-                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); save(s); publish(records); announce(records,earned)
+                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); save(s); STORAGE.ok(); publish(records); announce(records,earned)
+            except sqlite3.Error as exc: STORAGE.failed(exc)
             except Exception: logging.exception('worker cycle failed')
             cycles+=1
             time.sleep(INTERVAL)
@@ -161,9 +177,18 @@ def control(path, body, db=None, bus=None):
 class Handler(BaseHTTPRequestHandler):
     def send(self,body,content='application/json',code=200):
         self.send_response(code); self.send_header('Content-Type',content); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.end_headers(); self.wfile.write(body)
+    def storage_failure(self,exc):
+        STORAGE.failed(exc); self.send(json.dumps({'error':'storage unavailable','storage':STORAGE.status()}).encode(),code=503)
     def do_GET(self):
+        try: self.route_get()
+        except sqlite3.Error as exc: self.storage_failure(exc)
+    def do_POST(self):
+        try: self.route_post()
+        except (sqlite3.Error,OSError) as exc: self.storage_failure(exc)
+    def route_get(self):
         if self.path=='/api/state':
             with LOCK: s=load()
+            s.pop('_journal',None); s['storage']=STORAGE.status()
             self.send(json.dumps(s).encode()); return
         if urlsplit(self.path).path in ('/api/messages','/api/messages/thread'):
             code,body=messages_api(self.path); self.send(json.dumps(body).encode(),code=code); return
@@ -179,7 +204,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(json.dumps({'enabled':RESEARCH_ENABLED,'sources':GATEWAY.status()}).encode()); return
         if self.path=='/': self.send((ROOT/'web/index.html').read_bytes(),'text/html; charset=utf-8'); return
         self.send(b'Not found','text/plain',404)
-    def do_POST(self):
+    def route_post(self):
         # Local-only, reject cross-origin browser requests; no order endpoints.
         origin=self.headers.get('Origin',''); host=self.headers.get('Host','')
         if origin!=f'http://{host}' or host not in ('localhost:8080','127.0.0.1:8080'):
@@ -196,7 +221,10 @@ class Handler(BaseHTTPRequestHandler):
         code,result=control(self.path,body)
         self.send(json.dumps(result).encode(),code=code)
 if __name__=='__main__':
-    logging.basicConfig(level=logging.INFO); rebuild_bus(); MODEL=configure_model(os.getenv('PENNY_MODEL_URL'),os.getenv('PENNY_MODEL')); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
+    logging.basicConfig(level=logging.INFO)
+    try: rebuild_bus()
+    except sqlite3.Error as exc: STORAGE.failed(exc)  # start anyway; the worker retries every cycle
+    MODEL=configure_model(os.getenv('PENNY_MODEL_URL'),os.getenv('PENNY_MODEL')); FEED.start(STOP); threading.Thread(target=worker,daemon=True).start()
     if RESEARCH_ENABLED: threading.Thread(target=research_worker,daemon=True).start()
     if MODEL is not None: threading.Thread(target=MODEL.run,args=(STOP,),daemon=True).start()
     try: ThreadingHTTPServer((os.getenv('PENNY_BIND','127.0.0.1'),8080),Handler).serve_forever()

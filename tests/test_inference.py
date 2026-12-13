@@ -113,6 +113,36 @@ class ServiceTests(unittest.TestCase):
         with self.assertRaises(InferenceError):
             svc.submit("Guardian", guardian)
 
+    def test_review_target_is_held_until_processed(self):
+        summary, key = "Rejected paper entry for BTC-USD: signal or spread filter.", ("Guardian", "REJECT", "BTC-USD")
+
+        def verdict(bus):
+            return bus.post(Message("Guardian", "VERDICT", T, summary, evidence=EV, verdict="REJECT",
+                                    data={"coin": "BTC-USD"}), coalesce=key)
+
+        unheld = MessageBus()
+        first = verdict(unheld)
+        verdict(unheld)
+        self.assertFalse(unheld.contains(first))  # control: without a hold the repeat folds it
+
+        bus = MessageBus()
+        guardian = verdict(bus)
+        svc = self.service(FakeChat('{"kind": "CHALLENGE", "summary": "Filter may be strict."}'), bus)
+        self.assertTrue(svc.submit("Sage", guardian))
+        repeat = verdict(bus)  # arrives before the model answers
+        self.assertTrue(bus.contains(guardian))
+        self.assertIsNotNone(svc.run_once())
+        self.assertEqual(svc.stats()["rejected_output"], 0)
+        self.assertEqual(bus._held, {})
+        self.assertTrue(bus.contains(repeat))
+
+    def test_dropped_submission_releases_hold(self):
+        bus, guardian = thread_bus()
+        svc = self.service(FakeChat(), bus)
+        for _ in range(inference.QUEUE_SIZE + 3):
+            svc.submit("Sage", guardian)
+        self.assertEqual(bus._held, {guardian: inference.QUEUE_SIZE})
+
     def test_hourly_token_budget(self):
         bus, guardian = thread_bus()
         now = [0.0]

@@ -11,7 +11,7 @@ Container built from `claude/milestone-completion`, running read-only with the C
 | CPU, steady state | 0.03–0.13% of one core |
 | Memory | 24.0 MiB at start → 33.7 MiB steady (13% of the 256 MiB cap) |
 | Network in, ~3 min | ≈1.6 MB, mostly the one-time research feed downloads; WebSocket ≈ 10 KB/min afterwards |
-| Image size | 119.6 MB (python:3.12-slim + app) |
+| Image size | 151.9 MB uncompressed (python:3.13-slim + security updates + app, pip removed); measured 2026-12-13 |
 
 Earlier single samples: 28.65 MiB / 0.09% (message bus), 32.62 MiB / 0.06% (research enabled).
 
