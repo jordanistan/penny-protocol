@@ -13,7 +13,7 @@
 - [x] Coinbase public WebSocket with reconnection, sequence handling, heartbeat and rate limits
 - [x] Historical replay adapter and deterministic simulation clock; no future leakage
 - [x] Bid/ask and depth-aware fills, partial fills, quote staleness, precision, minimum size, fee configuration
-- [ ] Cash and buy-and-hold baselines on matching timestamps; compare after fees
+- [x] Cash and buy-and-hold baselines on matching timestamps; compare after fees
 - [ ] Train/validation/test splits, walk-forward tests, multiple market regimes, uncertainty and overfitting controls
 - [ ] Calibrated win probabilities and confidence intervals before positive-EV decisions; report sample size and calibration error
 - [ ] Maximum drawdown, return, exposure, turnover, realized/unrealized P&L, net fees and risk metrics

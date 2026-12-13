@@ -10,6 +10,7 @@ from pathlib import Path
 
 from engine import COINS, initial, quote, step
 from execution import DEFAULT_CONFIG, ExecutionConfig
+from benchmarks import BenchmarkTracker
 
 
 MAX_LINE_BYTES = 65_536
@@ -115,10 +116,12 @@ def run_replay(frames, observer=None, record_sink=None, config=DEFAULT_CONFIG):
     start = first.time
     seen_sources = set()
     record_count = 0
+    benchmarks = BenchmarkTracker(config)
     for frame in chain((first,), iterator):
         clock.advance(frame.time)
         seen_sources.update(frame.sources)
         step(state, frame.quotes, clock.now(),config)
+        benchmarks.observe(state,frame)
         if observer is not None:
             observer(state, frame)
         records = tuple(state["_journal"])
@@ -134,6 +137,7 @@ def run_replay(frames, observer=None, record_sink=None, config=DEFAULT_CONFIG):
         "sources": sorted(seen_sources),
         "execution_assumptions": state["execution_assumptions"],
     }
+    state["benchmarks"] = benchmarks.result()
     return state
 
 
@@ -146,6 +150,7 @@ def summary(state):
         "positions": len(state["positions"]),
         "paper_fills": len(state["trades"]),
         "replay": state["replay"],
+        "benchmarks": state["benchmarks"],
     }
 
 

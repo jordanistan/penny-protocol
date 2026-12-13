@@ -58,3 +58,15 @@
 - End-to-end verification (2026-12-12): a temporary read-only container returned the untouched `$100` wallet, five fresh public WebSocket quotes, five active heartbeats, zero reconnects, public BTC precision/minimum fields, and the configured execution assumptions. The container was stopped and removed.
 - Live schema verification (2026-12-12): public `BTC-USD` product and level-one book responses passed the new validators; observed metadata reported base increment `1E-8`, quote increment `0.01`, minimum notional `1`, and enabled trading. Values are recorded only as verification output, not hard-coded.
 - Failures encountered: the sandboxed live check could not resolve DNS; the first permitted request received HTTP 403 without an identifying User-Agent; the application-equivalent retry with `PennyProtocol/0.2` succeeded.
+
+### Timestamp-matched replay benchmarks
+- Added a $100 cash comparator and a five-product equal-weight buy-and-hold comparator to deterministic replay output.
+- The buy-and-hold baseline starts only on a complete five-product frame, uses the same configured entry fee/slippage and product constraints, keeps rejected or unfilled allocations as cash, and marks liquidation with the same modeled costs as strategy equity.
+- Every comparison stores the exact shared timestamp, strategy equity, cash equity, buy-and-hold equity, and both strategy differences. Incomplete later frames do not mix timestamps; if no complete frame exists, the benchmark reports unavailable instead of synthesizing prices.
+- Architectural decision: the benchmark uses the same conservative observed level-one entry model as the strategy. Its liquidation mark, like strategy equity, estimates the full holding at best bid and therefore does not claim executable deeper liquidity.
+- Assumption: equal weighting across the five fixed products is the neutral portfolio comparator for this stage. Other weighting schemes remain possible future analysis, not silently selected alternatives.
+- Limitation: the result currently retains the latest comparison plus observation count rather than a full benchmark curve. Statistical split and walk-forward tooling is the next roadmap task.
+- Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 43 tests passed in 0.047s.
+- Test result (2026-12-12): `python3 -m py_compile app.py benchmarks.py engine.py execution.py marketdata.py replay.py storage.py websocket_feed.py tests/test_benchmarks.py tests/test_engine.py tests/test_execution.py tests/test_marketdata.py tests/test_replay.py tests/test_storage.py tests/test_websocket_feed.py` — passed with no output.
+- Test fixtures are explicitly synthetic and support accounting checks only; no benchmark result or edge is claimed.
+- Failures encountered: none.

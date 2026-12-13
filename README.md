@@ -50,6 +50,6 @@ Replay accepts chronological JSON Lines supplied by the operator. Every record m
 python3 replay.py market-quotes.jsonl --ledger-output replay-ledger.jsonl --fee-rate 0.006 --slippage-rate 0.001
 ```
 
-The command prints a final paper-only summary. `--ledger-output` must name a new file and streams the replay's decisions, simulated orders, fills and equity records without loading them all into memory. Replay results are simulations and do not demonstrate a trading edge.
+The command prints a final paper-only summary including a $100 cash baseline and an equal-weight buy-and-hold baseline on the same complete timestamps. The buy-and-hold comparator uses the same modeled entry fee/slippage and estimated fee/slippage on liquidation; rejected allocations remain cash and are reported. `--ledger-output` must name a new file and streams the replay's decisions, simulated orders, fills and equity records without loading them all into memory. Replay results are simulations and do not demonstrate a trading edge.
 
 See [Roadmap](docs/ROADMAP.md), [Agent instructions](AGENTS.md), [Security](SECURITY.md), and [Codex implementation prompt](docs/CODEX.md).
