@@ -16,7 +16,8 @@
 - [ ] Cash and buy-and-hold baselines on matching timestamps; compare after fees
 - [ ] Train/validation/test splits, walk-forward tests, multiple market regimes, uncertainty and overfitting controls
 - [ ] Calibrated win probabilities and confidence intervals before positive-EV decisions; report sample size and calibration error
-- [ ] Maximum drawdown, return, exposure, turnover, realized/unrealized P&L, net fees and risk metrics
+- [x] Maximum drawdown, return, exposure, turnover, realized/unrealized P&L, net fees and risk metrics (offline ledger report, `metrics.py`)
+- [ ] Surface ledger metrics in the dashboard and replay summary
 - [ ] Replay and outage integration tests
 
 ## Milestone 2: AI employees

@@ -58,3 +58,14 @@
 - End-to-end verification (2026-12-12): a temporary read-only container returned the untouched `$100` wallet, five fresh public WebSocket quotes, five active heartbeats, zero reconnects, public BTC precision/minimum fields, and the configured execution assumptions. The container was stopped and removed.
 - Live schema verification (2026-12-12): public `BTC-USD` product and level-one book responses passed the new validators; observed metadata reported base increment `1E-8`, quote increment `0.01`, minimum notional `1`, and enabled trading. Values are recorded only as verification output, not hard-coded.
 - Failures encountered: the sandboxed live check could not resolve DNS; the first permitted request received HTTP 403 without an identifying User-Agent; the application-equivalent retry with `PennyProtocol/0.2` succeeded.
+
+### Ledger performance and risk metrics (Claude Code, branch `claude/risk-metrics`)
+- Added `metrics.py`: stdlib-only Decimal metrics computed from append-only ledger records (storage export or replay output). Covers compound growth from realized returns, period returns, maximum drawdown with peak/trough times, sample Sharpe, Sortino, trade statistics (win rate, expectancy, profit factor, win/loss ratio), the EV formula, net fees, turnover, average exposure, realized P&L and an unrealized P&L estimate.
+- Architectural decision: metrics are a read-only, offline consumer of the ledger. They do not touch `engine.py`, `replay.py` or the container image, avoiding conflict with Codex's in-progress benchmark work on `codex/m1-scientific-simulation`.
+- Scientific guardrails: Sharpe/Sortino require an explicit `--periods-per-year` (engine marks are not guaranteed evenly spaced) and at least 30 returns. Zero variance, no losing exits or no exits produce `value: null` with a reason, never infinity, zero or an estimate. `expected_value` requires a supplied probability and never derives one.
+- Assumption: unrealized P&L = final equity − initial capital − realized P&L. Because equity marks at estimated best-bid liquidation with modeled costs, this inherits the existing mark limitation. Initial capital defaults to the $100 starting wallet and is treated as the first drawdown peak.
+- Limitation: exposure is an unweighted mean over equity marks, not time-weighted. Metrics are not yet shown in the dashboard or replay summary.
+- Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 61 tests passed in 0.029s (40 existing at base `1c8899e` + 21 new).
+- Test result (2026-12-12): `python3 -m py_compile metrics.py tests/test_metrics.py` — passed with no output.
+- CLI smoke check on a synthetic fixture (labeled; not market data) returned the expected reconciled fees, P&L and drawdown.
+- Failures encountered: first CLI run reported the initial-capital peak time as `null`; it is now labeled `initial`.
