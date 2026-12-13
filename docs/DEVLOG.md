@@ -69,3 +69,12 @@
 - Test result (2026-12-12): `python3 -m py_compile metrics.py tests/test_metrics.py` — passed with no output.
 - CLI smoke check on a synthetic fixture (labeled; not market data) returned the expected reconciled fees, P&L and drawdown.
 - Failures encountered: first CLI run reported the initial-capital peak time as `null`; it is now labeled `initial`.
+
+### Structured agent message protocol (Claude Code, branch `claude/agent-protocol`)
+- Added `protocol.py`: immutable, validated `Message`/`Evidence` types, a role permission matrix, and a bounded thread-safe `MessageBus` with reply threads and per-sender/per-decision history.
+- Deterministic guardrails: only Guardian may send VERDICT and only Ace EXECUTION; model-origin messages can never send either, and parsed payloads cannot claim deterministic origin. Non-idle messages need evidence; `confidence` needs calibration evidence; unknown fields, control characters and oversized text are rejected.
+- Added `messages_from_journal`: turns genuine engine ledger records into a linked conversation (Newton analysis → Guardian verdict → Ace execution → Penny report; Sage exit proposals and idle notices). Every message cites the ledger record it came from; nothing is generated to fill silence.
+- Architectural decision: the protocol is a pure module and is not yet wired into `engine.py`, `app.py` or the UI, keeping this change reviewable and clear of Codex's uncommitted `replay.py` edits. The existing free-text `events` stream is unchanged.
+- Assumption: a decision record's `decision_id` equals its own `record_id` (current engine behavior); replies are omitted if the referenced message has been evicted from the bounded log.
+- Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 77 tests passed in 0.036s (61 prior + 16 new), including engine-generated journals and a 4-thread concurrent post test.
+- Failures encountered: none.

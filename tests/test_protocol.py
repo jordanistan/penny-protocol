@@ -1,0 +1,192 @@
+import sys
+import threading
+import unittest
+from decimal import Decimal as D
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import protocol  # noqa: E402
+from protocol import Evidence, Message, MessageBus, ProtocolError, messages_from_journal  # noqa: E402
+from engine import COINS, initial, stamp, step  # noqa: E402
+
+T = "2026-01-01T00:00:00+00:00"
+EV = (Evidence("ledger", "ledger-1", T),)
+
+
+def quotes(price):
+    # Synthetic unit-test fixture; not real market data.
+    return {c: dict(bid=str(price), ask=str(D(price) * D("1.0001")), bid_size="100", ask_size="100",
+                    base_increment="0.00000001", quote_increment="0.01", min_notional="1",
+                    trading_enabled=True, time=stamp()) for c in COINS}
+
+
+def raw(**overrides):
+    base = {"sender": "Sage", "kind": "PROPOSAL", "time": T, "summary": "Consider BTC-USD.",
+            "evidence": [{"type": "ledger", "reference": "ledger-1", "observed_at": T}]}
+    base.update(overrides)
+    return base
+
+
+class MessageValidationTests(unittest.TestCase):
+    def test_valid_message_round_trips(self):
+        message = Message.parse(raw())
+        self.assertEqual(message.origin, "model")
+        self.assertEqual(Message.parse({k: v for k, v in message.to_dict().items() if k != "origin"}), message)
+
+    def test_role_permissions_are_enforced(self):
+        for sender, kind in (("Scout", "VERDICT"), ("Sage", "EXECUTION"), ("Newton", "PROPOSAL"), ("Ace", "VERDICT")):
+            with self.assertRaises(ProtocolError):
+                Message(sender, kind, T, "x", evidence=EV, verdict="APPROVE" if kind == "VERDICT" else None)
+
+    def test_model_output_cannot_approve_or_execute(self):
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(sender="Guardian", kind="VERDICT", verdict="APPROVE"))
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(sender="Ace", kind="EXECUTION"))
+        verdict = Message("Guardian", "VERDICT", T, "ok", evidence=EV, verdict="APPROVE")
+        self.assertEqual(verdict.origin, "deterministic")
+
+    def test_payload_cannot_claim_deterministic_origin(self):
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(origin="deterministic"))
+
+    def test_unknown_fields_and_missing_evidence_rejected(self):
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(execute="rm -rf /"))
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(evidence=[]))
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(evidence=[{"type": "rumor", "reference": "x", "observed_at": T}]))
+        self.assertEqual(Message("Sage", "IDLE", T, "Waiting for data.").evidence, ())
+
+    def test_text_bounds_and_control_characters(self):
+        for bad in ("", "x" * 281, "line\nbreak", "esc\x1b[2J"):
+            with self.assertRaises(ProtocolError):
+                Message.parse(raw(summary=bad))
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(data={"bad key!": "v"}))
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(data={"k": 1}))
+
+    def test_time_must_be_timezone_aware(self):
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(time="2026-01-01T00:00:00"))
+        self.assertEqual(Message.parse(raw(time="2026-01-01T01:00:00+01:00")).time, T)
+
+    def test_confidence_requires_calibration_evidence(self):
+        with self.assertRaises(ProtocolError):
+            Message.parse(raw(sender="Newton", kind="ANALYSIS", confidence="0.6"))
+        calibrated = raw(sender="Newton", kind="ANALYSIS", confidence="0.6", evidence=[
+            {"type": "calibration", "reference": "calib-1", "observed_at": T, "detail": "n=200, ECE 0.03"}])
+        self.assertEqual(Message.parse(calibrated).confidence, "0.6")
+        for bad in ("1.2", "-0.1", "nan"):
+            calibrated["confidence"] = bad
+            with self.assertRaises(ProtocolError):
+                Message.parse(calibrated)
+
+    def test_verdict_and_challenge_structure(self):
+        with self.assertRaises(ProtocolError):
+            Message("Guardian", "VERDICT", T, "missing verdict", evidence=EV)
+        with self.assertRaises(ProtocolError):
+            Message("Sage", "PROPOSAL", T, "stray verdict", evidence=EV, verdict="APPROVE")
+        with self.assertRaises(ProtocolError):
+            Message("Newton", "CHALLENGE", T, "no target", evidence=EV)
+
+
+class BusTests(unittest.TestCase):
+    def test_reply_must_reference_retained_message(self):
+        bus = MessageBus()
+        with self.assertRaises(ProtocolError):
+            bus.post(Message("Newton", "CHALLENGE", T, "?", evidence=EV, in_reply_to="msg-000000000099"))
+        first = bus.post(Message("Sage", "PROPOSAL", T, "Buy?", evidence=EV))
+        second = bus.post(Message("Newton", "CHALLENGE", T, "Sample too small.", evidence=EV, in_reply_to=first))
+        self.assertEqual([m["message_id"] for m in bus.thread(second)], [first, second])
+
+    def test_bounded_history_evicts_oldest(self):
+        bus = MessageBus(maxlen=3)
+        ids = [bus.post(Message("Sage", "IDLE", T, f"tick {i}")) for i in range(5)]
+        self.assertEqual([m["message_id"] for m in bus.history()], ids[2:])
+        self.assertFalse(bus.contains(ids[0]))
+        with self.assertRaises(ProtocolError):
+            bus.post(Message("Newton", "CHALLENGE", T, "late", evidence=EV, in_reply_to=ids[0]))
+
+    def test_rejects_unvalidated_dicts(self):
+        with self.assertRaises(ProtocolError):
+            MessageBus().post(raw())
+
+    def test_concurrent_posts_get_unique_ordered_ids(self):
+        bus = MessageBus(maxlen=1000)
+        threads = [threading.Thread(target=lambda: [bus.post(Message("Sage", "IDLE", T, "w")) for _ in range(50)])
+                   for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        sequences = [m["sequence"] for m in bus.history(limit=1000)]
+        self.assertEqual(sequences, list(range(1, 201)))
+
+
+class JournalTranslationTests(unittest.TestCase):
+    def test_engine_entry_becomes_linked_conversation(self):
+        state = initial()
+        for _ in range(11):
+            step(state, quotes("100"))
+        state["_journal"].clear()
+        step(state, quotes("101"))
+        bus = MessageBus()
+        messages_from_journal(state["_journal"], bus)
+        log = bus.history()
+        self.assertEqual([(m["sender"], m["kind"]) for m in log],
+                         [("Newton", "ANALYSIS"), ("Guardian", "VERDICT"), ("Ace", "EXECUTION"), ("Penny", "REPORT")])
+        newton, guardian, ace, _ = log
+        self.assertEqual(guardian["verdict"], "APPROVE")
+        self.assertEqual(guardian["in_reply_to"], newton["message_id"])
+        self.assertEqual(ace["in_reply_to"], guardian["message_id"])
+        decision = state["_journal"][0]["record_id"]
+        self.assertTrue(all(m["decision_id"] == decision for m in log[:3]))
+        journal_ids = {r["record_id"] for r in state["_journal"]}
+        for m in log:
+            self.assertTrue(any(e["reference"].split(":")[0] in journal_ids for e in m["evidence"]))
+            self.assertEqual(m["origin"], "deterministic")
+        self.assertIn("No calibrated win probability", newton["summary"])
+
+    def test_rejected_entry_and_idle_and_exit(self):
+        state = initial()
+        step(state, {})
+        for _ in range(11):
+            step(state, quotes("100"))
+        state["paused"] = True
+        step(state, quotes("101"))
+        bus = MessageBus(maxlen=1000)
+        messages_from_journal(state["_journal"], bus)
+        log = bus.history(limit=1000)
+        self.assertEqual(log[0]["kind"], "IDLE")
+        verdicts = [m for m in log if m["kind"] == "VERDICT"]
+        self.assertEqual(verdicts[-1]["verdict"], "REJECT")
+        self.assertIn("operator paused", verdicts[-1]["summary"])
+        self.assertFalse(any(m["kind"] == "EXECUTION" for m in log))
+
+        state = initial()
+        for _ in range(11):
+            step(state, quotes("100"))
+        step(state, quotes("101"))
+        state["paused"] = True
+        state["_journal"].clear()
+        step(state, quotes("106"))
+        bus = MessageBus()
+        messages_from_journal(state["_journal"], bus)
+        kinds = [(m["sender"], m["kind"]) for m in bus.history()]
+        self.assertIn(("Sage", "PROPOSAL"), kinds)
+        execution = next(m for m in bus.history() if m["kind"] == "EXECUTION")
+        self.assertEqual(execution["data"]["side"], "SELL")
+        self.assertIn("P/L", execution["summary"])
+
+    def test_permission_table_covers_every_role(self):
+        self.assertEqual(set(protocol.PERMISSIONS), set(protocol.ROLES))
+        self.assertEqual({r for r, kinds in protocol.PERMISSIONS.items() if "VERDICT" in kinds}, {"Guardian"})
+        self.assertEqual({r for r, kinds in protocol.PERMISSIONS.items() if "EXECUTION" in kinds}, {"Ace"})
+
+
+if __name__ == "__main__":
+    unittest.main()
