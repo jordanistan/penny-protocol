@@ -40,4 +40,14 @@ Export the scientific ledger as sequence-ordered JSON Lines without changing it:
 python3 storage.py --db data/penny.sqlite3 > penny-ledger.jsonl
 ```
 
+## Deterministic historical replay
+
+Replay accepts chronological JSON Lines supplied by the operator. Every record must contain `time` (timezone-aware ISO-8601), one allowlisted `product_id`, positive `bid` and `ask`, and a non-empty `source` describing the real dataset provenance. Records sharing a timestamp form one frame. Missing products remain missing; they are never synthesized, and the normal incomplete-feed risk gate still applies.
+
+```sh
+python3 replay.py market-quotes.jsonl --ledger-output replay-ledger.jsonl
+```
+
+The command prints a final paper-only summary. `--ledger-output` must name a new file and streams the replay's decisions, simulated orders, fills and equity records without loading them all into memory. Replay results are simulations and do not demonstrate a trading edge.
+
 See [Roadmap](docs/ROADMAP.md), [Agent instructions](AGENTS.md), [Security](SECURITY.md), and [Codex implementation prompt](docs/CODEX.md).
