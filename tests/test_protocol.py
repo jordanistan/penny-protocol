@@ -127,6 +127,115 @@ class BusTests(unittest.TestCase):
         self.assertEqual(sequences, list(range(1, 201)))
 
 
+_SEQ = [0]
+
+
+def rec(kind, payload, decision=None, minute=0):
+    # Synthetic ledger records for unit tests; not market data.
+    _SEQ[0] += 1
+    record_id = f"ledger-{_SEQ[0]:020d}"
+    return {"kind": kind, "payload": payload, "record_id": record_id,
+            "occurred_at": f"2026-01-01T00:{minute:02d}:00+00:00",
+            "decision_id": record_id if decision is None and kind == "decision" else decision}
+
+
+def reject(coin, reason="signal or spread filter", minute=0, momentum="0.0001"):
+    return rec("decision", {"outcome": "ABSTAIN", "coin": coin, "reason": reason,
+                            "momentum": momentum, "spread": "0.0003"}, minute=minute)
+
+
+def equity(value="99.50", minute=0):
+    return rec("equity", {"equity": value, "cash": value, "positions": 0}, minute=minute)
+
+
+class CoalescingTests(unittest.TestCase):
+    def test_identical_rejections_fold_into_latest_pair(self):
+        bus = MessageBus()
+        for minute in range(5):
+            messages_from_journal([reject("AVAX-USD", minute=minute, momentum=f"0.000{minute}")], bus)
+        log = bus.history()
+        self.assertEqual([(m["sender"], m["kind"]) for m in log], [("Newton", "ANALYSIS"), ("Guardian", "VERDICT")])
+        verdict = log[1]
+        self.assertEqual(verdict["repeats"], 5)
+        self.assertEqual(verdict["first_time"], "2026-01-01T00:00:00+00:00")
+        self.assertEqual(verdict["time"], "2026-01-01T00:04:00+00:00")
+        self.assertIn("0.0400%", log[0]["summary"])  # newest analysis is kept, not invented
+        self.assertEqual([m["message_id"] for m in bus.thread(verdict["message_id"])],
+                         [log[0]["message_id"], verdict["message_id"]])
+
+    def test_changed_reason_coin_or_equity_is_not_folded(self):
+        bus = MessageBus()
+        messages_from_journal([reject("BTC-USD"), reject("BTC-USD", reason="daily loss limit"),
+                               reject("ETH-USD"), equity("99.50"), equity("99.40")], bus)
+        log = bus.history()
+        self.assertEqual(sum(m["kind"] == "VERDICT" for m in log), 3)
+        self.assertEqual(sum(m["kind"] == "REPORT" for m in log), 2)
+        self.assertFalse(any("repeats" in m for m in log))
+
+    def test_interleaved_coins_fold_per_coin_and_equity_folds_when_unchanged(self):
+        bus = MessageBus()
+        for minute in range(30):
+            messages_from_journal([reject(c, minute=minute) for c in ("BTC-USD", "ETH-USD", "SOL-USD")]
+                                  + [equity(minute=minute)], bus)
+        log = bus.history()
+        self.assertEqual(len(log), 7)
+        self.assertTrue(all(m["repeats"] == 30 for m in log if m["kind"] in ("VERDICT", "REPORT")))
+
+    def test_idle_folds(self):
+        bus = MessageBus()
+        for minute in range(4):
+            messages_from_journal([rec("decision", {"outcome": "ABSTAIN", "reason": "warming up"}, minute=minute)], bus)
+        (idle,) = bus.history()
+        self.assertEqual((idle["kind"], idle["repeats"]), ("IDLE", 4))
+
+    def test_approvals_executions_and_milestones_never_fold(self):
+        bus = MessageBus()
+        for _ in range(3):
+            bus.post(Message("Penny", "REPORT", T, "Milestone reached.", evidence=EV))
+            messages_from_journal([rec("decision", {"outcome": "BUY", "coin": "BTC-USD", "reason": "entry rule passed",
+                                                    "momentum": "0.01", "spread": "0.0002"})], bus)
+        log = bus.history()
+        self.assertEqual(sum(m.get("verdict") == "APPROVE" for m in log), 3)
+        self.assertEqual(sum(m["kind"] == "REPORT" for m in log), 3)
+
+    def test_replied_or_held_messages_are_kept(self):
+        bus = MessageBus()
+        messages_from_journal([reject("BTC-USD", minute=0)], bus)
+        first = bus.history()[-1]["message_id"]
+        bus.post(Message("Sage", "CHALLENGE", T, "Spread filter may be too strict.", evidence=EV,
+                         in_reply_to=first))
+        messages_from_journal([reject("BTC-USD", minute=1)], bus)
+        self.assertTrue(bus.contains(first))
+        held = bus.history()[-1]["message_id"]
+        self.assertTrue(bus.hold(held))
+        messages_from_journal([reject("BTC-USD", minute=2)], bus)
+        self.assertTrue(bus.contains(held))
+        bus.release(held)
+        latest = bus.history()[-1]["message_id"]
+        messages_from_journal([reject("BTC-USD", minute=3)], bus)
+        self.assertFalse(bus.contains(latest))
+        self.assertFalse(bus.hold("msg-999999999999"))
+
+    def test_quiet_day_fits_in_window(self):
+        # 2,880 thirty-second cycles (24 h) of unchanged rejections across five coins.
+        bus = MessageBus(maxlen=500)
+        coins = ("BTC-USD", "ETH-USD", "SOL-USD", "AVAX-USD", "LINK-USD")
+        messages_from_journal([rec("decision", {"outcome": "BUY", "coin": "BTC-USD", "reason": "entry rule passed",
+                                                "momentum": "0.01", "spread": "0.0002"})], bus)
+        approval = bus.history()[-1]["message_id"]
+        for cycle in range(2880):
+            messages_from_journal([reject(c, minute=cycle % 60) for c in coins] + [equity()], bus)
+        self.assertTrue(bus.contains(approval))
+        self.assertLessEqual(len(bus.history(limit=500)), 13)
+
+    def test_clear_resets_coalescing(self):
+        bus = MessageBus()
+        messages_from_journal([reject("BTC-USD")], bus)
+        bus.clear()
+        messages_from_journal([reject("BTC-USD")], bus)
+        self.assertFalse(any("repeats" in m for m in bus.history()))
+
+
 class JournalTranslationTests(unittest.TestCase):
     def test_engine_entry_becomes_linked_conversation(self):
         state = initial()

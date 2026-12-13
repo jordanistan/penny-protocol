@@ -215,27 +215,84 @@ class MessageBus:
         self._ids = {}
         self._seq = 0
         self._lock = threading.Lock()
+        self._latest = {}   # coalesce key -> newest message_id posted under it
+        self._held = {}     # message_id -> hold count (pending model reviews)
 
-    def post(self, message):
+    def post(self, message, coalesce=None):
+        """Append a message and return its ID.
+
+        With ``coalesce`` (a small, bounded key such as ("Guardian", "REJECT", coin)),
+        an exact repeat of the newest message posted under that key replaces it
+        instead of adding a new line: same summary, no retained replies, not held
+        for review. The replacement carries ``repeats`` and ``first_time``. If the
+        replaced message was a reply within the same decision, its parent goes too
+        when nothing else depends on it. Nothing is invented: the newest message
+        and its evidence are kept, and only identical repeats are folded.
+        """
         if not isinstance(message, Message):
             raise ProtocolError("only validated Message objects may be posted")
         with self._lock:
             if message.in_reply_to is not None and message.in_reply_to not in self._ids:
                 raise ProtocolError("in_reply_to does not reference a retained message")
+            repeats, first_time = 1, None
+            previous = self._ids.get(self._latest.get(coalesce)) if coalesce is not None else None
+            if (previous is not None and previous["summary"] == message.summary
+                    and previous["kind"] == message.kind and previous["sender"] == message.sender
+                    and self._removable(previous)):
+                repeats = previous.get("repeats", 1) + 1
+                first_time = previous.get("first_time", previous["time"])
+                self._remove(previous)
+                parent = self._ids.get(previous.get("in_reply_to"))
+                if (parent is not None and parent["message_id"] != message.in_reply_to
+                        and parent.get("decision_id") is not None
+                        and parent.get("decision_id") == previous.get("decision_id")
+                        and self._removable(parent)):
+                    self._remove(parent)
             self._seq += 1
             message_id = f"msg-{self._seq:012d}"
             entry = {"message_id": message_id, "sequence": self._seq, **message.to_dict()}
+            if repeats > 1:
+                entry["repeats"], entry["first_time"] = repeats, first_time
             if len(self._log) == self._log.maxlen:
                 self._ids.pop(self._log[0]["message_id"], None)
             self._log.append(entry)
             self._ids[message_id] = entry
+            if coalesce is not None:
+                self._latest[coalesce] = message_id
             return message_id
+
+    def _removable(self, entry):
+        message_id = entry["message_id"]
+        return (message_id not in self._held
+                and not any(m.get("in_reply_to") == message_id for m in self._log))
+
+    def _remove(self, entry):
+        self._log.remove(entry)
+        self._ids.pop(entry["message_id"], None)
+
+    def hold(self, message_id):
+        """Protect a retained message from coalescing (e.g. while a model reviews it)."""
+        with self._lock:
+            if message_id not in self._ids:
+                return False
+            self._held[message_id] = self._held.get(message_id, 0) + 1
+            return True
+
+    def release(self, message_id):
+        with self._lock:
+            count = self._held.get(message_id, 0)
+            if count <= 1:
+                self._held.pop(message_id, None)
+            else:
+                self._held[message_id] = count - 1
 
     def clear(self):
         """Forget retained messages (used when the operator starts a new company)."""
         with self._lock:
             self._log.clear()
             self._ids.clear()
+            self._latest.clear()
+            self._held.clear()
 
     def contains(self, message_id):
         with self._lock:
@@ -275,8 +332,8 @@ def messages_from_journal(records, bus):
         message_id = last_by_decision.get(decision_id)
         return message_id if message_id is not None and bus.contains(message_id) else None
 
-    def post(message, decision_id):
-        message_id = bus.post(message)
+    def post(message, decision_id, coalesce=None):
+        message_id = bus.post(message, coalesce=coalesce)
         posted.append(message_id)
         if decision_id is not None:
             last_by_decision[decision_id] = message_id
@@ -290,7 +347,7 @@ def messages_from_journal(records, bus):
             evidence = (_ledger_evidence(record, f"decision {outcome}"),)
             if coin is None:
                 post(Message("Sage", "IDLE", at, f"No trade considered: {reason}.", evidence=evidence,
-                             decision_id=decision_id), decision_id)
+                             decision_id=decision_id), decision_id, coalesce=("Sage", "IDLE"))
                 continue
             if "momentum" in payload:
                 newton = post(Message(
@@ -305,7 +362,8 @@ def messages_from_journal(records, bus):
                 post(Message("Guardian", "VERDICT", at,
                              f"{'Approved' if verdict == 'APPROVE' else 'Rejected'} paper entry for {coin}: {reason}.",
                              evidence=evidence, data={"coin": coin, "reason": reason},
-                             decision_id=decision_id, in_reply_to=newton, verdict=verdict), decision_id)
+                             decision_id=decision_id, in_reply_to=newton, verdict=verdict), decision_id,
+                     coalesce=("Guardian", "REJECT", coin) if verdict == "REJECT" else None)
             elif outcome == "SELL":
                 post(Message("Sage", "PROPOSAL", at,
                              f"Exit {coin}: {reason}, estimated net return {D(payload['net_return']):.2%}.",
@@ -329,5 +387,6 @@ def messages_from_journal(records, bus):
                          f"Virtual equity ${D(payload['equity']):.2f}; cash ${D(payload['cash']):.2f}; "
                          f"{payload.get('positions', 0)} open positions.",
                          evidence=(_ledger_evidence(record, "equity mark"),),
-                         data={"equity": payload["equity"], "cash": payload["cash"]}), None)
+                         data={"equity": payload["equity"], "cash": payload["cash"]}), None,
+                 coalesce=("Penny", "equity"))
     return posted

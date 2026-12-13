@@ -139,6 +139,9 @@ class InferenceService:
         """Ask `agent` to review the thread ending at message_id. Never blocks."""
         if agent not in PERSONAS:
             raise InferenceError("agent has no model persona")
+        # Hold first, so the worker can never release before the hold exists and the
+        # target stays retained (not coalesced away) until the review finishes.
+        self.bus.hold(message_id)
         with self._lock:
             try:
                 self._queue.put_nowait((agent, message_id))
@@ -146,7 +149,8 @@ class InferenceService:
                 return True
             except queue.Full:
                 self._stats["dropped_queue_full"] += 1
-                return False
+        self.bus.release(message_id)
+        return False
 
     def run_once(self, block=False):
         try:
@@ -156,6 +160,7 @@ class InferenceService:
         try:
             return self._process(agent, message_id)
         finally:
+            self.bus.release(message_id)
             self._queue.task_done()
 
     def run(self, stop):

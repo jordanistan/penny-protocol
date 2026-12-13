@@ -111,12 +111,13 @@ async function inspect(name){selected=name;$('msgfilter').textContent=(name||'Al
 function line(root,heading,body){const e=document.createElement('div');e.className='line';const b=document.createElement('b');b.textContent=heading;e.append(b,document.createTextNode(' '+body));root.append(e)}
 function msgLine(root,m,clickable){const e=document.createElement('div');e.className='line'+(clickable?' msg':'');const b=document.createElement('b');b.textContent=m.sender+' · '+m.kind+' '+m.time.slice(11,19);e.append(b);
  if(m.verdict){const v=document.createElement('strong');v.className='verdict-'+m.verdict;v.textContent=' '+m.verdict;e.append(v)}e.append(document.createTextNode(' '+m.summary));
+ if(m.repeats>1){const r=document.createElement('em');r.className='ev';r.textContent=' ×'+m.repeats+' since '+m.first_time.slice(11,19);e.append(r)}
  const ev=document.createElement('span');ev.className='ev';ev.textContent=(m.origin==='model'?'model output · ':'deterministic · ')+'evidence: '+(m.evidence.map(x=>x.type+' '+x.reference).join(', ')||'none (idle)');e.append(ev);
  if(clickable){e.tabIndex=0;e.onclick=()=>showThread(m.message_id);e.onkeydown=k=>{if(k.key==='Enter')showThread(m.message_id)}}root.append(e)}
 async function showThread(id){try{const r=await fetch('/api/messages/thread?id='+encodeURIComponent(id),{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();$('thread').replaceChildren();d.messages.forEach(m=>msgLine($('thread'),m,false))}catch(e){$('thread').textContent='Thread unavailable.'}}
 // ---- polling (skipped while hidden) ----
 async function refreshMessages(){if(document.hidden)return;try{const r=await fetch('/api/messages?limit=60',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();
- const seed=lastSeq===0;for(const m of d.messages){lastSender[m.message_id]=m.sender;if(m.sequence>lastSeq){react(m,seed);lastSeq=m.sequence}}
+ const seed=lastSeq===0;for(const m of d.messages){lastSender[m.message_id]=m.sender;if(m.sequence>lastSeq){react(m,seed||m.repeats>1);lastSeq=m.sequence}}
  $('messages').replaceChildren();d.messages.filter(m=>!selected||m.sender===selected).slice(-40).reverse().forEach(m=>msgLine($('messages'),m,true))}catch(e){$('messages').textContent='Messages unavailable.'}}
 async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw Error('offline');const s=await r.json();paused=s.paused;halted=!!s.halted;
  $('toggle').textContent=paused?'Resume entries':'Pause new entries';$('status').textContent=s.status+' · '+s.source+' · cycle '+s.tick+' · '+(halted?'EMERGENCY STOP':paused?'entries paused':'entries enabled');
