@@ -1,5 +1,6 @@
 import json, os, re, threading, time, logging
 from datetime import datetime, timezone
+from decimal import Decimal as D
 from collections import deque
 from urllib.parse import parse_qs, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -9,6 +10,8 @@ from concurrent.futures import ThreadPoolExecutor
 from engine import COINS, initial, step, event
 from execution import ExecutionConfig
 from marketdata import attach_rules, parse_book, parse_product
+import competition as comp_mod
+from protocol import Evidence, Message
 from inference import InferenceError, InferenceService, ReviewScheduler, validate_endpoint
 from research import ResearchGateway, publish_items
 from protocol import ROLES, MessageBus, ProtocolError, messages_from_journal
@@ -73,6 +76,26 @@ def research_worker(gateway=None, bus=None, stop=None):
             now=datetime.now(timezone.utc); publish_items(gateway.poll(now),bus or BUS,now.isoformat())
         except Exception: logging.exception('research cycle failed')
         stop.wait(60)
+REPORT_EVERY=120
+def run_sandboxes(s, quotes, now, bus=None):
+    # Isolated strategy portfolios on the same fresh observations; never touches the main wallet.
+    try:
+        comp=s.setdefault('competition',comp_mod.new_competition(now.isoformat()))
+        comp_mod.step_competition(comp,comp_mod.fresh_quotes(quotes,now,CONFIG),now.isoformat(),CONFIG,paused=s['paused'])
+        if comp['ticks']%REPORT_EVERY==0:
+            top=comp_mod.leaderboard(comp)[0]
+            (bus or BUS).post(Message('Architect','REPORT',now.isoformat(),
+                f"Sandbox leader after {comp['ticks']} observations: {top['strategy']} at ${D(top['equity']):.2f} "
+                f"({top['exits']} exits). Small samples are not evidence of an edge.",
+                evidence=(Evidence('calculation',f"competition:tick-{comp['ticks']}",now.isoformat(),'sandbox leaderboard'),),
+                data={'leader':top['strategy'],'equity':top['equity']}))
+    except Exception: logging.exception('sandbox competition failed')
+def competition_api(s):
+    comp=s.get('competition')
+    if not comp: return {'leaderboard':[],'promotion':[]}
+    rows=comp_mod.leaderboard(comp)
+    return {'leaderboard':rows,'promotion':[comp_mod.promotion_report(r,rows) for r in rows if not r['benchmark']],
+            'disclaimer':'Paper sandboxes on live public data; not evidence of an edge. Promotion needs owner approval and reviewed code.'}
 def worker():
     rules={}; cycles=0
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -86,7 +109,7 @@ def worker():
                     quotes=attach_rules({c:q for c,q in pool.map(fetch,COINS) if q is not None},rules)
                     source='Coinbase public REST fallback'
                 with LOCK:
-                    s=load(); s['source']=source; s['feed_health']=FEED.health(); step(s,quotes,config=CONFIG); records=list(s['_journal']); save(s); publish(records)
+                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); step(s,quotes,now,CONFIG); run_sandboxes(s,quotes,now); records=list(s['_journal']); save(s); publish(records)
             except Exception: logging.exception('worker cycle failed')
             cycles+=1
             time.sleep(INTERVAL)
@@ -99,6 +122,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send(json.dumps(s).encode()); return
         if urlsplit(self.path).path in ('/api/messages','/api/messages/thread'):
             code,body=messages_api(self.path); self.send(json.dumps(body).encode(),code=code); return
+        if self.path=='/api/competition':
+            with LOCK: s=load()
+            self.send(json.dumps(competition_api(s)).encode()); return
         if self.path=='/api/inference':
             self.send(json.dumps({'enabled':MODEL is not None,**(MODEL.stats() if MODEL else {})}).encode()); return
         if self.path=='/api/research':

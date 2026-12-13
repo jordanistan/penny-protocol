@@ -129,5 +129,29 @@ class AppMessageTests(unittest.TestCase):
         with self.assertLogs(level="ERROR"):
             self.assertIsNone(app.configure_model("http://u:p@127.0.0.1:11434", "m", self.bus))
 
+    def test_sandboxes_run_isolated_from_main_wallet_and_report(self):
+        from datetime import datetime, timezone
+        state = load(self.db, initial)
+        old = app.REPORT_EVERY
+        app.REPORT_EVERY = 12
+        try:
+            for price in ["100"] * 11 + ["101"]:
+                observed = quotes(price)
+                now = datetime.now(timezone.utc)
+                step(state, observed, now)
+                app.run_sandboxes(state, observed, now, self.bus)
+        finally:
+            app.REPORT_EVERY = old
+        save(self.db, state)
+        reloaded = load(self.db, initial)
+        self.assertEqual(reloaded["competition"]["ticks"], 12)
+        api = app.competition_api(reloaded)
+        self.assertEqual(len(api["leaderboard"]), 8)
+        self.assertTrue(all(not r["eligible"] for r in api["promotion"]))
+        self.assertEqual(len(state["positions"]), 1)  # main engine unaffected by sandbox entries
+        report = self.bus.history(sender="Architect")
+        self.assertEqual(len(report), 1)
+        self.assertIn("not evidence of an edge", report[0]["summary"])
+
 if __name__ == "__main__":
     unittest.main()

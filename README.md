@@ -56,6 +56,10 @@ Off by default. Set `PENNY_MODEL_URL` (for example `http://127.0.0.1:11434`) and
 
 The model only comments. Newton reviews every Guardian approval; Sage reviews a rejection when its reason changes, at most once per 15 minutes. Replies appear in Decision threads labeled `model output`, carry the reviewed message's evidence, and must be a valid `ANALYSIS` or `CHALLENGE`. Model output can never approve, reject or execute trades, attach confidence, or reach the engine. Usage, latency, drops and rejected outputs are at `/api/inference`. A model running on the host is not reachable from the default container on `127.0.0.1`. Either run `python3 app.py` natively, or put the model in a Compose service on the same network and point `PENNY_MODEL_URL` at it.
 
+## Strategy competition
+
+Eight isolated $100 sandbox portfolios trade alongside the main wallet on the same fresh public quotes: cash, BTC buy-and-hold, BTC dollar-cost averaging ($10 every 120 observations), momentum, mean reversion, breakout, trend following and volatility squeeze. All use the same fee/slippage model and pass the same deterministic Guardian rules (`guardian.py`): 10% sizing, 3 positions, $5 minimum, 0.3% maximum spread, 2% daily-loss and 10% drawdown halts, 10 entries per day and a -2.5% stop. Sandboxes never touch the main wallet. `/api/competition` returns the leaderboard and, for each non-benchmark strategy, a promotion checklist. Eligibility requires 30 exits, 2,880 observations, beating cash and BTC buy-and-hold after fees, at most 15% drawdown, a profit factor above 1, and a walk-forward mean-return interval above zero. Even then promotion is never automatic: it needs your approval and a reviewed code change. Architect posts an hourly leaderboard report. Replay: `python3 competition.py market-quotes.jsonl`. Statistical arbitrage is not implemented, because it needs pair-selection research and cross-product data alignment that this replay format does not yet guarantee.
+
 ## Walk-forward validation
 
 ```sh

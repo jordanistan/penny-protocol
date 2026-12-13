@@ -29,13 +29,13 @@
 - [x] Optional shared small local model (Ollama or compatible adapter), one inference queue, bounded context and token budgets (`inference.py`, opt-in)
 - [x] Read-only research tool with egress allowlist, no credentials, no arbitrary fetch targets, sanitized sources and prompt-injection tests (`research.py`, opt-in)
 - [ ] Each agent has bounded memory, personality and observable work; no fabricated reports; explicit idle state
-- [ ] Strategy promotion requires human approval and out-of-sample evidence
+- [x] Strategy promotion requires human approval and out-of-sample evidence (eligibility checklist; switching the main portfolio stays a reviewed code change)
 
 ## Milestone 3: Game experience
 - [ ] Lightweight pixel-art walkable headquarters (evaluate Canvas/Phaser vs existing CSS)
 - [ ] Agent schedules, meetings, visible task queues and speech bubbles linked to events
 - [ ] Click agents to inspect evidence, work history, confidence and decisions
-- [ ] Separate sandbox portfolios and strategy competition
+- [x] Separate sandbox portfolios and strategy competition (`competition.py`, live and replay)
 - [ ] Achievements for robust testing, low drawdown and accuracy, not forced trading
 - [ ] Save/resume, export, replay speed and virtual office upgrades
 - [ ] Browser hidden-tab throttling and accessibility

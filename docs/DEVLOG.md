@@ -124,3 +124,12 @@
 - Limitation: "multiple market regimes" needs real historical datasets that the operator must supply; none are bundled or synthesized.
 - Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 130 tests passed (117 prior + 13 new).
 - Failures encountered: the Wilson lower bound at zero successes came out as Decimal 1E-28 instead of 0; extremes are now exact.
+
+### Strategy competition, Guardian rules and promotion gate (Claude Code, branch `claude/milestone-completion`)
+- Added `guardian.py`: pure deterministic entry checks in a fixed order (pause, incomplete feed, daily loss, drawdown, positions, daily entry cap, spread, minimum order) and a stop-loss exit rule. Strategies only request; Guardian sizes and approves. Exits are never blocked.
+- Added `competition.py`: 8 sandboxes ($100 each) sharing one bounded mid-price history and the existing `execution.py` fill model. Strategies: cash, BTC buy-and-hold, BTC DCA, momentum, mean reversion, breakout, trend following, volatility squeeze. State is JSON with Decimal strings, persisted in the engine snapshot (curve sampled every 10 observations, 288 points), with incremental max-drawdown tracking so sampling cannot hide a trough. Per-strategy rejection counts make "no trade" visible.
+- Promotion checklist: 30 exits, 2,880 observations, beats cash and BTC hold after fees, ≤15% drawdown, profit factor > 1, and a walk-forward bootstrap interval lower bound > 0 supplied from `validation.py`. Benchmarks are never eligible. Eligibility never changes the main portfolio. Architect cannot deploy, and switching the main strategy remains an owner-approved, reviewed code change.
+- App: sandboxes step after the main engine each cycle using the engine's freshness rule (`fresh_quotes`); faults are logged without blocking trading. `/api/competition` provides the leaderboard and checklists. Architect posts a leaderboard REPORT every 120 cycles (~1 h) with calculation evidence and a small-sample caveat.
+- Not implemented: statistical arbitrage (needs pair research and guaranteed cross-product alignment).
+- Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 147 tests passed (130 prior + 17 new). Fixtures are synthetic and labeled; no strategy result is claimed.
+- Failures encountered: one app test built quotes after taking `now`, so the engine correctly rejected them as future-dated; the test was reordered.
