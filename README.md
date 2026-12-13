@@ -14,7 +14,7 @@ Open <http://localhost:8080>. The container polls every 30 seconds; allow about 
 
 ## What is implemented
 
-- **Office game:** a canvas pixel office with 11 rooms and 8 employees who move, meet, take breaks and speak only in response to real engine, research and model messages. Click to inspect evidence and reply threads. It also has company levels and achievements, a strategy leaderboard, and controls for pause, emergency stop and new company.
+- **Office game:** a canvas pixel office with 11 rooms and 8 employees who move, meet, take breaks and speak only in response to real engine, research and model messages. Click to inspect evidence and reply threads. It also has company levels and achievements, a strategy leaderboard, and controls for staff meetings, pause, emergency stop and new company.
 - **Agents:** structured messages with provenance, permissions enforced in code, opt-in research (Oracle) and an opt-in shared local model (reviewers only). See [Agent profiles](docs/AGENT-PROFILES.md).
 - **Science:** eight isolated sandbox strategies with benchmarks, walk-forward validation, uncertainty intervals, calibration scoring, risk metrics and a promotion checklist.
 - **Docs:** [Architecture](docs/ARCHITECTURE.md), [Strategies](docs/TRADING-STRATEGIES.md), [Research method](docs/QUANTITATIVE-RESEARCH.md), [Game design](docs/GAME-DESIGN.md), [Security architecture](docs/SECURITY-ARCHITECTURE.md), [Performance](docs/PERFORMANCE.md), [Testing](docs/TESTING.md), [Backlog](docs/BACKLOG.md), [Handoff](docs/HANDOFF.md).
@@ -80,6 +80,7 @@ The model only comments. Newton reviews every Guardian approval; Sage reviews a 
 Levels follow the highest virtual equity reached and are never lost: The Garage ($100), The Startup ($250), The Trading Firm ($1,000), The Hedge Fund ($10,000), The Institution ($100,000), The Penny Empire ($1,000,000). These are game milestones, not expected returns. Each unlocks office items. Achievements reward discipline rather than activity: honest abstention during an outage, 1,000 cycles without trading, 100 Guardian rejections, a day with drawdown under 5%, capital preserved, and beating BTC buy-and-hold. Penny announces each one with ledger evidence. See `/api/progress`.
 
 Safety controls (loopback browser origin only):
+- `POST /api/staff-meeting` has Penny hold a **staff meeting** (also automatic once per UTC day). Each employee reports their job, live status and needs, and Penny lists open items and staffing gaps. Nothing is changed automatically.
 - `POST /api/halt` engages an **emergency stop**: no simulated orders of any kind, main or sandbox, until released.
 - `POST /api/resume-trading` with `{"confirm": "RESUME"}` releases it.
 - `POST /api/new-company` with `{"confirm": "NEW COMPANY"}` starts a fresh $100 company. The previous database is moved to `data/archive/`, never deleted.

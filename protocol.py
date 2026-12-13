@@ -20,12 +20,12 @@ ORIGINS = ("deterministic", "model")
 VERDICTS = ("APPROVE", "REJECT", "ABSTAIN")
 EVIDENCE_TYPES = ("ledger", "market_quote", "calculation", "calibration", "research")
 PERMISSIONS = {
-    "Scout": {"OBSERVATION", "CHALLENGE", "IDLE"},
-    "Oracle": {"OBSERVATION", "CHALLENGE", "IDLE"},
-    "Newton": {"ANALYSIS", "CHALLENGE", "IDLE"},
-    "Sage": {"PROPOSAL", "ANALYSIS", "CHALLENGE", "IDLE"},
-    "Guardian": {"VERDICT", "CHALLENGE", "IDLE"},
-    "Ace": {"EXECUTION", "IDLE"},
+    "Scout": {"OBSERVATION", "CHALLENGE", "REPORT", "IDLE"},
+    "Oracle": {"OBSERVATION", "CHALLENGE", "REPORT", "IDLE"},
+    "Newton": {"ANALYSIS", "CHALLENGE", "REPORT", "IDLE"},
+    "Sage": {"PROPOSAL", "ANALYSIS", "CHALLENGE", "REPORT", "IDLE"},
+    "Guardian": {"VERDICT", "CHALLENGE", "REPORT", "IDLE"},
+    "Ace": {"EXECUTION", "REPORT", "IDLE"},
     "Architect": {"ANALYSIS", "CHALLENGE", "REPORT", "IDLE"},
     "Penny": {"REPORT", "CHALLENGE", "IDLE"},
 }

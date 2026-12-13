@@ -18,7 +18,7 @@ svg{width:100%;height:110px}table{width:100%;border-collapse:collapse;font-size:
 </style>
 <main>
 <header><div><h1>PENNY PROTOCOL</h1><small id="level">THE GARAGE</small></div><span class="tag">PAPER ONLY · NO REAL MONEY</span>
-<div class="controls"><button id="toggle">Pause new entries</button><button id="halt" class="danger">Emergency stop</button><button id="release">Release stop</button><button id="newco">New company…</button></div></header>
+<div class="controls"><button id="toggle">Pause new entries</button><button id="meet">Staff meeting</button><button id="halt" class="danger">Emergency stop</button><button id="release">Release stop</button><button id="newco">New company…</button></div></header>
 <p id="status" class="muted" role="status">Connecting to local engine...</p>
 <div class="stats"><div class="panel">Virtual equity<strong id="equity">$100.00</strong></div><div class="panel">Cash<strong id="cash">$100.00</strong></div><div class="panel">Return<strong id="ret">0%</strong></div><div class="panel">Positions<strong id="pos">0</strong></div><div class="panel">Worst drawdown<strong id="dd">0%</strong></div><div class="panel">Cycle<strong id="tick">0</strong></div></div>
 <div class="officewrap">
@@ -88,8 +88,14 @@ const FEET={x:8,y:20};
 function goto(a,p){a.tx=p.x;a.ty=p.y;a.path=[];if(reduceMotion){a.x=p.x;a.y=p.y;return}
  const route=findPath({x:a.x+FEET.x,y:a.y+FEET.y},{x:p.x+FEET.x,y:p.y+FEET.y});
  if(route)a.path=route.map(w=>({x:w.x-FEET.x,y:w.y-FEET.y}))}
-function say(a,msg,color,ms){a.bubble=String(msg).slice(0,200);a.bubbleColor=TONE[color]||P.w;a.bubbleUntil=performance.now()+(ms||6000)}
+function say(a,msg,color,ms,delay){a.bubble=String(msg).slice(0,200);a.bubbleShape=[26,3];a.bubbleColor=TONE[color]||P.w;const now=performance.now();a.bubbleFrom=delay?now+delay:0;a.bubbleUntil=now+(delay||0)+(ms||6000)}
+// Staff meeting: everyone walks to the conference room, speaks in turn, then returns to their desk.
+const TURN_MS=4500,MEETING_TURNS=9;
+function attendMeeting(a,m,quiet){const turn=Number(m.data.turn)||0;a.activity='In the staff meeting';a.typing=false;goto(a,spot('conf',order.indexOf(a.name)));
+ a.returnAt=performance.now()+MEETING_TURNS*TURN_MS+3000;if(turn===0)for(const b of Object.values(agents))if(b!==a){b.activity='Heading to the staff meeting';goto(b,spot('conf',order.indexOf(b.name)));b.returnAt=a.returnAt}
+ if(!quiet){say(a,m.data.say||m.summary,a.name==='Penny'?'#e3d37b':'#dbe6ee',TURN_MS-300,turn*TURN_MS);a.bubbleShape=[34,5]}renderRoster()}
 function react(m,quiet){const a=agents[m.sender];if(!a)return;const slot=order.indexOf(m.sender);
+ if(m.data&&m.data.meeting){attendMeeting(a,m,quiet);return}a.returnAt=0;
  switch(m.kind){
   case 'IDLE':a.activity='On a break while there is nothing to evaluate';goto(a,spot('break',slot));a.typing=false;break;
   case 'CHALLENGE':{a.activity='Challenging a colleague in the conference room';goto(a,spot('conf',slot));const target=m.in_reply_to&&lastSender[m.in_reply_to];
@@ -191,7 +197,7 @@ function drawPlates(){const placed=[],hit=(x,y,w,h)=>placed.some(p=>x<p.x+p.w&&p
  for(const a of list){const name=norm(a.name),cx=Math.round(a.x)+8,y=Math.min(260,Math.round(a.y)+23);const color=a.name===selected?P.gold:P.w;
   for(const label of [name,name[0]]){const w=label.length*6+3,x=Math.max(0,Math.min(480-w,cx-Math.floor(w/2)));if(hit(x,y,w,10))continue;
    placed.push({x,y,w,h:10});box(ctx,x,y,w,10,P.k,a.name===selected?P.gold:P.dg);text(ctx,label,x+2,y+1,color);break}}}
-function drawBubble(a,t){if(t>a.bubbleUntil||!a.bubble)return;if(a.wrapped?.src!==a.bubble)a.wrapped={src:a.bubble,lines:wrap(a.bubble,26,3)};const lines=a.wrapped.lines;const w=Math.max(...lines.map(l=>l.length))*6+7,h=lines.length*9+5;
+function drawBubble(a,t){if(t>a.bubbleUntil||t<(a.bubbleFrom||0)||!a.bubble)return;const shape=a.bubbleShape||[26,3];if(a.wrapped?.src!==a.bubble||a.wrapped.shape!==shape)a.wrapped={src:a.bubble,shape,lines:wrap(a.bubble,shape[0],shape[1])};const lines=a.wrapped.lines;const w=Math.max(...lines.map(l=>l.length))*6+7,h=lines.length*9+5;
  const cx=Math.round(a.x)+8;let x=Math.max(1,Math.min(480-w-1,cx-Math.floor(w/2))),y=Math.round(a.y)-h-5,below=y<1;if(below)y=Math.round(a.y)+35;
  box(ctx,x,y,w,h,a.bubbleColor,a.bubbleColor);px(x+1,y+1,w-2,h-2,P.k);
  const tx=Math.max(x+3,Math.min(x+w-6,cx-1));if(below){px(tx,y-2,3,2,a.bubbleColor);px(tx+1,y-3,1,1,a.bubbleColor)}else{px(tx,y+h,3,2,a.bubbleColor);px(tx+1,y+h+2,1,1,a.bubbleColor)}
@@ -205,6 +211,7 @@ function frameGap(t){return Object.values(agents).some(a=>(a.path&&a.path.length
 function frame(t){rafId=null;if(document.hidden)return;if(t-lastFrame>=frameGap(t)){const dt=Math.min(100,t-lastFrame);lastFrame=t;
  for(const a of Object.values(agents)){let budget=dt*.04;while(budget>0){const w=(a.path&&a.path[0])||{x:a.tx,y:a.ty};const dx=w.x-a.x,dy=w.y-a.y,dist=Math.hypot(dx,dy);
   if(dist<=budget){a.x=w.x;a.y=w.y;budget-=dist;if(a.path&&a.path.length)a.path.shift();else break}else{a.x+=dx/dist*budget;a.y+=dy/dist*budget;budget=0}}}
+ for(const a of Object.values(agents))if(a.returnAt&&t>a.returnAt){a.returnAt=0;a.activity='Back at the desk after the staff meeting';goto(a,a.desk);renderRoster()}
  if(sceneryLevel!==level)drawScenery(level);ctx.drawImage(scenery,0,0);
  const s=R.server;for(let i=0;i<4;i++)for(let j=0;j<6;j++){const on=Math.floor(t/250+i+j)%3;px(s.x+15+i*26,s.y+29+j*8,2,1,on?P.mint:P.leaf);px(s.x+19+i*26,s.y+29+j*8,2,1,on%2?P.red:P.mar)}
  const f=R.floor;for(let i=0;i<10;i++)px(f.x+12+i*16,f.y+18+((i*7+Math.floor(t/400))%5),10,2,i%3?P.mint:P.red);
@@ -252,6 +259,7 @@ async function refreshSlow(){if(document.hidden)return;try{const [c,p]=await Pro
  $('badges').replaceChildren();p.achievements.forEach(x=>{const s=document.createElement('span');s.className='badge'+(x.earned_at?' earned':'');s.textContent=(x.earned_at?'★ ':'☆ ')+x.title;s.title=x.description;$('badges').append(s)})}catch(e){}}
 async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok)throw Error();await refresh()}
 $('toggle').onclick=()=>post(paused?'/api/resume':'/api/pause').catch(()=>$('status').textContent='Control request failed');
+$('meet').onclick=()=>post('/api/staff-meeting').then(refreshMessages).catch(()=>$('status').textContent='Staff meeting request failed');
 $('halt').onclick=()=>post('/api/halt').catch(()=>$('status').textContent='Emergency stop request failed');
 $('release').onclick=()=>{const v=prompt('Type RESUME to release the emergency stop.');if(v)post('/api/resume-trading',{confirm:v}).catch(()=>$('status').textContent='Release refused: confirmation did not match')};
 $('newco').onclick=()=>{const v=prompt('Start a new $100 company? The current company is archived, not deleted. Type NEW COMPANY to confirm.');if(v)post('/api/new-company',{confirm:v}).then(()=>location.reload()).catch(()=>$('status').textContent='New company refused: confirmation did not match')};

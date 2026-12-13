@@ -217,3 +217,26 @@
   - The frame rate drops to ~8 FPS when nobody is moving.
   - A first text-cache helper was named `line`, which silently replaced the page's existing `line()` log helper. The benchmark broke, which exposed it, and it was renamed.
 - Verified by screenshots at device pixel ratios 1 and 2, plus a scripted preview with a crowded break room, two speech bubbles, a selected employee and the emergency-stop banner. No console errors. Not checked in a visible browser session.
+
+## 2026-12-13 — Staff meetings and role audit (Claude Code, branch `claude/staff-meeting`)
+
+- Owner request: Penny holds a meeting so every employee states their role and needs, and anything needed gets done; Penny must know about hiring needs. Audit of the live container before building, from 27 retained messages: Newton 13, Guardian 13, Penny 1. Findings:
+  - **Scout:** never posted a message; it only wrote engine-log lines, so its job was invisible.
+  - **Oracle:** idle, because research is off by default (`PENNY_RESEARCH=0`).
+  - **Engine log:** credited "No fresh market data" to Oracle, though market data is Scout's job. Fixed.
+  - **Model reviewers:** off (no `PENNY_MODEL_URL`).
+- Added `meeting.py`:
+  - Each employee's job, live status and needs, computed from state and health (feed freshness, research, model queue, storage, emergency stop or pause, Guardian's limits, sandbox leader and promotion eligibility).
+  - `DUTIES` maps the brief's duties to runtime employees; a duty with no owner is reported as a staffing gap. Today's gap: continuous adversarial testing of our own defences, which only CI tests cover.
+  - Meetings are one reply thread: Penny's call, 7 reports, Penny's close.
+  - Every role may now send `REPORT`. Models still can't, and `VERDICT`/`EXECUTION` remain deterministic-only.
+- App:
+  - Meetings run once per UTC day (`last_meeting_day` in state) and on `POST /api/staff-meeting`, which is loopback-only (cross-origin returned 403 in a live check).
+  - Scout posts an `OBSERVATION` only when the feed source or freshness changes.
+- Office:
+  - Everyone walks to the conference room and speaks in turn (4.5 s each) in wider 5-line bubbles: status and need only (`data.say`); the full report stays in the log.
+  - Everyone returns to their desk about 45 s later.
+  - Bubbles without a delay now show immediately. Gating them on the frame timestamp hid them when that timestamp predated the speech.
+- Live check (real public data): the startup daily meeting produced 9 messages with 2 open items (Oracle needs the owner to enable research; Newton needs a calibrated probability model, which is backlog) and the staffing gap. Scout reported REST fallback, then the WebSocket. 0 tracebacks.
+- Office movement was checked with a simulated clock: all 8 in the conference room by 15 s, all heading back by 52 s. Headless Chromium runs too few animation frames to show the walk itself.
+- Tests: `tests/test_meeting.py` (roll call, needs from real problems, thread structure, no folding, daily schedule, Scout on change only, endpoint).

@@ -9,6 +9,7 @@
 - **EXECUTION:** Ace celebrates a recorded fill.
 - **Achievements:** the whole office celebrates.
 - **Model output:** violet speech bubbles.
+- **Staff meeting** (daily, or the button): everyone walks to the conference room and speaks in turn, Penny first. Each says their status and need, then Penny closes with open items and staffing gaps. About 45 s later, everyone returns to their desk.
 
 **Art direction (NES-style, original art):** the look of an 8-bit home console, with no characters, fonts or graphics taken from any existing game.
 - **Rendering:** 480×270 logical pixels, always shown at a whole-number scale (2× at 1080p; 3–4× on HiDPI), so every game pixel is the same size. Each frame is drawn at 1× into a buffer, then scaled once with nearest-neighbour sampling.
