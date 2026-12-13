@@ -14,11 +14,11 @@
 - [x] Historical replay adapter and deterministic simulation clock; no future leakage
 - [x] Bid/ask and depth-aware fills, partial fills, quote staleness, precision, minimum size, fee configuration
 - [ ] Cash and buy-and-hold baselines on matching timestamps; compare after fees
-- [ ] Train/validation/test splits, walk-forward tests, multiple market regimes, uncertainty and overfitting controls
-- [ ] Calibrated win probabilities and confidence intervals before positive-EV decisions; report sample size and calibration error
+- [x] Train/validation/test splits, walk-forward tests, uncertainty (Wilson, seeded bootstrap) and window-consistency controls (`validation.py`); multiple market regimes require operator-supplied real datasets
+- [x] Calibration tooling: Brier score, ECE, binned reliability with Wilson intervals and a 30-sample minimum (`validation.calibration_report`). No probability model is fitted yet, so no EV-based entries exist.
 - [x] Maximum drawdown, return, exposure, turnover, realized/unrealized P&L, net fees and risk metrics (offline ledger report, `metrics.py`)
 - [ ] Surface ledger metrics in the dashboard and replay summary
-- [ ] Replay and outage integration tests
+- [x] Replay and outage integration tests (partial and total outages, recovery)
 
 ## Milestone 2: AI employees
 - [x] Structured agent message protocol with provenance, timestamps, inputs and decision IDs (`protocol.py`)

@@ -56,6 +56,14 @@ Off by default. Set `PENNY_MODEL_URL` (for example `http://127.0.0.1:11434`) and
 
 The model only comments. Newton reviews every Guardian approval; Sage reviews a rejection when its reason changes, at most once per 15 minutes. Replies appear in Decision threads labeled `model output`, carry the reviewed message's evidence, and must be a valid `ANALYSIS` or `CHALLENGE`. Model output can never approve, reject or execute trades, attach confidence, or reach the engine. Usage, latency, drops and rejected outputs are at `/api/inference`. A model running on the host is not reachable from the default container on `127.0.0.1`. Either run `python3 app.py` natively, or put the model in a Compose service on the same network and point `PENNY_MODEL_URL` at it.
 
+## Walk-forward validation
+
+```sh
+python3 validation.py market-quotes.jsonl --train-frames 2000 --test-frames 500
+```
+
+Splits replay data chronologically into rolling (or `--anchored`) windows. Each test window starts strictly after its training window and is replayed from a fresh $100. The report lists per-window return and drawdown, plus cross-window consistency: the positive fraction with a Wilson 95% interval and the mean return with a seeded bootstrap interval. Consistency is reported only with at least 3 windows. `validation.calibration_report` scores recorded probability forecasts (Brier, expected calibration error, reliability bins) once 30 have resolved. Results apply only to the supplied history.
+
 ## Performance and risk metrics
 
 Summarize any ledger JSONL (the `storage.py` export or a replay `--ledger-output` file) without modifying it:

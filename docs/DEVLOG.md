@@ -115,3 +115,12 @@
 - Container (2026-12-12): image builds with `inference.py`; with no model configured `/api/inference` returns `{"enabled": false}` and no tracebacks.
 - Limitation: Ollama on the host binds 127.0.0.1, which the default container cannot reach. A Compose model service is documented but not added, to keep the default install light. Model latency on CPU (37 s observed) means reviews lag decisions; they are commentary, not gates.
 - Failures encountered: one scheduler test had a wrong timeline (it advanced past the interval before the "too soon" check); the test was corrected, not the code.
+
+### Walk-forward validation and calibration (Claude Code, branch `claude/milestone-completion`)
+- Added `validation.py`: chronological train/validation/test split, rolling and anchored walk-forward windows (strict time-ordering assertion against look-ahead), per-window fresh-$100 replay summarized with `metrics.summarize_ledger`, cross-window consistency with a Wilson interval and a seeded percentile bootstrap, and a calibration report (Brier, ECE, reliability bins with Wilson intervals, 30-sample minimum).
+- Added replay outage integration tests: a valid signal during a partial outage is not traded and is recorded as `incomplete feed`; a total outage records `feed unavailable` per frame and entries resume after recovery.
+- Coordination note: Codex's handoff listed walk-forward as its next item, but Codex has made no commits since the uncommitted benchmark work. The owner asked to finish the project, so this was implemented as a separate module that does not edit `replay.py`.
+- Assumption: the current strategy has no fitted parameters, so the default `fit` returns nothing and walk-forward evaluates out-of-sample stability of a fixed rule. A pluggable `fit`/`evaluate` supports future parameterized strategies.
+- Limitation: "multiple market regimes" needs real historical datasets that the operator must supply; none are bundled or synthesized.
+- Test result (2026-12-12): `python3 -m unittest discover -s tests -v` — 130 tests passed (117 prior + 13 new).
+- Failures encountered: the Wilson lower bound at zero successes came out as Decimal 1E-28 instead of 0; extremes are now exact.
