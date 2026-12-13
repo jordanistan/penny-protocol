@@ -32,4 +32,15 @@ class EngineTests(unittest.TestCase):
         s=initial()
         for _ in range(11): step(s,quotes('100'))
         step(s,{'BTC-USD':quotes('105')['BTC-USD']}); self.assertFalse(s['positions'])
+    def test_entry_records_linked_decision_order_fill_and_equity(self):
+        s=initial()
+        for _ in range(11): step(s,quotes('100'))
+        s['_journal'].clear()
+        step(s,quotes('101'))
+        kinds=[record['kind'] for record in s['_journal']]
+        self.assertEqual(kinds,['decision','order','fill','equity'])
+        decision,order,fill,_=s['_journal']
+        self.assertEqual(order['decision_id'],decision['record_id'])
+        self.assertEqual(fill['decision_id'],decision['record_id'])
+        self.assertEqual(fill['payload']['order_id'],order['record_id'])
 if __name__=='__main__': unittest.main()

@@ -19,6 +19,7 @@ Open <http://localhost:8080>. The container polls every 30 seconds; allow about 
 - Eight named **rule-based roles**, animated desks, and live event messages tied to actual engine activity. These are not independent LLM agents yet.
 - No purchases, withdrawals, real order routes, leverage, or live-trading mode. Operator may pause new entries while exits continue.
 - SQLite snapshot persistence, loopback-only Docker publishing, non-root runtime, read-only root filesystem, CPU and memory ceilings. Hidden tabs skip refresh and pause CSS character animation.
+- Transactional append-only SQLite records for decisions, simulated orders, fills and equity marks. Existing v0.1 databases migrate automatically.
 - Unit tests and GitHub Actions CI configuration.
 
 ## Experimental strategy, not financial advice
@@ -31,6 +32,12 @@ The starter polls rather than streams to keep dependencies and resource consumpt
 
 ```sh
 python3 -m unittest discover -s tests -v
+```
+
+Export the scientific ledger as sequence-ordered JSON Lines without changing it:
+
+```sh
+python3 storage.py --db data/penny.sqlite3 > penny-ledger.jsonl
 ```
 
 See [Roadmap](docs/ROADMAP.md), [Agent instructions](AGENTS.md), [Security](SECURITY.md), and [Codex implementation prompt](docs/CODEX.md).

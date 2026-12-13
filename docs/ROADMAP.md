@@ -9,7 +9,7 @@
 - [ ] Verify Docker build and live feed on owner's machine
 
 ## Milestone 1: Scientific simulation
-- [ ] Append-only fills, orders, equity and decision ledger with schema migration and export
+- [x] Append-only fills, orders, equity and decision ledger with schema migration and export
 - [ ] Coinbase public WebSocket with reconnection, sequence handling, heartbeat and rate limits
 - [ ] Historical replay adapter and deterministic simulation clock; no future leakage
 - [ ] Bid/ask and depth-aware fills, partial fills, quote staleness, precision, minimum size, fee configuration

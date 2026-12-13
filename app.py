@@ -1,21 +1,16 @@
-import json, os, sqlite3, threading, time, logging
+import json, os, threading, time, logging
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
 from engine import COINS, initial, step, quote, event
+from storage import load as load_state, save as save_state
 
 ROOT=Path(__file__).resolve().parent
 DB=Path(os.getenv('PENNY_DB','data/penny.sqlite3')); DB.parent.mkdir(parents=True,exist_ok=True)
 LOCK=threading.Lock(); INTERVAL=max(15,int(os.getenv('PENNY_INTERVAL','30')))
-def connect():
-    con=sqlite3.connect(DB); con.execute('PRAGMA journal_mode=WAL'); con.execute('CREATE TABLE IF NOT EXISTS state (id INTEGER PRIMARY KEY, body TEXT NOT NULL)'); return con
-
-def load():
-    with connect() as c:
-        row=c.execute('SELECT body FROM state WHERE id=1').fetchone(); return json.loads(row[0]) if row else initial()
-def save(s):
-    with connect() as c: c.execute('INSERT INTO state VALUES (1,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body',(json.dumps(s),))
+def load(): return load_state(DB,initial)
+def save(s): save_state(DB,s)
 def fetch(c):
     try:
         with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}/ticker',headers={'User-Agent':'PennyProtocol/0.1','Cache-Control':'no-cache'}),timeout=8) as r: return c,quote(json.load(r))
