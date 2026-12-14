@@ -320,3 +320,10 @@
 - **Tests:** `tests/test_news.py` (10 tests): breaking window and cap, summary figures, unmet needs only, distinct-message activity, missing data, markup stripping, ledger-backed endpoint, cache. Full suite: 225 tests OK.
 - **Checks:** headless Chromium screenshot against a static copy of the live data: billboard renders above the office, rotates and shows the crawl. A real-browser check is left to the owner.
 
+
+## 2026-12-14 — Owner enabled Oracle's research (Claude Code, branch `claude/enable-research`)
+
+- **Owner decision:** turn on `PENNY_RESEARCH` in `compose.yaml` so Oracle reads the fixed official RSS allowlist (Federal Reserve, Coinbase Status, Ethereum Foundation, Bitcoin Core).
+- **What it does not do:** research stays context only. It becomes Oracle messages and never reaches the engine or the risk gate, so it cannot cause or prevent a trade and is not expected to change P/L.
+- **Context:** the 3 closed paper trades on 2026-12-14 lost $0.27 in total, of which $0.26 was fees. At a 0.6% fee per side plus 0.1% slippage, a round trip needs roughly a 1.4% move just to break even.
+- **Tests:** full suite OK (no code change).

@@ -5,8 +5,8 @@ services:
     volumes: ["ledger:/app/data"]
     environment:
       PENNY_INTERVAL: "30"
-      # Set to "1" to let Oracle read the fixed official RSS allowlist in research.py.
-      PENNY_RESEARCH: "0"
+      # Owner enabled 2026-12-14. Set to "0" to stop Oracle reading the fixed official RSS allowlist in research.py.
+      PENNY_RESEARCH: "1"
       # Optional shared local model (Ollama-compatible). Must resolve to a loopback/private address.
       # PENNY_MODEL_URL: "http://ollama:11434"
       # PENNY_MODEL: "llama3.2:3b"
