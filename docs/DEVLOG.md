@@ -309,3 +309,14 @@
 
   Full suite OK.
 - **Checks:** staged headless screenshots (working, idle, game break), plus a live container. Real meeting needs showed **!** on Oracle and Newton. No page errors, 0 server tracebacks. A real-browser check is still left to the owner.
+
+## 2026-12-14 — Penny News Network billboard (Claude Code, branch `claude/news-billboard`)
+
+- **Owner request:** a live billboard in the game with "breaking news" labels that shows the daily summary.
+- **Design:** `news.py` builds headlines from the same sources as the daily report (ledger, message board, Hex's sweep, sandboxes) and reuses its helpers and sanitizing. `GET /api/news` caches for 30 s because each build reads up to 20,000 recent ledger records.
+- **Labels:** BREAKING covers only the last hour (fills, failed probes, trading stops), capped at 5. The paper-only notice is always the last item.
+- **Decision found while checking live data:** counting coalesced repeats made Penny the "busiest" employee (3,478 copies of her per-cycle equity line). Staff activity now counts distinct messages, so routine heartbeats do not look like work.
+- **Live data check (copy of the container ledger, 2026-12-14 ~11:50 UTC):** 2,849 decisions in 24 h, 3 buys and 3 sells, 3 closed paper trades all lost (realized $-0.27, fees $0.26); Oracle quietest with 1 distinct message (research is switched off).
+- **Tests:** `tests/test_news.py` (10 tests): breaking window and cap, summary figures, unmet needs only, distinct-message activity, missing data, markup stripping, ledger-backed endpoint, cache. Full suite: 225 tests OK.
+- **Checks:** headless Chromium screenshot against a static copy of the live data: billboard renders above the office, rotates and shows the crawl. A real-browser check is left to the owner.
+

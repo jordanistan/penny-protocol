@@ -119,6 +119,17 @@ The command prints a final paper-only summary including a $100 cash baseline and
 
 See [Roadmap](docs/ROADMAP.md), [Agent instructions](AGENTS.md), [Security](SECURITY.md), and [Codex implementation prompt](docs/CODEX.md).
 
+## News billboard
+
+The *Penny News Network* billboard above the office rotates through short headlines (click it, or press Enter, for the next one). It uses the same data as the daily report, recomputed every 30 seconds:
+
+- **BREAKING**: paper fills in the last hour, a failed Hex probe, or a trading stop;
+- **LIVE / TODAY**: equity, the last 24 hours of decisions and closed trades, and the top reason for standing aside;
+- **SANDBOX**: the leading strategy and how close any strategy is to qualifying;
+- **SECURITY**, **NEEDS** (unmet needs from the latest staff meeting) and **STAFF** (busiest and quietest employee by distinct messages in 24 hours).
+
+Headlines are computed by code (`news.py`), never written by a model. Missing data is shown as missing.
+
 ## Daily reports (Obsidian)
 
 Penny writes one Markdown note per day, `data/reports/YYYY-MM-DD.md`, right after the daily staff meeting. The meeting and report happen at the first cycle of each UTC day: 6 PM US Central, 7 PM in summer. A note is also written at start-up.
