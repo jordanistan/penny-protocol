@@ -14,6 +14,7 @@ import progression
 import meeting as meeting_mod
 import redteam
 import reports
+import news
 from guardian import DEFAULT_LIMITS
 from protocol import Evidence, Message
 from inference import InferenceError, InferenceService, ReviewScheduler, validate_endpoint
@@ -171,6 +172,15 @@ def daily_report(s, now, meeting_ids=(), bus=None, db=None, directory=None):
     minutes=[m for m in board if meeting_id and m['data'].get('meeting')==meeting_id]
     text=reports.build(now.date().isoformat(),now,s,records,board,LAST_SWEEP,competition_api(s),minutes)
     return reports.write(directory or REPORTS,now.date().isoformat(),text)
+NEWS_TTL=30; NEWS_CACHE={'at':None,'body':None}
+def news_api(s, now, bus=None, db=None, clock=time.monotonic):
+    # Billboard headlines from recorded data; cached because each build reads the recent ledger.
+    stamp=clock()
+    if db is None and NEWS_CACHE['at'] is not None and stamp-NEWS_CACHE['at']<NEWS_TTL: return NEWS_CACHE['body']
+    path=Path(db or DB); records=list(iter_ledger(path,tail=REPORT_WINDOW_RECORDS)) if path.exists() else []
+    body={'at':now.isoformat(),'items':news.headlines(now,s,records,(bus or BUS).history(limit=500),LAST_SWEEP,competition_api(s))}
+    if db is None: NEWS_CACHE.update(at=stamp,body=body)
+    return body
 def scout_watch(previous, source, fresh, total, now, bus=None):
     # Scout speaks only when the feed situation changes, so a healthy feed stays quiet.
     current=f'{source}|{fresh}/{total}'
@@ -281,6 +291,9 @@ class Handler(BaseHTTPRequestHandler):
             day=self.path[len('/api/reports/'):]
             if not reports.DAY.match(day) or not (REPORTS/f'{day}.md').is_file(): self.send(b'Not found','text/plain',404); return
             self.send((REPORTS/f'{day}.md').read_bytes(),'text/plain; charset=utf-8'); return
+        if self.path=='/api/news':
+            with LOCK: s=load()
+            self.send(json.dumps(news_api(s,datetime.now(timezone.utc))).encode()); return
         if self.path=='/api/research':
             self.send(json.dumps({'enabled':RESEARCH_ENABLED,'sources':GATEWAY.status()}).encode()); return
         if self.path=='/': self.send((ROOT/'web/index.html').read_bytes(),'text/html; charset=utf-8'); return

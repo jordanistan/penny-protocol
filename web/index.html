@@ -15,12 +15,23 @@ svg{width:100%;height:110px}table{width:100%;border-collapse:collapse;font-size:
 .badge{display:inline-block;margin:2px;padding:3px 7px;border-radius:10px;border:1px solid #3b5166;font-size:12px}.badge.earned{border-color:#e3d37b;color:#e3d37b}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}#inspector h3{margin:0 0 4px}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}.columns,#inspector{grid-template-columns:1fr}}
+#news{background:#000;border:4px solid #000;box-shadow:0 0 0 2px #BCBCBC;margin:10px auto 14px;max-width:968px;font:bold 15px ui-monospace,Menlo,Consolas,monospace;color:#fcfcfc;cursor:pointer}
+#news .bar{display:flex;justify-content:space-between;background:#0058F8;color:#fcfcfc;padding:3px 8px;letter-spacing:.15em;font-size:12px}
+#news .now{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 10px}#news .text{text-transform:uppercase;line-height:1.35}
+#news .label{flex:none;padding:3px 7px;font-size:12px;letter-spacing:.1em;color:#000;background:#BCBCBC}
+#news .label.BREAKING{background:#D82800;color:#fcfcfc;animation:blink 1s steps(1) infinite}#news .label.LIVE,#news .label.TODAY{background:#00A800;color:#fcfcfc}
+#news .label.SANDBOX{background:#F8B800}#news .label.SECURITY{background:#6888FC;color:#fcfcfc}#news .label.NEEDS{background:#F878F8}
+#news .crawl{overflow:hidden;white-space:nowrap;border-top:2px solid #BCBCBC;font-size:12px;color:#F8B800;padding:3px 0}#news .crawl span{display:inline-block;padding-left:100%;animation:crawl 90s linear infinite}
+@keyframes blink{50%{opacity:.35}}@keyframes crawl{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#news .label.BREAKING{animation:none}#news .crawl span{animation:none;padding-left:8px;white-space:normal}}
 </style>
 <main>
 <header><div><h1>PENNY PROTOCOL</h1><small id="level">THE GARAGE</small></div><span class="tag">PAPER ONLY · NO REAL MONEY</span>
 <div class="controls"><button id="toggle">Pause new entries</button><button id="meet">Staff meeting</button><button id="halt" class="danger">Emergency stop</button><button id="release">Release stop</button><button id="newco">New company…</button></div></header>
 <p id="status" class="muted" role="status">Connecting to local engine...</p>
 <div class="stats"><div class="panel">Virtual equity<strong id="equity">$100.00</strong></div><div class="panel">Cash<strong id="cash">$100.00</strong></div><div class="panel">Return<strong id="ret">0%</strong></div><div class="panel">Positions<strong id="pos">0</strong></div><div class="panel">Worst drawdown<strong id="dd">0%</strong></div><div class="panel">Cycle<strong id="tick">0</strong></div></div>
+<section id="news" tabindex="0" aria-label="Penny News Network billboard" title="Click for the next headline"><div class="bar"><span>PENNY NEWS NETWORK</span><span id="newscount">OFF AIR</span></div>
+<div class="now"><span id="newslabel" class="label">STANDBY</span><span id="newstext" class="text">Waiting for the first headlines…</span></div><div class="crawl" aria-hidden="true"><span id="newscrawl"></span></div><ul id="newslist" class="sr"></ul></section>
 <div class="officewrap">
 <div><canvas id="office" width="480" height="270" tabindex="0" aria-label="Pixel-art trading office. Employees move according to real engine messages. Click, or focus and use arrow keys, to inspect someone."></canvas>
 <small id="officenote">Employees act only on recorded engine, research and model messages. With no work for 90 seconds they take up a hobby in their own room (that means idle); after a while they take a game break. ♥ happy · ! needs something from you.</small><ul id="roster" class="sr" aria-live="polite"></ul></div>
@@ -364,7 +375,12 @@ async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=a
  $('fills').replaceChildren();s.trades.slice(-20).reverse().forEach(t=>line($('fills'),t.side+' '+t.coin,usd(t.value)+(t.pnl===null?'':' · P/L '+usd(t.pnl))));
  }catch(e){$('status').textContent='Local engine unavailable — display may be stale'}finally{busy=false}}
 async function refreshReports(){try{const d=await (await fetch('/api/reports',{cache:'no-store'})).json();if(!d.reports.length)return;$('reports').replaceChildren();d.reports.slice(0,7).forEach(day=>{const a=document.createElement('a');a.href='/api/reports/'+encodeURIComponent(day);a.target='_blank';a.rel='noopener';a.textContent=day;a.className='badge';$('reports').append(a)})}catch(e){}}
-async function refreshSlow(){if(document.hidden)return;refreshReports();try{const [c,p]=await Promise.all([fetch('/api/competition',{cache:'no-store'}).then(r=>r.json()),fetch('/api/progress',{cache:'no-store'}).then(r=>r.json())]);
+let news=[],newsAt=0;
+function showNews(){if(!news.length)return;newsAt%=news.length;const n=news[newsAt];$('newslabel').textContent=n.label;$('newslabel').className='label '+n.label;$('newstext').textContent=n.text;$('newscount').textContent=(newsAt+1)+' / '+news.length}
+async function refreshNews(){try{const d=await (await fetch('/api/news',{cache:'no-store'})).json();news=d.items||[];$('newscrawl').textContent=news.map(n=>n.label+': '+n.text).join('   ★   ');
+ $('newslist').replaceChildren();news.forEach(n=>{const li=document.createElement('li');li.textContent=n.label+': '+n.text;$('newslist').append(li)});showNews()}catch(e){}}
+$('news').onclick=()=>{newsAt++;showNews()};$('news').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();newsAt++;showNews()}};setInterval(()=>{if(!document.hidden){newsAt++;showNews()}},7000);
+async function refreshSlow(){if(document.hidden)return;refreshReports();refreshNews();try{const [c,p]=await Promise.all([fetch('/api/competition',{cache:'no-store'}).then(r=>r.json()),fetch('/api/progress',{cache:'no-store'}).then(r=>r.json())]);
  $('league').replaceChildren();c.leaderboard.forEach(row=>{const tr=document.createElement('tr');[row.strategy+(row.benchmark?' (benchmark)':''),usd(row.equity),pct(row.max_drawdown),row.exits,usd(row.fees)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.append(td)});tr.title=row.description;$('league').append(tr)});
  level=p.level.index;$('level').textContent=p.level.name.toUpperCase()+' · LEVEL '+(level+1);$('nextlevel').textContent=p.level.next?`Next: ${p.level.next.name} at ${usd(p.level.next.at)} peak equity (a game milestone, not a forecast).`:'Final level reached.';
  $('badges').replaceChildren();p.achievements.forEach(x=>{const s=document.createElement('span');s.className='badge'+(x.earned_at?' earned':'');s.textContent=(x.earned_at?'★ ':'☆ ')+x.title;s.title=x.description;$('badges').append(s)})}catch(e){}}
