@@ -327,3 +327,12 @@
 - **What it does not do:** research stays context only. It becomes Oracle messages and never reaches the engine or the risk gate, so it cannot cause or prevent a trade and is not expected to change P/L.
 - **Context:** the 3 closed paper trades on 2026-12-14 lost $0.27 in total, of which $0.26 was fees. At a 0.6% fee per side plus 0.1% slippage, a round trip needs roughly a 1.4% move just to break even.
 - **Tests:** full suite OK (no code change).
+
+
+## 2026-12-16 — Cross-platform Docker onboarding and README screenshots
+
+- Windows launcher (`install.cmd`, `install.ps1`) uses winget when Docker Desktop is missing; Mac/Linux launcher (`install.sh`) uses the official Mac DMG or compatible distro packages. All launch through the existing Compose configuration, preserve the named ledger volume, and check the local API.
+- No changes to the trading engine, container hardening, or research settings. Docker Desktop terms, Windows virtualization/WSL 2 prompts, restart and troubleshooting instructions are documented.
+- Corrected the README research default to match the owner's current Compose setting.
+- Added a main-only GitHub Actions screenshot job and development-only capture helper. It uses a fresh temporary ledger, no model or RSS research, and writes actual UI screenshots to docs/screenshots; no fabricated quotes or returns.
+- Tests: `bash -n install.sh` and `python -m py_compile tools/capture-screenshots.py` passed. Existing test suite: Ran 225 tests in 1.976s, OK. Native Windows/macOS and Docker smoke tests were not available in this environment. Local Chromium binary is unavailable; screenshot capture and publication await the GitHub Actions job. The live Coinbase feed was unavailable here.

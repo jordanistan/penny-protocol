@@ -2,15 +2,125 @@
 
 A local-first paper-trading game: an eight-character trading office, a $100 simulated wallet, and public Coinbase market snapshots. The experiment is whether a strategy can produce net returns after modeled costs, not a promise of profit.
 
-## Run on Omarchy / Linux
+## Quick start — Windows, macOS or Linux
 
-Install Docker with the Compose plugin, then:
+Penny Protocol runs entirely in a Docker container. You do **not** need Arch Linux,
+Omarchy, a Linux desktop, Python, Node.js, Git, a Coinbase account or API keys.
+Open the game in any modern desktop browser.
+
+### 1. Download
+
+[**Download Penny Protocol (ZIP)**](https://github.com/jordanistan/penny-protocol/archive/refs/heads/main.zip)
+
+Extract the ZIP to a regular folder. Keep all the files together. You can also
+clone this repository if you already use Git.
+
+### 2. Install and launch
+
+| Your computer | What to run |
+| --- | --- |
+| Windows | Double-click `install.cmd` in the extracted folder. |
+| macOS (Apple silicon or Intel) | Open Terminal in the extracted folder and run `bash install.sh`. |
+| Linux (including Omarchy) | Open a terminal in the extracted folder and run `bash install.sh`. |
+
+The installer checks for Docker and Docker Compose, installs them if needed
+(on supported platforms), starts the engine, builds the Penny Protocol image
+and launches it. An installation may require administrator permissions,
+internet access, first-run setup and/or a restart. If prompted, finish those
+steps, then run the installer again. It won't reinstall a working Docker setup
+or erase your game data.
+
+- **Windows:** uses Windows Package Manager (winget) to install Docker Desktop.
+  Enable hardware virtualization and the WSL 2 backend if Docker prompts you.
+  You can run it entirely from Windows; no separate Linux distribution or Linux
+  terminal is required. Select Linux containers, not Windows containers.
+  [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/).
+- **macOS:** downloads Docker Desktop for your processor from Docker's official
+  site, verifies the app with Gatekeeper, installs and opens it. Review the
+  Docker Desktop agreement and finish its first-run setup.
+  [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/).
+- **Linux:** uses supported distribution packages on Arch, Ubuntu/Debian with
+  compatible Compose v2 packages, and Fedora. If your distro doesn't provide
+  the needed packages, install [Docker Engine and Compose](https://docs.docker.com/engine/install/)
+  manually and rerun. The installer may use sudo to access Docker; it does not
+  add your user to the root-equivalent docker group.
+
+Docker Desktop is free for eligible personal, educational and open-source use;
+review [Docker's terms](https://www.docker.com/legal/docker-subscription-service-agreement/)
+for commercial or organizational use. Windows/macOS run the Linux container in
+Docker's managed virtual machine; you do not have to install a Linux OS yourself.
+
+### 3. Play
+
+Open [**http://localhost:8080**](http://localhost:8080).
+
+Start with $100 in virtual money. The game polls public market data every 30
+seconds; allow about six minutes of observations before a potential entry.
+No real transactions occur. If market data is unavailable, the engine waits
+rather than inventing prices. Optional model commentary requires a separately
+configured local model; the game runs without one.
+
+### See the game
+
+![Penny Protocol trading office with virtual wallet and pixel-art employees](docs/screenshots/office.png)
+
+*The office, wallet, news billboard and employee activity in a fresh paper-trading company.*
+
+![Penny Protocol decision threads and strategy competition dashboard](docs/screenshots/dashboard.png)
+
+*Decision evidence, strategy competition and company progress. Screenshots are
+captured from the actual UI with a temporary ledger by the screenshot workflow;
+market data may be unavailable in CI.*
+
+### Already have Docker? Manual setup
+
+From the project folder in PowerShell or Terminal:
 
 ```sh
 docker compose up --build -d
 ```
 
-Open <http://localhost:8080>. The container polls every 30 seconds; allow about six minutes of observations before a potential entry. The browser can be closed without stopping the backend. `docker compose logs -f` shows service logs. `docker compose down` stops it while preserving the ledger; `docker compose down -v` irreversibly deletes the ledger volume; prefer **New company…** in the UI, which archives it. Alternatively run `python3 app.py` from this directory (Python 3.12 recommended); no third-party Python packages are required. Stop the native server with Ctrl+C. Do not run multiple processes against the same ledger.
+Then open <http://localhost:8080>. Docker Desktop must be running on Windows
+and macOS. Linux users without Docker socket access can prefix commands with
+`sudo`.
+
+### Everyday commands
+
+Run these in the same project folder:
+
+| Task | Command |
+| --- | --- |
+| Start or resume | `docker compose up -d` |
+| See container status | `docker compose ps` |
+| Watch logs (Ctrl+C to leave) | `docker compose logs -f penny` |
+| Stop temporarily | `docker compose stop` |
+| Stop and remove container (keep game data) | `docker compose down` |
+| Rebuild after updating source files | `docker compose up --build -d` |
+
+You can close the browser while the backend continues running, but your
+computer and Docker must stay on. Your game ledger lives in a named Docker
+volume. Keep using the same folder/project name to reconnect to it.
+**Do not run `docker compose down -v` unless you intend to permanently delete
+the ledger.** To start over, prefer **New company…** in the UI, which archives it.
+
+### Troubleshooting
+
+- **Docker not running:** open Docker Desktop (Windows/macOS); complete setup
+  and wait for the engine. On Linux, check `sudo systemctl status docker`.
+- **WSL or virtualization error:** follow Docker's Windows requirements above
+  and restart if requested. Then rerun `install.cmd`.
+- **Port 8080 already in use:** stop the conflicting service and rerun.
+  This project intentionally binds only to localhost.
+- **Build or network error:** check internet access (Docker image and Debian package
+  downloads are needed on first build), then rerun the installer.
+- **Blank page or stalled prices:** check `docker compose ps` and
+  `docker compose logs -f penny`. Public Coinbase feed availability varies.
+- **Updates:** back up your ledger before replacing files, keep the same folder
+  name, then rebuild. No API keys are required.
+
+For developers only, `python3 app.py` remains a native alternative (Python 3.12+
+recommended; no third-party runtime Python dependencies). Stop with Ctrl+C.
+Never run two processes against the same ledger.
 
 ## What is implemented
 
@@ -67,7 +177,7 @@ Each engine cycle's ledger records are translated into structured employee messa
 
 ## Optional research (Oracle)
 
-Off by default. Set `PENNY_RESEARCH: "1"` in `compose.yaml` (or `PENNY_RESEARCH=1` for `python3 app.py`) to let Oracle read four fixed official feeds: Federal Reserve press releases, Coinbase Status incident history, the Ethereum Foundation blog and Bitcoin Core project news. Each source is fetched at most every 15 minutes. Items from the last 7 days appear as Oracle observations citing the article link and its publication time. Undated, future-dated, off-site or instruction-like items are counted and withheld. Research is informational only: it does not influence the trading engine or Guardian. Source health is at `/api/research`.
+Enabled in the supplied Compose configuration; disabled for native runs by default. Set `PENNY_RESEARCH: "0"` in `compose.yaml` to disable it (or `PENNY_RESEARCH=1` for `python3 app.py` to enable it). Oracle can read four fixed official feeds: Federal Reserve press releases, Coinbase Status incident history, the Ethereum Foundation blog and Bitcoin Core project news. Each source is fetched at most every 15 minutes. Items from the last 7 days appear as Oracle observations citing the article link and its publication time. Undated, future-dated, off-site or instruction-like items are counted and withheld. Research is informational only: it does not influence the trading engine or Guardian. Source health is at `/api/research`.
 
 ## Optional shared local model
 
@@ -145,3 +255,4 @@ Every figure comes from the ledger and the message board. The notes are generate
 
 - **In the browser:** the *Daily reports* list on the dashboard, or `GET /api/reports` and `GET /api/reports/<date>`. To write today's note again on demand, use `POST /api/daily-report` (localhost only).
 - **In Obsidian:** run `scripts/pull-reports.sh` while the container is running. It copies the notes into `docs/reports/` in the vault; that folder is git-ignored because it is runtime data.
+
