@@ -48,6 +48,12 @@ def quote(raw, now=None):
 def sell_value(q, bid, config=DEFAULT_CONFIG): return q*bid*(1-config.slippage_rate)*(1-config.fee_rate)
 def equity(s, config=DEFAULT_CONFIG):
     return D(s['cash'])+sum((sell_value(D(p['qty']),D(s['quotes'][c]['bid']),config) for c,p in s['positions'].items()), D(0))
+def dust(position,market):
+    """True when the whole position at the observed bid is below the public minimum order value."""
+    try: minimum=D(str(market['min_notional']))
+    except (KeyError,ArithmeticError): return False
+    return minimum>0 and D(position['qty'])*D(market['bid'])<minimum
+
 def step(s, quotes, now=None, config=DEFAULT_CONFIG):
     now=current_time(now)
     s['tick']+=1
@@ -78,6 +84,13 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG):
     # Exit logic before entries; never sell on a cached quote.
     for c,p in list(s['positions'].items()):
         if c not in quotes: continue
+        if dust(p,quotes[c]):
+            # A remainder worth less than the product minimum can never be sold; write it off so it stops holding a slot.
+            decision_id=record(s,'decision',dict(tick=s['tick'],coin=c,outcome='WRITE_OFF',reason='unsellable remainder below product minimum',quantity=p['qty'],written_off_cost=p['cost']),now=now)
+            s['_journal'][-1]['decision_id']=decision_id
+            del s['positions'][c]
+            event(s,'Guardian',f'Wrote off unsellable {c} remainder (cost ${D(p["cost"]):.4f}).',now)
+            continue
         estimated=sell_value(D(p['qty']),D(quotes[c]['bid']),config); estimated_pnl=estimated-D(p['cost']); ret=estimated_pnl/D(p['cost'])
         if ret>=D('.03') or ret<=D('-.025') or s['tick']-p['tick']>=60:
             fill=sell_fill(quotes[c],D(p['qty']),config)

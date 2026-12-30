@@ -371,6 +371,10 @@ def messages_from_journal(records, bus):
                              f"Exit {coin}: {reason}, estimated net return {D(payload['net_return']):.2%}.",
                              evidence=evidence, data={"coin": coin, "net_return": payload["net_return"]},
                              decision_id=decision_id), decision_id)
+            elif outcome == "WRITE_OFF":
+                post(Message("Guardian", "VERDICT", at, f"Wrote off {coin} remainder: {reason}.",
+                             evidence=evidence, data={"coin": coin, "reason": reason},
+                             decision_id=decision_id, verdict="ABSTAIN"), decision_id)
             elif outcome == "ABSTAIN":
                 post(Message("Guardian", "VERDICT", at, f"{coin} {payload.get('intended', 'order')} not filled: {reason}.",
                              evidence=evidence, data={"coin": coin, "reason": reason},

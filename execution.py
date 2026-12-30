@@ -62,7 +62,8 @@ def buy_fill(market, budget, config=DEFAULT_CONFIG):
     requested = round_down(D(budget) / (execution_price * (1 + config.fee_rate)), values["base_increment"])
     quantity = round_down(min(requested, values["ask_size"]), values["base_increment"])
     gross = quantity * execution_price
-    if quantity <= 0 or D(budget) < values["min_notional"]:
+    # Check the filled value, not the budget: thin top-of-book depth must not create unsellable dust.
+    if quantity <= 0 or D(budget) < values["min_notional"] or gross < values["min_notional"]:
         return {"filled": False, "reason": "fill is below product minimum"}
     fee = gross * config.fee_rate
     return {

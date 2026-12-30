@@ -327,3 +327,13 @@
 - **What it does not do:** research stays context only. It becomes Oracle messages and never reaches the engine or the risk gate, so it cannot cause or prevent a trade and is not expected to change P/L.
 - **Context:** the 3 closed paper trades on 2026-12-14 lost $0.27 in total, of which $0.26 was fees. At a 0.6% fee per side plus 0.1% slippage, a round trip needs roughly a 1.4% move just to break even.
 - **Tests:** full suite OK (no code change).
+
+## 2026-12-30 — Dust positions froze trading for six days (Claude Code, branch `claude/dust-writeoff`)
+
+- **Owner report:** no visible progress during a week away; return -7.56%.
+- **Live finding (container state, 2026-12-30 ~21:10 UTC):** equity $92.44, all of it cash, yet every cycle since 2026-12-24 15:53 UTC was rejected with `position limit`. Three dust positions held all 3 slots: AVAX 0.00007031 (cost $0.00041), ETH 2E-8 ($0.000028), SOL 1.2E-7 ($0.0000074).
+- **Root cause:** `buy_fill` compared the *budget* with the product minimum, not the filled value. When top-of-book ask size was tiny, it filled a fraction of a cent. `sell_fill` correctly checks the filled value, so these positions could never be sold, and the 60-cycle time exit retried forever.
+- **Fix:** `buy_fill` also rejects when the gross fill is below `min_notional`. The engine writes off any position whose whole value at the bid is below the minimum, recording a `WRITE_OFF` decision with quantity and cost. Cash is unchanged (conservative: the value is treated as zero). Guardian posts the write-off as a message.
+- **Not the cause of the loss:** the -$7.56 came from 61 closed round trips (2 winners) before the freeze. The sandbox leaderboard shows the same picture: cash $100.00, DCA $98.38, BTC hold $97.45, and every active strategy $89.88–$92.19, having paid $6.93–$8.90 in modeled fees. At ~1.4% round-trip cost, none of the short-horizon signals cleared costs over this period. No edge is claimed or implied.
+- **Tests:** `test_thin_depth_buy_below_minimum_is_rejected_not_dust`, `test_dust_remainders_are_written_off_and_free_position_slots`, `test_thin_book_entry_does_not_open_dust_position`. All 3 fail on the previous code; full suite 228 tests OK.
+- **Not done:** the running container still has the old code until the owner rebuilds it.

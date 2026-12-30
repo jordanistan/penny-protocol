@@ -28,6 +28,22 @@ class EngineTests(unittest.TestCase):
         s=initial();s['paused']=True
         for _ in range(11): step(s,quotes('100'))
         step(s,quotes('105'));self.assertFalse(s['positions'])
+    def test_dust_remainders_are_written_off_and_free_position_slots(self):
+        s=initial()
+        for _ in range(11): step(s,quotes('100'))
+        for c in ('AVAX-USD','ETH-USD','SOL-USD'): s['positions'][c]=dict(qty='0.00000012',cost='0.00001',tick=s['tick'])
+        s['_journal'].clear()
+        step(s,quotes('101'))
+        writeoffs=[r for r in s['_journal'] if r['kind']=='decision' and r['payload'].get('outcome')=='WRITE_OFF']
+        self.assertEqual(sorted(r['payload']['coin'] for r in writeoffs),['AVAX-USD','ETH-USD','SOL-USD'])
+        self.assertEqual(len(s['positions']),1)  # the freed slot allowed a normal entry
+        self.assertNotIn('position limit',[r['payload'].get('reason') for r in s['_journal']])
+    def test_thin_book_entry_does_not_open_dust_position(self):
+        s=initial()
+        for _ in range(11): step(s,quotes('100'))
+        q=quotes('101')
+        for c in q: q[c]['ask_size']='0.00000012'
+        step(s,q); self.assertFalse(s['positions']); self.assertEqual(s['cash'],'100')
     def test_partial_feed_no_entry(self):
         s=initial()
         for _ in range(11): step(s,quotes('100'))
