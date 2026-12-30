@@ -75,6 +75,10 @@ def merge_bars(s, coin, seeded):
     bars=dict((k,v) for k,v in s.setdefault('bars',{}).get(coin,[]))
     for key,close in seeded: bars.setdefault(key,close)
     s['bars'][coin]=[[k,bars[k]] for k in sorted(bars)][-BAR_KEEP:]
+def needs_history(s, now):
+    """True when any product has under 90% of its 50-day window (new company, long outage or first start)."""
+    start=(current_time(now).replace(minute=0,second=0,microsecond=0)-timedelta(hours=SMA_HOURS-1)).isoformat()
+    return any(sum(1 for k,_ in s.get('bars',{}).get(c,[]) if k>=start)<SMA_HOURS*MIN_COVERAGE for c in COINS)
 def trend_signal(bars, now):
     """28-day return and gap to the 50-day average from hourly closes, or why it cannot be computed."""
     end=current_time(now).replace(minute=0,second=0,microsecond=0)
@@ -153,9 +157,12 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
             if c in s['targets']: s['targets'].remove(c)
             event(s,'Guardian',f'Wrote off unsellable {c} remainder (cost ${D(p["cost"]):.4f}).',now)
     # Daily signal check, only on a complete feed so every coin is judged on the same hour.
-    if s['signal_day']!=s['day'] and len(quotes)==len(COINS):
+    # If history was missing (new company, seeding not finished), retry hourly rather than waiting a day.
+    retry=s.get('signal_incomplete') and s.get('signal_hour')!=hour_key(now)
+    if (s['signal_day']!=s['day'] or retry) and len(quotes)==len(COINS):
         signals={c:trend_signal(s['bars'].get(c,[]),now) for c in COINS}
-        s['signal_day']=s['day']
+        s['signal_day']=s['day']; s['signal_hour']=hour_key(now)
+        s['signal_incomplete']=any(sig['reason']=='insufficient history' for sig in signals.values())
         s['signals']={c:{k:(str(v) if isinstance(v,D) else v) for k,v in sig.items()} for c,sig in signals.items()}
         ranked=sorted((c for c in COINS if signals[c]['qualifies']),key=lambda c:signals[c]['momentum'],reverse=True)
         # Keep holdings that still pass (no churn just because another coin ranks higher); fill free slots by rank.

@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
-from engine import COINS, initial, step, event
+from engine import COINS, initial, step, event, needs_history
 import candles
 from execution import ExecutionConfig
 from marketdata import attach_rules, parse_book, parse_product
@@ -206,7 +206,7 @@ class StorageHealth:
     def status(self):
         with self._lock: return {'ok':self._error is None,'error':self._error,'since':self._since,'failed_attempts':self._failures}
 STORAGE=StorageHealth()
-SEED_RETRY=1800
+SEED_RETRY=300
 def fetch_history(now, pool, fetcher=None):
     # Network outside the state lock; a failed product is simply absent and retried later.
     fetcher=fetcher or candles.fetch_hourly
@@ -217,14 +217,15 @@ def fetch_history(now, pool, fetcher=None):
 def apply_history(s, fetched, now):
     return candles.seed(s,now,fetcher=lambda c,_now: fetched[c])
 def worker():
-    rules={}; cycles=0; feed_seen=None; seeded=set(); last_seed=None
+    rules={}; cycles=0; feed_seen=None; last_seed=None; need_history=True
     with ThreadPoolExecutor(max_workers=5) as pool:
         while True:
             try:
-                if len(seeded)<len(COINS) and (last_seed is None or time.monotonic()-last_seed>=SEED_RETRY):
+                # Decided from the company's own state, so a new company or a long outage reloads history too.
+                if need_history and (last_seed is None or time.monotonic()-last_seed>=SEED_RETRY):
                     last_seed=time.monotonic(); fetched=fetch_history(datetime.now(timezone.utc),pool)
                     if fetched:
-                        with LOCK: s=load(); seeded.update(apply_history(s,fetched,datetime.now(timezone.utc))); save(s)
+                        with LOCK: s=load(); apply_history(s,fetched,datetime.now(timezone.utc)); save(s)
                 if len(rules)<len(COINS) or cycles%120==0:
                     rules={c:r for c,r in pool.map(fetch_rule,COINS) if r is not None}
                 quotes=attach_rules(FEED.latest(),rules)
@@ -233,7 +234,7 @@ def worker():
                     quotes=attach_rules({c:q for c,q in pool.map(fetch,COINS) if q is not None},rules)
                     source='Coinbase public REST fallback'
                 with LOCK:
-                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); meet=meeting_due(s,now); save(s); STORAGE.ok(); publish(records); announce(records,earned)
+                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); need_history=needs_history(s,now); earned=s.pop('_milestones',[]); meet=meeting_due(s,now); save(s); STORAGE.ok(); publish(records); announce(records,earned)
                     feed_seen=scout_watch(feed_seen,source,len(comp_mod.fresh_quotes(quotes,now,CONFIG)),len(COINS),now)
                     if cycles%REDTEAM_EVERY==0: security_sweep(now)
                     if meet: daily_report(s,now,staff_meeting(s,now,reason='daily'))

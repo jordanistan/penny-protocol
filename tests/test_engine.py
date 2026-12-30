@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal as D
-from engine import initial,step,COINS,quote,stamp,equity,trend_signal,update_bar,merge_bars,hour_key,BAR_KEEP,SMA_HOURS
+from engine import initial,step,COINS,quote,stamp,equity,trend_signal,update_bar,merge_bars,hour_key,needs_history,BAR_KEEP,SMA_HOURS
 from redteam import rising_bars
 
 NOW=datetime(2027,1,1,6,0,30,tzinfo=timezone.utc)
@@ -36,6 +36,12 @@ class EngineTests(unittest.TestCase):
         step(s,quotes('100',tomorrow),tomorrow)
         self.assertEqual(sorted(s['positions']),['BTC-USD','ETH-USD','SOL-USD'])
         self.assertFalse(any(t['side']=='SELL' for t in s['trades']))
+    def test_history_arriving_later_in_the_day_is_used_within_the_hour(self):
+        s=initial(NOW); step(s,quotes('100'),NOW); self.assertFalse(s['positions'])
+        s['bars']=rising_bars(NOW)
+        same_hour=NOW+timedelta(minutes=10); step(s,quotes('100',same_hour),same_hour); self.assertFalse(s['positions'])
+        next_hour=NOW+timedelta(hours=1); s['bars']=rising_bars(next_hour)
+        step(s,quotes('100',next_hour),next_hour); self.assertEqual(len(s['positions']),3)
     def test_no_coin_qualifies_holds_cash(self):
         s=initial(NOW); s['bars']=falling_bars(NOW); step(s,quotes('100'),NOW)
         self.assertFalse(s['positions']); self.assertEqual(s['targets'],[])
@@ -124,6 +130,10 @@ class TrendSignalTests(unittest.TestCase):
     def test_signal_reports_which_condition_failed(self):
         bars=rising_bars(NOW)['BTC-USD']; bars[-1][1]='90'
         self.assertEqual(trend_signal(bars,NOW)['reason'],'28-day return not positive')
+    def test_needs_history_for_new_company_or_long_gap_only(self):
+        self.assertTrue(needs_history(initial(NOW),NOW))
+        s=ready(); self.assertFalse(needs_history(s,NOW))
+        s['bars']['SOL-USD']=s['bars']['SOL-USD'][:-200]; self.assertTrue(needs_history(s,NOW))
     def test_bars_keep_last_mid_per_hour_and_cap_length(self):
         s=initial(NOW)
         update_bar(s,'BTC-USD',D(1),NOW); update_bar(s,'BTC-USD',D(2),NOW+timedelta(minutes=10))

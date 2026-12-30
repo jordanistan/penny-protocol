@@ -352,3 +352,7 @@
 - **Live check (2026-12-30 ~22:00 UTC):** all 5 products seeded (1,246–1,247 bars). No coin qualifies: 28-day returns −5.1% to −17.2%, all below their 50-day averages. The new company starts in cash.
 - **Snapshot size:** ~390 KB with full history (single overwritten row, not appended).
 - **Tests:** 249 OK. New: engine trend tests, `tests/test_candles.py`, `tests/test_trend_backtest.py`, drawdown-resume and meeting tests. Tests that assumed the old 12-sample rule now seed an in-memory rising history (`redteam.rising_bars`, labeled synthetic).
+- **Follow-up fixes before deploying:**
+  - History reload is now decided from the company's state (`needs_history`), not per process, so **New company** and long outages reload it. It retries every 5 min.
+  - A daily check that ran before history arrived is retried hourly (`signal_incomplete`), instead of leaving the day with no targets.
+  - 251 tests OK.
