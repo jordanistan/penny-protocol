@@ -22,6 +22,7 @@ class EngineTests(unittest.TestCase):
         s=initial(NOW); step(s,quotes('100'),NOW)
         self.assertFalse(s['positions'])
         self.assertEqual(s['_journal'][0]['payload']['reason'],'collecting price history')
+        self.assertIn('top of the hour',s['agents']['Sage']['message'])
     def test_daily_signal_buys_top_three_at_guardian_size(self):
         s=entered()
         self.assertEqual(sorted(s['positions']),['BTC-USD','ETH-USD','SOL-USD'])

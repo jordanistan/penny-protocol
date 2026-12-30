@@ -189,7 +189,8 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
         if s['signal_day']!=s['day']: reason='daily check waiting for a complete feed'
         elif s['targets']: reason='trend targets held'
         else: reason='collecting price history' if any(v.get('reason')=='insufficient history' for v in s.get('signals',{}).values()) else 'no coin passes the trend rule; holding cash'
-        event(s,'Sage',f'{reason[0].upper()+reason[1:]}. Next signal check after 00:00 UTC.',now)
+        when='at the top of the hour' if s.get('signal_incomplete') else 'after 00:00 UTC'
+        event(s,'Sage',f'{reason[0].upper()+reason[1:]}. Next signal check {when}.',now)
         _decide(s,dict(outcome='ABSTAIN',reason=reason),now)
     for c in wanted:
         sig=s.get('signals',{}).get(c,{})
