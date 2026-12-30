@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import protocol  # noqa: E402
 from protocol import Evidence, Message, MessageBus, ProtocolError, messages_from_journal  # noqa: E402
 from engine import COINS, initial, stamp, step  # noqa: E402
+from redteam import rising_bars  # noqa: E402
 
 T = "2026-01-01T00:00:00+00:00"
 EV = (Evidence("ledger", "ledger-1", T),)
@@ -19,6 +20,14 @@ def quotes(price):
     return {c: dict(bid=str(price), ask=str(D(price) * D("1.0001")), bid_size="100", ask_size="100",
                     base_increment="0.00000001", quote_increment="0.01", min_notional="1",
                     trading_enabled=True, time=stamp()) for c in COINS}
+
+
+def warmed():
+    # Synthetic rising hourly history so the trend rule acts; not real market data.
+    from datetime import datetime, timezone
+    state = initial()
+    state["bars"] = rising_bars(datetime.now(timezone.utc))
+    return state
 
 
 def raw(**overrides):
@@ -238,17 +247,14 @@ class CoalescingTests(unittest.TestCase):
 
 class JournalTranslationTests(unittest.TestCase):
     def test_engine_entry_becomes_linked_conversation(self):
-        state = initial()
-        for _ in range(11):
-            step(state, quotes("100"))
-        state["_journal"].clear()
-        step(state, quotes("101"))
+        state = warmed()
+        step(state, quotes("100"))
         bus = MessageBus()
         messages_from_journal(state["_journal"], bus)
         log = bus.history()
         self.assertEqual([(m["sender"], m["kind"]) for m in log],
-                         [("Newton", "ANALYSIS"), ("Guardian", "VERDICT"), ("Ace", "EXECUTION"), ("Penny", "REPORT")])
-        newton, guardian, ace, _ = log
+                         [("Newton", "ANALYSIS"), ("Guardian", "VERDICT"), ("Ace", "EXECUTION")] * 3 + [("Penny", "REPORT")])
+        newton, guardian, ace = log[:3]
         self.assertEqual(guardian["verdict"], "APPROVE")
         self.assertEqual(guardian["in_reply_to"], newton["message_id"])
         self.assertEqual(ace["in_reply_to"], guardian["message_id"])
@@ -259,14 +265,14 @@ class JournalTranslationTests(unittest.TestCase):
             self.assertTrue(any(e["reference"].split(":")[0] in journal_ids for e in m["evidence"]))
             self.assertEqual(m["origin"], "deterministic")
         self.assertIn("No calibrated win probability", newton["summary"])
+        self.assertIn("vs 50-day average", newton["summary"])
 
     def test_rejected_entry_and_idle_and_exit(self):
         state = initial()
         step(state, {})
-        for _ in range(11):
-            step(state, quotes("100"))
+        state["bars"] = warmed()["bars"]
         state["paused"] = True
-        step(state, quotes("101"))
+        step(state, quotes("100"))
         bus = MessageBus(maxlen=1000)
         messages_from_journal(state["_journal"], bus)
         log = bus.history(limit=1000)
@@ -276,13 +282,11 @@ class JournalTranslationTests(unittest.TestCase):
         self.assertIn("operator paused", verdicts[-1]["summary"])
         self.assertFalse(any(m["kind"] == "EXECUTION" for m in log))
 
-        state = initial()
-        for _ in range(11):
-            step(state, quotes("100"))
-        step(state, quotes("101"))
-        state["paused"] = True
+        from datetime import datetime, timedelta, timezone
+        state = warmed()
+        step(state, quotes("100"))
         state["_journal"].clear()
-        step(state, quotes("106"))
+        step(state, quotes("84"))  # past the emergency stop
         bus = MessageBus()
         messages_from_journal(state["_journal"], bus)
         kinds = [(m["sender"], m["kind"]) for m in bus.history()]
@@ -290,6 +294,16 @@ class JournalTranslationTests(unittest.TestCase):
         execution = next(m for m in bus.history() if m["kind"] == "EXECUTION")
         self.assertEqual(execution["data"]["side"], "SELL")
         self.assertIn("P/L", execution["summary"])
+
+    def test_write_off_becomes_a_guardian_abstain_verdict(self):
+        state = warmed()
+        state["positions"]["LINK-USD"] = dict(qty="0.00000001", cost="0.000001", tick=0)
+        step(state, quotes("100"))
+        bus = MessageBus()
+        messages_from_journal(state["_journal"], bus)
+        writeoff = [m for m in bus.history() if m["summary"].startswith("Wrote off LINK-USD")]
+        self.assertEqual(len(writeoff), 1)
+        self.assertEqual(writeoff[0]["verdict"], "ABSTAIN")
 
     def test_permission_table_covers_every_role(self):
         self.assertEqual(set(protocol.PERMISSIONS), set(protocol.ROLES))

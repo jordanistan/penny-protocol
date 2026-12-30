@@ -19,7 +19,7 @@ Every role may send `REPORT`: deterministic status reports, such as staff-meetin
 ## What each employee actually does at runtime
 - **Scout:** watches the public Coinbase feed. Posts an `OBSERVATION` only when the feed changes (source switch, stale or missing products), so a healthy feed stays quiet.
 - **Oracle:** reads four official RSS feeds when `PENNY_RESEARCH=1` (off by default). Its findings are context, never signals.
-- **Newton:** posts momentum and spread analysis for each entry decision. It has no calibrated probability model yet, so EV entries stay off.
+- **Newton:** posts each coin's 28-day return and gap to its 50-day average at the daily check, and the spread for each entry decision. It has no calibrated probability model yet, so EV entries stay off.
 - **Sage:** proposes exits, posts idle notes when nothing qualifies, and (as a model persona) reviews changed rejections.
 - **Guardian:** issues every approve, reject or abstain verdict from deterministic rules.
 - **Ace:** records paper fills.

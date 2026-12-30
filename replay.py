@@ -103,7 +103,8 @@ def read_frames(path):
         yield ReplayFrame(current_time, dict(current_quotes), tuple(sorted(sources)))
 
 
-def run_replay(frames, observer=None, record_sink=None, config=DEFAULT_CONFIG):
+def run_replay(frames, observer=None, record_sink=None, config=DEFAULT_CONFIG, bars=None):
+    """`bars` optionally supplies hourly closes observed before the first frame (operator-provided, with provenance)."""
     iterator = iter(frames)
     try:
         first = next(iterator)
@@ -113,6 +114,8 @@ def run_replay(frames, observer=None, record_sink=None, config=DEFAULT_CONFIG):
     state = initial(clock.now())
     state["source"] = "historical replay"
     state["mode"] = "paper replay"
+    if bars:
+        state["bars"] = {coin: [list(bar) for bar in series] for coin, series in bars.items()}
     start = first.time
     seen_sources = set()
     record_count = 0

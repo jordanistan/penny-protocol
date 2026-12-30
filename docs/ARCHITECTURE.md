@@ -23,7 +23,8 @@ Coinbase public WS/REST ─► websocket_feed / marketdata ─► app.worker (ev
 
 | Module | Responsibility |
 |---|---|
-| `engine.py` | Main paper wallet: momentum rule, exits, risk gates, ledger records |
+| `engine.py` | Main paper wallet: daily slow trend rule on hourly bars, exits, Guardian gate, ledger records |
+| `candles.py` | Public hourly candles that seed the trend rule's history at startup (fixed host, validated, never interpolated) |
 | `execution.py` | Conservative fills: level-one depth, precision, minimums, fees, slippage |
 | `guardian.py` | Deterministic entry checks and stop-loss for sandboxes |
 | `competition.py` | Isolated strategy sandboxes, leaderboard, promotion checklist |

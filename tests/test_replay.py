@@ -6,6 +6,7 @@ from pathlib import Path
 
 from engine import COINS
 from replay import SimulationClock, read_frames, run_replay, summary
+from redteam import rising_bars
 
 
 SOURCE = "synthetic unit-test fixture; not real market data"
@@ -35,11 +36,11 @@ class ReplayTests(unittest.TestCase):
 
     def test_replay_is_deterministic_and_uses_simulation_timestamps(self):
         self.write(rows())
-        first = run_replay(read_frames(self.path))
-        second = run_replay(read_frames(self.path))
+        first = run_replay(read_frames(self.path), bars=rising_bars(START))
+        second = run_replay(read_frames(self.path), bars=rising_bars(START))
         self.assertEqual(first, second)
         self.assertEqual(first["tick"], 12)
-        self.assertEqual(first["trades"][0]["time"], (START + timedelta(minutes=11)).isoformat())
+        self.assertEqual(first["trades"][0]["time"], START.isoformat())  # supplied history lets the first daily check act
         self.assertEqual(summary(first)["starting_cash"], "100")
         self.assertEqual(first["replay"]["sources"], [SOURCE])
 

@@ -337,3 +337,18 @@
 - **Not the cause of the loss:** the -$7.56 came from 61 closed round trips (2 winners) before the freeze. The sandbox leaderboard shows the same picture: cash $100.00, DCA $98.38, BTC hold $97.45, and every active strategy $89.88–$92.19, having paid $6.93–$8.90 in modeled fees. At ~1.4% round-trip cost, none of the short-horizon signals cleared costs over this period. No edge is claimed or implied.
 - **Tests:** `test_thin_depth_buy_below_minimum_is_rejected_not_dust`, `test_dust_remainders_are_written_off_and_free_position_slots`, `test_thin_book_entry_does_not_open_dust_position`. All 3 fail on the previous code; full suite 228 tests OK.
 - **Not done:** the running container still has the old code until the owner rebuilds it.
+
+## 2026-12-30 — Slow trend rule for the 2027 company (Claude Code, branch `claude/dust-writeoff`)
+
+- **Owner request:** improve the strategy, then restart the company for a final run starting at the new year. Owner decisions (2026-12-30): slow trend rule, 10% per position, dry run now and a reset at local midnight on 2027-01-01.
+- **Study:** see [decision 0006](decisions/0006-slow-trend-rule.md). Two years of public hourly candles. The candidate families were fixed first, one was chosen on 2025, and the 2026 holdout was run once. Slower rules lost much less to costs in both years. The chosen rule at 10% returned +5.9% in 2025 and −7.7% in 2026, against BTC hold at +3.2% and −46.2%. **It lost money in the holdout year and does not beat cash.** No edge is claimed.
+- **Assumption:** candles have no bid/ask, so the study assumes a 0.05% half-spread on top of the 0.6% fee and 0.1% slippage. The live engine uses real quoted spreads.
+- **Engine:** daily check on hourly bars (28-day return > 0 and above the 50-day average, top 3). Holdings that still qualify are kept. −15% net emergency stop on any cycle. Entries now go through `guardian.entry_check`, the same gate the red-team probes test. The drawdown halt latches (`risk_review`, paused) until the owner resumes; resume resets the peak. Before this, an all-cash wallet 10% below peak could never trade again. Dust write-off runs before the daily check.
+- **History:** `candles.py` seeds hourly closes from the public Coinbase Exchange candles endpoint at startup (fixed host, validated, provenance in `bar_sources`). Live mids win over seeded closes. Missing hours are never interpolated: below 90% coverage of the 50-day window, or no bar in the last 3 h, the coin is not traded, and a held coin is never sold for missing history.
+- **Failures found while checking:**
+  1. The first engine version sold any holding that fell out of the top 3 even when it still qualified, which the study never did. An hourly parity run of the real engine over the holdout made 56 round trips vs the study's 41. After the fix: 41 round trips, −7.1% (halts off). With real limits: −8.2%, stopping at the latched drawdown halt.
+  2. Dust positions counted as "still qualifying" before they were written off.
+  3. A new-company state could have read "no coin passes" during a partial feed; it now says the daily check is waiting for a complete feed.
+- **Live check (2026-12-30 ~22:00 UTC):** all 5 products seeded (1,246–1,247 bars). No coin qualifies: 28-day returns −5.1% to −17.2%, all below their 50-day averages. The new company starts in cash.
+- **Snapshot size:** ~390 KB with full history (single overwritten row, not appended).
+- **Tests:** 249 OK. New: engine trend tests, `tests/test_candles.py`, `tests/test_trend_backtest.py`, drawdown-resume and meeting tests. Tests that assumed the old 12-sample rule now seed an in-memory rising history (`redteam.rising_bars`, labeled synthetic).

@@ -44,7 +44,7 @@ def roll_call(state, context, limits):
     else:
         oracle = (f"research on; {len(context['research'] or {})} official sources healthy", [])
     rows.append(("Oracle", "read official feeds for context, never trading signals", *oracle))
-    rows.append(("Newton", "compute momentum and spread; probabilities only when calibrated",
+    rows.append(("Newton", "compute daily 28-day returns and 50-day averages; probabilities only when calibrated",
                  "no calibrated win-probability model yet, so expected-value entries stay off",
                  ["calibrated probability model (backlog; needs recorded forecasts first)"]))
     leader = context.get("leader")
@@ -55,6 +55,9 @@ def roll_call(state, context, limits):
                  [f"owner review: {name} passed every promotion check" for name in context.get("eligible") or []]))
     if state.get("halted"):
         guardian = ("EMERGENCY STOP engaged: no simulated orders", ["owner decision: release the stop when ready"])
+    elif state.get("risk_review"):
+        guardian = (f"drawdown halt ({state['risk_review']}): new entries paused; exits still run",
+                    ["owner review: resume entries to measure drawdown from current equity"])
     elif state.get("paused"):
         guardian = ("new entries paused by the owner; exits still run", [])
     else:

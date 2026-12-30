@@ -2,7 +2,8 @@
 from decimal import Decimal as D
 from datetime import datetime, timezone
 from execution import DEFAULT_CONFIG, buy_fill, sell_fill
-from guardian import quote_problem
+from datetime import timedelta
+from guardian import DEFAULT_LIMITS, entry_check, quote_problem
 
 COINS = ('BTC-USD','ETH-USD','SOL-USD','LINK-USD','AVAX-USD')
 ROLES = {'Scout':'Market intelligence','Oracle':'Data reconnaissance','Newton':'Quantitative analysis','Sage':'Strategy','Guardian':'Risk','Ace':'Paper execution','Architect':'Quality assurance','Penny':'Portfolio management','Hex':'Red team'}
@@ -12,7 +13,7 @@ def current_time(now=None):
     return value.astimezone(timezone.utc)
 def stamp(now=None): return current_time(now).isoformat()
 def initial(now=None):
-    return dict(cash='100', equity='100', peak='100', day_start='100', day=stamp(now)[:10], positions={}, quotes={}, history={}, events=[], trades=[], curve=[], agents={}, tick=0, status='warming up', source='Coinbase public REST', paused=False, ledger_seq=0, _journal=[])
+    return dict(cash='100', equity='100', peak='100', day_start='100', day=stamp(now)[:10], positions={}, quotes={}, history={}, events=[], trades=[], curve=[], agents={}, tick=0, bars={}, targets=[], signal_day=None, entries_today=0, status='warming up', source='Coinbase public REST', paused=False, ledger_seq=0, _journal=[])
 def event(s, agent, message, now=None):
     e=dict(time=stamp(now),agent=agent,message=message)
     s['events']=(s['events']+[e])[-160:]; s['agents'][agent]=e
@@ -54,9 +55,68 @@ def dust(position,market):
     except (KeyError,ArithmeticError): return False
     return minimum>0 and D(position['qty'])*D(market['bid'])<minimum
 
-def step(s, quotes, now=None, config=DEFAULT_CONFIG):
+# Main-wallet strategy: slow trend rule chosen by the owner on 2026-12-30 (docs/decisions/0006-slow-trend-rule.md).
+# Hold up to 3 coins whose 28-day return is positive and whose price is above its 50-day average.
+# Signals are checked once per UTC day on hourly closes; this trades a few times a month, not many times a day.
+LOOKBACK_HOURS=28*24
+SMA_HOURS=50*24
+BAR_KEEP=SMA_HOURS+48
+MIN_COVERAGE=D('0.9')          # share of the 50-day window that must have real hourly bars
+EMERGENCY_STOP=D('-0.15')      # net liquidation return that forces an exit on any tick
+def hour_key(now): return current_time(now).replace(minute=0,second=0,microsecond=0).isoformat()
+def update_bar(s, coin, mid, now):
+    """The latest observed mid in each UTC hour becomes that hour's close."""
+    bars=s.setdefault('bars',{}).setdefault(coin,[]); key=hour_key(now)
+    if bars and bars[-1][0]==key: bars[-1][1]=str(mid)
+    elif not bars or bars[-1][0]<key: bars.append([key,str(mid)])
+    del bars[:-BAR_KEEP]
+def merge_bars(s, coin, seeded):
+    """Add real public candle closes for hours not already observed live. Never invents missing hours."""
+    bars=dict((k,v) for k,v in s.setdefault('bars',{}).get(coin,[]))
+    for key,close in seeded: bars.setdefault(key,close)
+    s['bars'][coin]=[[k,bars[k]] for k in sorted(bars)][-BAR_KEEP:]
+def trend_signal(bars, now):
+    """28-day return and gap to the 50-day average from hourly closes, or why it cannot be computed."""
+    end=current_time(now).replace(minute=0,second=0,microsecond=0)
+    start=end-timedelta(hours=SMA_HOURS-1)
+    window=[(datetime.fromisoformat(k),D(v)) for k,v in bars if datetime.fromisoformat(k)>=start]
+    if not window or len(window)<SMA_HOURS*MIN_COVERAGE or window[0][0]>start+timedelta(hours=24) or window[-1][0]<end-timedelta(hours=3):
+        return dict(qualifies=False,reason='insufficient history',bars=len(window))
+    past_time=end-timedelta(hours=LOOKBACK_HOURS)
+    past=[v for t,v in window if past_time-timedelta(hours=3)<=t<=past_time]
+    if not past: return dict(qualifies=False,reason='insufficient history',bars=len(window))
+    last=window[-1][1]; sma=sum((v for _,v in window),D(0))/len(window)
+    momentum=last/past[-1]-1; gap=last/sma-1
+    reason='trend rule passed' if momentum>0 and gap>0 else ('28-day return not positive' if momentum<=0 else 'below 50-day average')
+    return dict(qualifies=momentum>0 and gap>0,reason=reason,momentum=momentum,sma_gap=gap,bars=len(window))
+
+def _decide(s, payload, now):
+    decision_id=record(s,'decision',dict(tick=s['tick'],**payload),now=now)
+    s['_journal'][-1]['decision_id']=decision_id
+    return decision_id
+
+def _sell(s, c, q, reason, ret, now, config):
+    p=s['positions'][c]
+    fill=sell_fill(q,D(p['qty']),config)
+    if not fill['filled']:
+        _decide(s,dict(coin=c,outcome='ABSTAIN',reason=fill['reason'],intended='SELL'),now)
+        event(s,'Guardian',f'Paper exit not filled for {c}: {fill["reason"]}.',now); return
+    decision_id=_decide(s,dict(coin=c,outcome='SELL',reason=reason,net_return=str(ret)),now)
+    order_id=record(s,'order',dict(tick=s['tick'],coin=c,side='SELL',quantity=p['qty'],order_type='simulated market'),decision_id,now)
+    allocated_cost=D(p['cost'])*fill['quantity']/D(p['qty'])
+    pnl=fill['cash_change']-allocated_cost
+    remaining_qty=D(p['qty'])-fill['quantity']; remaining_cost=D(p['cost'])-allocated_cost
+    s['cash']=str(D(s['cash'])+fill['cash_change'])
+    if remaining_qty>0: s['positions'][c]=dict(qty=str(remaining_qty),cost=str(remaining_cost),tick=p['tick'])
+    else: del s['positions'][c]
+    s['trades']=(s['trades']+[dict(time=stamp(now),coin=c,side='SELL',status=fill['status'],qty=str(fill['quantity']),value=str(fill['cash_change']),pnl=str(pnl))])[-500:]
+    record(s,'fill',dict(tick=s['tick'],order_id=order_id,coin=c,side='SELL',status=fill['status'],requested_quantity=str(fill['requested_quantity']),quantity=str(fill['quantity']),price=str(fill['price']),gross=str(fill['gross']),fee=str(fill['fee']),net_value=str(fill['cash_change']),pnl=str(pnl),fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),depth_available=str(fill['depth_available'])),decision_id,now)
+    event(s,'Ace',f'Paper {fill["status"]} SELL {c} ({reason}); net P/L ${pnl:.2f}.',now)
+
+def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
     now=current_time(now)
     s['tick']+=1
+    for key,default in (('bars',{}),('targets',[]),('signal_day',None),('entries_today',0)): s.setdefault(key,default)
     fresh={}
     for coin,market in quotes.items():
         # Unusable quotes are treated as missing (defence in depth; the feed parsers reject them first).
@@ -68,86 +128,84 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG):
     s['execution_assumptions']=dict(fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),max_quote_age_seconds=config.max_quote_age_seconds)
     if not quotes:
         s['status']='feed unavailable — no new fills'; event(s,'Scout','No fresh market data. Trading suspended.',now)
-        decision_id=record(s,'decision',dict(tick=s['tick'],outcome='ABSTAIN',reason='feed unavailable'),now=now)
-        s['_journal'][-1]['decision_id']=decision_id
+        _decide(s,dict(outcome='ABSTAIN',reason='feed unavailable'),now)
         return
     s['status']='partial feed' if len(quotes)<len(COINS) else 'market data received'
     event(s,'Scout',f'Received {len(quotes)} fresh public ticker snapshots.',now)
     event(s,'Oracle',f'{len(COINS)-len(quotes)} products unavailable; missing quotes cannot be traded.',now)
     for c,q in quotes.items():
         s['quotes'][c]=q
-        h=s['history'].setdefault(c,[])
-        h.append(str((D(q['bid'])+D(q['ask']))/2)); del h[:-30]
+        mid=(D(q['bid'])+D(q['ask']))/2
+        h=s['history'].setdefault(c,[]); h.append(str(mid)); del h[:-30]
+        update_bar(s,c,mid,now)
     value=equity(s,config)
-    if s['day']!=stamp(now)[:10]: s['day']=stamp(now)[:10]; s['day_start']=str(value)
+    if s['day']!=stamp(now)[:10]: s['day']=stamp(now)[:10]; s['day_start']=str(value); s['entries_today']=0
     s['peak']=str(max(D(s['peak']),value))
-    # Exit logic before entries; never sell on a cached quote.
+    # Drawdown halt latches: entries stay paused until the owner reviews and resumes (resume resets the peak).
+    if value<=D(s['peak'])*(1-limits.drawdown_halt) and not s.get('risk_review'):
+        s['risk_review']=f'drawdown {1-value/D(s["peak"]):.1%} from peak ${D(s["peak"]):.2f}'; s['paused']=True
+        event(s,'Guardian',f'Drawdown halt: {s["risk_review"]}. New entries paused until the owner reviews and resumes; exits continue.',now)
+    # A remainder worth less than the product minimum can never be sold; write it off so it stops holding a slot.
     for c,p in list(s['positions'].items()):
-        if c not in quotes: continue
-        if dust(p,quotes[c]):
-            # A remainder worth less than the product minimum can never be sold; write it off so it stops holding a slot.
-            decision_id=record(s,'decision',dict(tick=s['tick'],coin=c,outcome='WRITE_OFF',reason='unsellable remainder below product minimum',quantity=p['qty'],written_off_cost=p['cost']),now=now)
-            s['_journal'][-1]['decision_id']=decision_id
+        if c in quotes and dust(p,quotes[c]):
+            _decide(s,dict(coin=c,outcome='WRITE_OFF',reason='unsellable remainder below product minimum',quantity=p['qty'],written_off_cost=p['cost']),now)
             del s['positions'][c]
+            if c in s['targets']: s['targets'].remove(c)
             event(s,'Guardian',f'Wrote off unsellable {c} remainder (cost ${D(p["cost"]):.4f}).',now)
-            continue
-        estimated=sell_value(D(p['qty']),D(quotes[c]['bid']),config); estimated_pnl=estimated-D(p['cost']); ret=estimated_pnl/D(p['cost'])
-        if ret>=D('.03') or ret<=D('-.025') or s['tick']-p['tick']>=60:
-            fill=sell_fill(quotes[c],D(p['qty']),config)
-            if not fill['filled']:
-                decision_id=record(s,'decision',dict(tick=s['tick'],coin=c,outcome='ABSTAIN',reason=fill['reason'],intended='SELL'),now=now)
-                s['_journal'][-1]['decision_id']=decision_id
-                event(s,'Guardian',f'Paper exit not filled for {c}: {fill["reason"]}.',now)
-                continue
-            decision_id=record(s,'decision',dict(tick=s['tick'],coin=c,outcome='SELL',reason='exit rule',net_return=str(ret)),now=now)
-            s['_journal'][-1]['decision_id']=decision_id
-            order_id=record(s,'order',dict(tick=s['tick'],coin=c,side='SELL',quantity=p['qty'],order_type='simulated market'),decision_id,now)
-            allocated_cost=D(p['cost'])*fill['quantity']/D(p['qty'])
-            pnl=fill['cash_change']-allocated_cost
-            remaining_qty=D(p['qty'])-fill['quantity']; remaining_cost=D(p['cost'])-allocated_cost
-            s['cash']=str(D(s['cash'])+fill['cash_change'])
-            if remaining_qty>0: s['positions'][c]=dict(qty=str(remaining_qty),cost=str(remaining_cost),tick=p['tick'])
-            else: del s['positions'][c]
-            s['trades']=(s['trades']+[dict(time=stamp(now),coin=c,side='SELL',status=fill['status'],qty=str(fill['quantity']),value=str(fill['cash_change']),pnl=str(pnl))])[-500:]
-            record(s,'fill',dict(tick=s['tick'],order_id=order_id,coin=c,side='SELL',status=fill['status'],requested_quantity=str(fill['requested_quantity']),quantity=str(fill['quantity']),price=str(fill['price']),gross=str(fill['gross']),fee=str(fill['fee']),net_value=str(fill['cash_change']),pnl=str(pnl),fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),depth_available=str(fill['depth_available'])),decision_id,now)
-            event(s,'Ace',f'Paper {fill["status"]} SELL {c}; net P/L ${pnl:.2f}.',now)
+    # Daily signal check, only on a complete feed so every coin is judged on the same hour.
+    if s['signal_day']!=s['day'] and len(quotes)==len(COINS):
+        signals={c:trend_signal(s['bars'].get(c,[]),now) for c in COINS}
+        s['signal_day']=s['day']
+        s['signals']={c:{k:(str(v) if isinstance(v,D) else v) for k,v in sig.items()} for c,sig in signals.items()}
+        ranked=sorted((c for c in COINS if signals[c]['qualifies']),key=lambda c:signals[c]['momentum'],reverse=True)
+        # Keep holdings that still pass (no churn just because another coin ranks higher); fill free slots by rank.
+        keep=[c for c in s['positions'] if signals[c]['qualifies'] or signals[c]['reason']=='insufficient history']  # never sell on missing history
+        s['targets']=keep+[c for c in ranked if c not in keep][:max(0,limits.max_positions-len(keep))]
+        for c in COINS:
+            sig=signals[c]
+            if 'momentum' in sig:
+                event(s,'Newton',f'{c}: 28-day return {sig["momentum"]:.2%}, {sig["sma_gap"]:+.2%} vs 50-day average ({sig["reason"]}).',now)
+        event(s,'Sage',f'Daily trend check: targets {", ".join(s["targets"]) or "none (hold cash)"}. Experimental rule; not a validated edge.',now)
+    # Exits: emergency stop on any tick, and coins that left today's targets.
+    for c,p in list(s['positions'].items()):
+        if c not in quotes: continue  # never sell on a cached quote
+        ret=sell_value(D(p['qty']),D(quotes[c]['bid']),config)/D(p['cost'])-1
+        if ret<=EMERGENCY_STOP:
+            if c in s['targets']: s['targets'].remove(c)  # no re-entry until the next daily check
+            _sell(s,c,quotes[c],'emergency stop',ret,now,config)
+        elif c not in s['targets']:
+            _sell(s,c,quotes[c],'trend exit',ret,now,config)
+    # Entries: today's targets not yet held, each through Guardian's deterministic gate.
     value=equity(s,config)
-    candidates=[]
-    for c,q in quotes.items():
-        h=s['history'][c]
-        if len(h)<12 or c in s['positions']: continue
-        momentum=D(h[-1])/D(h[-12])-1
-        spread=D(q['ask'])/D(q['bid'])-1
-        candidates.append((momentum,c,spread))
-    if not candidates:
-        event(s,'Sage','Collecting observations or monitoring open positions.',now)
-        decision_id=record(s,'decision',dict(tick=s['tick'],outcome='ABSTAIN',reason='no eligible entry candidate'),now=now)
-        s['_journal'][-1]['decision_id']=decision_id
-    else:
-        momentum,c,spread=max(candidates)
-        event(s,'Newton',f'{c}: 12-sample momentum {momentum:.2%}; spread {spread:.2%}. No calibrated win probability yet.',now)
-        event(s,'Sage','Experimental momentum rule; not a validated statistical edge.',now)
-        halted=value<=D(s['day_start'])*D('.98') or value<=D(s['peak'])*D('.90')
-        reason=None
-        if s['paused']: reason='operator paused entries'
-        elif halted: reason='loss or drawdown threshold'
-        elif len(quotes)!=len(COINS): reason='incomplete feed'
-        elif len(s['positions'])>=3: reason='position limit'
-        elif momentum<D('.008') or spread>D('.003'): reason='signal or spread filter'
-        budget=min(value*D('.10'),D(s['cash']))
-        if budget<D('5'): reason='virtual order below $5'
-        fill=None if reason else buy_fill(quotes[c],budget,config)
-        if fill is not None and not fill['filled']: reason=fill['reason']
-        decision_id=record(s,'decision',dict(tick=s['tick'],coin=c,outcome='ABSTAIN' if reason else 'BUY',reason=reason or 'entry rule passed',momentum=str(momentum),spread=str(spread),equity=str(value)),now=now)
-        s['_journal'][-1]['decision_id']=decision_id
-        if reason: event(s,'Guardian',f'No entry: {reason}.',now)
+    wanted=[c for c in s['targets'] if c not in s['positions']]
+    if not wanted:
+        if s['signal_day']!=s['day']: reason='daily check waiting for a complete feed'
+        elif s['targets']: reason='trend targets held'
+        else: reason='collecting price history' if any(v.get('reason')=='insufficient history' for v in s.get('signals',{}).values()) else 'no coin passes the trend rule; holding cash'
+        event(s,'Sage',f'{reason[0].upper()+reason[1:]}. Next signal check after 00:00 UTC.',now)
+        _decide(s,dict(outcome='ABSTAIN',reason=reason),now)
+    for c in wanted:
+        sig=s.get('signals',{}).get(c,{})
+        payload=dict(coin=c,momentum=sig.get('momentum','0'),sma_gap=sig.get('sma_gap','0'),signal='28-day return and 50-day average')
+        if c not in quotes:
+            reason='incomplete feed'; spread=D(0)
         else:
-            order_id=record(s,'order',dict(tick=s['tick'],coin=c,side='BUY',notional=str(budget),order_type='simulated market'),decision_id,now)
-            cost=-fill['cash_change']; s['cash']=str(D(s['cash'])-cost); s['positions'][c]=dict(qty=str(fill['quantity']),cost=str(cost),tick=s['tick'])
-            s['trades']=(s['trades']+[dict(time=stamp(now),coin=c,side='BUY',status=fill['status'],qty=str(fill['quantity']),value=str(cost),pnl=None)])[-500:]
-            record(s,'fill',dict(tick=s['tick'],order_id=order_id,coin=c,side='BUY',status=fill['status'],requested_quantity=str(fill['requested_quantity']),quantity=str(fill['quantity']),price=str(fill['price']),gross=str(fill['gross']),fee=str(fill['fee']),net_value=str(cost),pnl=None,fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),depth_available=str(fill['depth_available'])),decision_id,now)
-            event(s,'Guardian',f'Paper entry permitted: ${cost:.2f} filled; experimental only.',now)
-            event(s,'Ace',f'Paper {fill["status"]} BUY {c}; ${cost:.2f} including modeled costs.',now)
+            spread=D(quotes[c]['ask'])/D(quotes[c]['bid'])-1
+            budget,reason=entry_check(value,D(s['cash']),D(s['peak']),D(s['day_start']),len(s['positions']),s['entries_today'],quotes[c],len(quotes)==len(COINS),s['paused'],limits)
+        fill=None
+        if not reason:
+            fill=buy_fill(quotes[c],budget,config)
+            if not fill['filled']: reason=fill['reason']
+        decision_id=_decide(s,dict(payload,outcome='ABSTAIN' if reason else 'BUY',reason=reason or 'trend rule passed',spread=str(spread),equity=str(value)),now)
+        if reason: event(s,'Guardian',f'No entry for {c}: {reason}.',now); continue
+        order_id=record(s,'order',dict(tick=s['tick'],coin=c,side='BUY',notional=str(budget),order_type='simulated market'),decision_id,now)
+        cost=-fill['cash_change']; s['cash']=str(D(s['cash'])-cost); s['positions'][c]=dict(qty=str(fill['quantity']),cost=str(cost),tick=s['tick'])
+        s['entries_today']+=1
+        s['trades']=(s['trades']+[dict(time=stamp(now),coin=c,side='BUY',status=fill['status'],qty=str(fill['quantity']),value=str(cost),pnl=None)])[-500:]
+        record(s,'fill',dict(tick=s['tick'],order_id=order_id,coin=c,side='BUY',status=fill['status'],requested_quantity=str(fill['requested_quantity']),quantity=str(fill['quantity']),price=str(fill['price']),gross=str(fill['gross']),fee=str(fill['fee']),net_value=str(cost),pnl=None,fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),depth_available=str(fill['depth_available'])),decision_id,now)
+        event(s,'Guardian',f'Paper entry permitted for {c}: ${cost:.2f} filled; experimental only.',now)
+        event(s,'Ace',f'Paper {fill["status"]} BUY {c}; ${cost:.2f} including modeled costs.',now)
+        value=equity(s,config)
     s['equity']=str(equity(s,config)); s['peak']=str(max(D(s['peak']),D(s['equity'])))
     event(s,'Architect','Ledger marked at estimated liquidation value; stale positions are flagged in UI.',now)
     event(s,'Penny',f'Virtual equity ${D(s["equity"]):.2f}; cash ${D(s["cash"]):.2f}.',now)
