@@ -52,6 +52,20 @@ class HygieneTests(unittest.TestCase):
             found = sorted({hex(ord(c)) for c in text if ord(c) in hidden})
             self.assertEqual(found, [], f"{path.relative_to(ROOT)} contains {found}")
 
+    def test_image_contains_every_local_module_the_app_imports(self):
+        import ast
+        copy = next(l for l in (ROOT / "Dockerfile").read_text().splitlines() if l.startswith("COPY") and "app.py" in l)
+        shipped = {w for w in copy.split()[1:-1]}
+        local = {p.name for p in ROOT.glob("*.py")}
+        for name in shipped:
+            tree = ast.parse((ROOT / name).read_text())
+            for node in ast.walk(tree):
+                mods = [a.name for a in node.names] if isinstance(node, ast.Import) else \
+                       [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
+                for mod in mods:
+                    if f"{mod.split('.')[0]}.py" in local:
+                        self.assertIn(f"{mod.split('.')[0]}.py", shipped, f"{name} imports {mod}, missing from Dockerfile")
+
     def test_compose_stays_loopback_and_unprivileged(self):
         compose = (ROOT / "compose.yaml").read_text()
         self.assertIn('"127.0.0.1:8080:8080"', compose)

@@ -38,6 +38,11 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(buy_fill(market(min_notional="20"), D("10"))["reason"], "fill is below product minimum")
         self.assertIn("not enabled", sell_fill(market(trading_enabled=False), D("1"))["reason"])
 
+    def test_thin_depth_buy_below_minimum_is_rejected_not_dust(self):
+        fill = buy_fill(market(ask_size="0.002", min_notional="1"), D("10"))  # depth worth ~$0.20
+        self.assertFalse(fill["filled"])
+        self.assertEqual(fill["reason"], "fill is below product minimum")
+
     def test_sell_uses_observed_bid_depth(self):
         fill = sell_fill(market(bid_size="0.125"), D("1"))
         self.assertEqual(fill["status"], "PARTIAL")

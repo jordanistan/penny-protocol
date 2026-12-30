@@ -55,7 +55,8 @@ Docker's managed virtual machine; you do not have to install a Linux OS yourself
 Open [**http://localhost:8080**](http://localhost:8080).
 
 Start with $100 in virtual money. The game polls public market data every 30
-seconds; allow about six minutes of observations before a potential entry.
+seconds and checks its trend rule once a day, so entries are rare and the
+office can hold cash for weeks.
 No real transactions occur. If market data is unavailable, the engine waits
 rather than inventing prices. Optional model commentary requires a separately
 configured local model; the game runs without one.
@@ -141,7 +142,13 @@ Never run two processes against the same ledger.
 
 ## Experimental strategy, not financial advice
 
-A 12-sample momentum threshold of 0.8%, maximum quoted spread 0.3%, 10% of equity per position (minimum $5), maximum three concurrent positions. The default model charges 0.6% fee and 0.1% adverse slippage per side in addition to the quoted spread; these are conservative illustrative inputs, not actual Coinbase account pricing. Set `PENNY_FEE_RATE`, `PENNY_SLIPPAGE_RATE`, and `PENNY_MAX_QUOTE_AGE` to explicit paper-simulation assumptions if needed. It attempts exits at +3% or -2.5% net liquidation return, or 60 engine cycles. Stops are not guaranteed. Entry halts on incomplete data, stale quotes, unavailable product rules, 2% UTC-day loss or 10% peak-to-current equity drawdown. Current positions can still lose money during a halt.
+**Slow trend rule** (owner decision 2026-12-30, [decision 0006](docs/decisions/0006-slow-trend-rule.md)). Once per UTC day, on hourly closes, the office holds up to three coins whose 28-day return is positive **and** whose price is above its 50-day average, ranked by 28-day return. A holding is sold at the next daily check once it fails either condition, or on any cycle if its net liquidation return reaches −15% (emergency stop). When nothing qualifies, it holds cash. Expect a few trades a month, and long stretches with none.
+
+On startup the engine loads up to 52 days of public hourly candles (`candles.py`, fixed Coinbase Exchange host, no credentials) so it does not wait 50 days to act; afterwards live bid/ask mids extend the history. Candle closes are last-trade prices, so seeded and live bars differ slightly. Missing hours are never filled in: a coin without at least 90% of its 50-day window is not traded, and a held coin is never sold because history is missing.
+
+Guardian (`guardian.entry_check`) still gates every entry: 10% of equity per position (minimum $5), three positions, 0.3% maximum spread, 10 entries a day, complete fresh feed, and halts at a 2% UTC-day loss or 10% drawdown from peak. **The drawdown halt latches:** it pauses new entries until you press *Resume entries*, which counts as your review and measures drawdown from current equity again. Exits keep running during any halt, and positions can still lose money. The default model charges 0.6% fee and 0.1% adverse slippage per side on top of the quoted spread; these are conservative illustrative inputs, not your actual Coinbase pricing (`PENNY_FEE_RATE`, `PENNY_SLIPPAGE_RATE`, `PENNY_MAX_QUOTE_AGE`).
+
+Historical study (2 years of public hourly candles, `tools/trend_backtest.py`): at 10% sizing this rule returned +5.9% in the 2025 development year and −7.7% in the 2026 holdout year, when BTC buy-and-hold returned +3.2% and −46.2%. It lost money in the holdout year and **did not beat cash**. This is a historical simulation, not a forecast.
 
 Paper fills use observed best bid/ask size only, round prices and quantities conservatively to public product increments, enforce the public minimum notional, and leave unfilled quantity open as a partial fill. They do not assume unobserved deeper liquidity. Displayed equity still marks a whole position at the best bid with modeled costs and is therefore an estimate, not a guaranteed liquidation value. Tax and latency modeling remain out of scope. The wallet compounds by using current equity for sizing, not by forcing daily returns. No validated odds or claimed profitable edge.
 

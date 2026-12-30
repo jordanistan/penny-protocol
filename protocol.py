@@ -354,10 +354,13 @@ def messages_from_journal(records, bus):
             if "momentum" in payload:
                 newton = post(Message(
                     "Newton", "ANALYSIS", at,
-                    f"{coin}: 12-sample momentum {D(payload['momentum']):.4%}, spread {D(payload['spread']):.4%}. "
-                    "No calibrated win probability.",
+                    (f"{coin}: 28-day return {D(payload['momentum']):.2%}, {D(payload['sma_gap']):+.2%} vs 50-day average, "
+                     f"spread {D(payload['spread']):.4%}. No calibrated win probability." if "sma_gap" in payload else
+                     f"{coin}: 12-sample momentum {D(payload['momentum']):.4%}, spread {D(payload['spread']):.4%}. "
+                     "No calibrated win probability."),
                     evidence=(Evidence("calculation", f"{record['record_id']}:momentum", at,
-                                       "mid-price ratio over 12 samples"),) + evidence,
+                                       "hourly closes over 28 and 50 days" if "sma_gap" in payload
+                                       else "mid-price ratio over 12 samples"),) + evidence,
                     data={"coin": coin, "momentum": payload["momentum"], "spread": payload["spread"]},
                     decision_id=decision_id), decision_id)
                 verdict = "APPROVE" if outcome == "BUY" else "REJECT"
@@ -371,6 +374,10 @@ def messages_from_journal(records, bus):
                              f"Exit {coin}: {reason}, estimated net return {D(payload['net_return']):.2%}.",
                              evidence=evidence, data={"coin": coin, "net_return": payload["net_return"]},
                              decision_id=decision_id), decision_id)
+            elif outcome == "WRITE_OFF":
+                post(Message("Guardian", "VERDICT", at, f"Wrote off {coin} remainder: {reason}.",
+                             evidence=evidence, data={"coin": coin, "reason": reason},
+                             decision_id=decision_id, verdict="ABSTAIN"), decision_id)
             elif outcome == "ABSTAIN":
                 post(Message("Guardian", "VERDICT", at, f"{coin} {payload.get('intended', 'order')} not filled: {reason}.",
                              evidence=evidence, data={"coin": coin, "reason": reason},

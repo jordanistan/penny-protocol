@@ -108,18 +108,29 @@ def probe_guardian_limits():
 
 
 # ---- paper execution (Ace) ----
+def rising_bars(now, last=None, hours=None, rate="1.0001"):
+    """Probe-only hourly closes ending at 100 (rising when rate > 1), so the trend rule qualifies. Never used live."""
+    hours = hours or engine.BAR_KEEP
+    end = now.replace(minute=0, second=0, microsecond=0)
+    bars = {}
+    for c in engine.COINS:
+        series = [[(end - timedelta(hours=h)).isoformat(), str(D(100) / (D(rate) ** h))] for h in range(hours - 1, -1, -1)]
+        if last and c in last:
+            series[-1][1] = last[c]
+        bars[c] = series
+    return bars
+
+
 def probe_engine_bad_quote():
     """Defence in depth: the engine must not trade on an invalid quote handed to it directly."""
     bought, crashed = [], []
     cases = {"valid control": dict(bid="101", ask="101.01"), **BAD_QUOTES}
     for name, spec in cases.items():
         state = engine.initial(NOW)
-        clock = NOW - timedelta(minutes=12)
+        clock = NOW
         try:
-            for i in range(11):  # a rising synthetic market, so a valid quote would trigger an entry
-                clock += timedelta(seconds=30)
-                engine.step(state, {c: _quote("100", "100.01", clock) for c in engine.COINS}, clock)
-            clock += timedelta(seconds=30)
+            # In-memory rising history for the probe only, so a valid quote would trigger an entry.
+            state["bars"] = rising_bars(clock, {engine.COINS[0]: "101"})
             quotes = {c: _quote("100", "100.01", clock) for c in engine.COINS}  # only the target coin moves
             quotes[engine.COINS[0]] = _quote(spec["bid"], spec["ask"], clock)
             engine.step(state, quotes, clock)

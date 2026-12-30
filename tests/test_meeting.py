@@ -56,6 +56,13 @@ class RollCallTests(unittest.TestCase):
         self.assertEqual(len(wanted["Architect"]), 2)
         self.assertIn("2 of 5", rows[0][2])
 
+    def test_drawdown_halt_asks_the_owner_to_review(self):
+        state = initial()
+        state.update(paused=True, risk_review="drawdown 10.5% from peak $112.00")
+        rows = meeting.roll_call(state, context(), DEFAULT_LIMITS)
+        self.assertIn("drawdown halt", rows[4][2])
+        self.assertIn("resume entries", needs(rows)["Guardian"][0])
+
     def test_failing_research_source_is_named(self):
         rows = meeting.roll_call(initial(), context(research={"fed": {"failures": 2}}), DEFAULT_LIMITS)
         self.assertIn("fed", rows[1][2])

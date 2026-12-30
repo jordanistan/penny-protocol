@@ -6,7 +6,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
-from engine import COINS, initial, step, event
+from engine import COINS, initial, step, event, needs_history
+import candles
 from execution import ExecutionConfig
 from marketdata import attach_rules, parse_book, parse_product
 import competition as comp_mod
@@ -205,11 +206,26 @@ class StorageHealth:
     def status(self):
         with self._lock: return {'ok':self._error is None,'error':self._error,'since':self._since,'failed_attempts':self._failures}
 STORAGE=StorageHealth()
+SEED_RETRY=300
+def fetch_history(now, pool, fetcher=None):
+    # Network outside the state lock; a failed product is simply absent and retried later.
+    fetcher=fetcher or candles.fetch_hourly
+    def one(c):
+        try: return c,fetcher(c,now)
+        except Exception as exc: logging.warning('%s history: %s',c,exc); return c,None
+    return {c:v for c,v in pool.map(one,COINS) if v is not None}
+def apply_history(s, fetched, now):
+    return candles.seed(s,now,fetcher=lambda c,_now: fetched[c])
 def worker():
-    rules={}; cycles=0; feed_seen=None
+    rules={}; cycles=0; feed_seen=None; last_seed=None; need_history=True
     with ThreadPoolExecutor(max_workers=5) as pool:
         while True:
             try:
+                # Decided from the company's own state, so a new company or a long outage reloads history too.
+                if need_history and (last_seed is None or time.monotonic()-last_seed>=SEED_RETRY):
+                    last_seed=time.monotonic(); fetched=fetch_history(datetime.now(timezone.utc),pool)
+                    if fetched:
+                        with LOCK: s=load(); apply_history(s,fetched,datetime.now(timezone.utc)); save(s)
                 if len(rules)<len(COINS) or cycles%120==0:
                     rules={c:r for c,r in pool.map(fetch_rule,COINS) if r is not None}
                 quotes=attach_rules(FEED.latest(),rules)
@@ -218,7 +234,7 @@ def worker():
                     quotes=attach_rules({c:q for c,q in pool.map(fetch,COINS) if q is not None},rules)
                     source='Coinbase public REST fallback'
                 with LOCK:
-                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); earned=s.pop('_milestones',[]); meet=meeting_due(s,now); save(s); STORAGE.ok(); publish(records); announce(records,earned)
+                    s=load(); s['source']=source; s['feed_health']=FEED.health(); now=datetime.now(timezone.utc); records=cycle(s,quotes,now); need_history=needs_history(s,now); earned=s.pop('_milestones',[]); meet=meeting_due(s,now); save(s); STORAGE.ok(); publish(records); announce(records,earned)
                     feed_seen=scout_watch(feed_seen,source,len(comp_mod.fresh_quotes(quotes,now,CONFIG)),len(COINS),now)
                     if cycles%REDTEAM_EVERY==0: security_sweep(now)
                     if meet: daily_report(s,now,staff_meeting(s,now,reason='daily'))
@@ -226,6 +242,13 @@ def worker():
             except Exception: logging.exception('worker cycle failed')
             cycles+=1
             time.sleep(INTERVAL)
+def set_paused(s, paused):
+    # Resuming after a drawdown halt is the owner's review: the peak resets to current equity so entries can restart.
+    s['paused']=paused
+    if not paused and s.get('risk_review'):
+        event(s,'Guardian',f"Owner reviewed the drawdown halt ({s.pop('risk_review')}); drawdown now measured from ${D(s['equity']):.2f}.")
+        s['peak']=s['equity']
+    event(s,'Penny','Operator '+('paused new entries.' if paused else 'resumed new entries.'))
 CONFIRMATIONS={'/api/resume-trading':'RESUME','/api/new-company':'NEW COMPANY'}
 def control(path, body, db=None, bus=None):
     # Operator safety controls. Destructive or risk-raising actions need a typed confirmation phrase.
@@ -305,7 +328,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(b'Forbidden','text/plain',403); return
         if self.path in ('/api/pause','/api/resume'):
             with LOCK:
-                s=load(); s['paused']=self.path.endswith('pause'); event(s,'Penny','Operator '+('paused new entries.' if s['paused'] else 'resumed new entries.')); save(s)
+                s=load(); set_paused(s,self.path.endswith('pause')); save(s)
             self.send(b'{"ok":true}'); return
         if self.path not in CONFIRMATIONS and self.path not in ('/api/halt','/api/staff-meeting','/api/daily-report'): self.send(b'Not found','text/plain',404); return
         length=self.headers.get('Content-Length','0')

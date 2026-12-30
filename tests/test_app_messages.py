@@ -13,6 +13,7 @@ import app  # noqa: E402
 from engine import COINS, initial, stamp, step  # noqa: E402
 from protocol import MessageBus  # noqa: E402
 from storage import load, save  # noqa: E402
+from redteam import rising_bars  # noqa: E402
 
 
 def tearDownModule():
@@ -26,6 +27,13 @@ def quotes(price):
                     trading_enabled=True, time=stamp()) for c in COINS}
 
 
+def warmed(state):
+    # Synthetic rising hourly history so the trend rule has something to act on; not real market data.
+    from datetime import datetime, timezone
+    state["bars"] = rising_bars(datetime.now(timezone.utc))
+    return state
+
+
 class AppMessageTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -36,7 +44,7 @@ class AppMessageTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_cycles(self):
-        state = load(self.db, initial)
+        state = warmed(load(self.db, initial))
         for price in ["100"] * 11 + ["101"]:
             step(state, quotes(price))
             records = list(state["_journal"])
@@ -115,14 +123,14 @@ class AppMessageTests(unittest.TestCase):
                 self.submitted.append((agent, self_bus.thread(message_id)[-1]["verdict"]))
         self_bus = self.bus
         model = Model()
-        state = load(self.db, initial)
+        state = warmed(load(self.db, initial))
         reviews = ReviewScheduler()
         for price in ["100"] * 11 + ["101"]:
             step(state, quotes(price))
             records = list(state["_journal"])
             save(self.db, state)
             app.publish(records, self.bus, model=model, reviews=reviews)
-        self.assertEqual(model.submitted, [("Newton", "APPROVE")])
+        self.assertEqual(model.submitted, [("Newton", "APPROVE")] * 3)  # one review per approved entry
 
     def test_invalid_model_configuration_disables_model(self):
         self.assertIsNone(app.configure_model(None, "m"))
@@ -131,7 +139,7 @@ class AppMessageTests(unittest.TestCase):
 
     def test_sandboxes_run_isolated_from_main_wallet_and_report(self):
         from datetime import datetime, timezone
-        state = load(self.db, initial)
+        state = warmed(load(self.db, initial))
         old = app.REPORT_EVERY
         app.REPORT_EVERY = 12
         try:
@@ -148,7 +156,7 @@ class AppMessageTests(unittest.TestCase):
         api = app.competition_api(reloaded)
         self.assertEqual(len(api["leaderboard"]), 8)
         self.assertTrue(all(not r["eligible"] for r in api["promotion"]))
-        self.assertEqual(len(state["positions"]), 1)  # main engine unaffected by sandbox entries
+        self.assertEqual(len(state["positions"]), 3)  # main engine unaffected by sandbox entries
         report = self.bus.history(sender="Architect")
         self.assertEqual(len(report), 1)
         self.assertIn("not evidence of an edge", report[0]["summary"])
@@ -157,7 +165,7 @@ class AppMessageTests(unittest.TestCase):
         from datetime import datetime, timezone
         code, _ = app.control("/api/halt", {}, self.db, self.bus)
         self.assertEqual(code, 200)
-        state = load(self.db, initial)
+        state = warmed(load(self.db, initial))
         for price in ["100"] * 11 + ["101"]:
             observed = quotes(price)
             self.assertEqual(app.cycle(state, observed, datetime.now(timezone.utc), self.bus), [])
@@ -167,6 +175,44 @@ class AppMessageTests(unittest.TestCase):
         self.assertEqual(app.control("/api/resume-trading", {"confirm": "yes"}, self.db, self.bus)[0], 400)
         self.assertEqual(app.control("/api/resume-trading", {"confirm": "RESUME"}, self.db, self.bus)[0], 200)
         self.assertFalse(load(self.db, initial)["halted"])
+
+    def test_resume_after_drawdown_halt_resets_peak_so_entries_restart(self):
+        from datetime import datetime, timezone
+        state = warmed(load(self.db, initial))
+        state["peak"] = "120"
+        observed = quotes("100")
+        now = datetime.now(timezone.utc)
+        step(state, observed, now)
+        self.assertTrue(state["paused"])
+        self.assertFalse(state["positions"])
+        app.set_paused(state, True)
+        self.assertIn("risk_review", state)  # pausing again is not a review
+        app.set_paused(state, False)
+        self.assertNotIn("risk_review", state)
+        self.assertEqual(state["peak"], state["equity"])
+        state["signal_day"] = None
+        observed = quotes("100")
+        step(state, observed, datetime.now(timezone.utc))
+        self.assertEqual(len(state["positions"]), 3)
+
+    def test_history_fetch_skips_failed_products_and_merges_the_rest(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
+        hour = now.replace(minute=0, second=0, microsecond=0).isoformat()
+
+        def fetcher(coin, _now):
+            if coin == "ETH-USD":
+                raise OSError("timeout")
+            return [(hour, "100")]
+        with ThreadPoolExecutor(max_workers=2) as pool, self.assertLogs(level="WARNING"):
+            fetched = app.fetch_history(now, pool, fetcher)
+        self.assertNotIn("ETH-USD", fetched)
+        state = initial(now)
+        with self.assertLogs(level="WARNING"):  # the missing product is logged, not invented
+            seeded = app.apply_history(state, fetched, now)
+        self.assertEqual(len(seeded), 4)
+        self.assertNotIn("ETH-USD", state["bars"])
 
     def test_new_company_requires_confirmation_and_archives(self):
         self.run_cycles()
@@ -184,7 +230,7 @@ class AppMessageTests(unittest.TestCase):
 
     def test_cycle_tracks_progress_and_announces_milestones(self):
         from datetime import datetime, timezone
-        state = load(self.db, initial)
+        state = warmed(load(self.db, initial))
         for price in ["100"] * 11 + ["101"]:
             observed = quotes(price)
             records = app.cycle(state, observed, datetime.now(timezone.utc), self.bus)

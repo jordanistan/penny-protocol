@@ -119,28 +119,28 @@ class OutageIntegrationTests(unittest.TestCase):
     def replay(self, data):
         from replay import run_replay
         records = []
-        state = run_replay(iter(data), record_sink=records.extend)
+        from redteam import rising_bars
+        state = run_replay(iter(data), record_sink=records.extend, bars=rising_bars(START))
         return state, records
 
     def test_signal_during_partial_outage_is_not_traded(self):
-        data = frames(12, price=lambda i: "101" if i == 11 else "100")
+        data = frames(12)
         _, baseline = self.replay(data)
         self.assertTrue(any(r["kind"] == "fill" for r in baseline))
-        outage = data[:11] + [ReplayFrame(data[11].time, {c: q for c, q in data[11].quotes.items()
-                                                          if c != "ETH-USD"}, data[11].sources)]
+        outage = [ReplayFrame(f.time, {c: q for c, q in f.quotes.items() if c != "ETH-USD"}, f.sources) for f in data]
         state, records = self.replay(outage)
         self.assertFalse(any(r["kind"] == "fill" for r in records))
         self.assertEqual(state["positions"], {})
-        self.assertIn("incomplete feed", [r["payload"].get("reason") for r in records if r["kind"] == "decision"])
+        self.assertIn("daily check waiting for a complete feed",
+                      [r["payload"].get("reason") for r in records if r["kind"] == "decision"])
 
     def test_total_outage_abstains_and_recovery_resumes(self):
-        data = frames(14, price=lambda i: "101" if i >= 12 else "100")
-        gap = data[:5] + [ReplayFrame(f.time, {}, f.sources) for f in data[5:7]] + data[7:]
+        data = frames(14)
+        gap = [ReplayFrame(f.time, {}, f.sources) for f in data[:2]] + data[2:]
         state, records = self.replay(gap)
         reasons = [r["payload"].get("reason") for r in records if r["kind"] == "decision"]
         self.assertEqual(reasons.count("feed unavailable"), 2)
         self.assertTrue(state["positions"], "entries resume once complete data returns")
-
 
 if __name__ == "__main__":
     unittest.main()
