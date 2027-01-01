@@ -1,0 +1,8 @@
+# OLD code 03b14d7 (45 s live public feed)
+{'subscriptions:dropped': 1, 'ticker:accepted': 19, 'heartbeat:accepted': 220, 'ticker:dropped': 17, 'heartbeat:dropped': 5}
+dropped ticker examples (product, ticker seq, previous seq): [('ETH-USD', 107797480849, 107797481784), ('BTC-USD', 143121618768, 143121618810), ('SOL-USD', 35002787056, 35002787219)]
+gaps 230
+# FIXED working tree (same 45 s window)
+{'ticker:accepted': 36, 'subscriptions:dropped': 1, 'heartbeat:accepted': 220, 'heartbeat:dropped': 5}
+dropped ticker examples (product, ticker seq, previous seq): []
+gaps 242

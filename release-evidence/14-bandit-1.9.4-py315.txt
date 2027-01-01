@@ -1,0 +1,17 @@
+[manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: validated is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: endpoint is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: DOCTYPE is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: ENTITY is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: rejected is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: above is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: size is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: capped is not a test name or id, ignoring
+bandit_exit=0
+errors 0 loc 3490 results 4
+canary_exit=0

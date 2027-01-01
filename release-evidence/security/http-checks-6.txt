@@ -1,0 +1,4 @@
+### /api/pause then /api/resume: no body, no confirmation phrase (risk_review was None, state restored)
+{"ok":true} /api/pause [200]
+{"ok":true} /api/resume [200]
+paused now: False

@@ -1,0 +1,3 @@
+bandit_1.9.4 guard_exit=0
+bandit_1.8.6 guard_exit=1
+Bandit could not scan: [{'filename': './app.py', 'reason': 'exception while scanning file'}, {'filena

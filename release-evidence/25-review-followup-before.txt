@@ -1,0 +1,8 @@
+ERROR:root:storage unavailable; simulation paused until it recovers: [Errno 104] Connection reset by peer
+FAIL: test_glob_characters_in_db_name_do_not_defeat_uniqueness
+FAIL: test_client_disconnect_during_post_is_not_a_storage_failure
+FAIL: test_probe_detects_a_missing_origin_check_on_any_port
+FAIL: test_product_rules_reject_absurd_increments
+Ran 25 tests in 5.308s
+FAILED (failures=4)
+SEC-8 guard commented out -> FAILED (failures=1)

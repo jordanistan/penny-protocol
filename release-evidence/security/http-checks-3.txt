@@ -1,0 +1,21 @@
+### status codes for header limits
+120 headers [431]
+70KB header [431]
+### Unicode-digit limit: U+00B2 SUPERSCRIPT TWO passes isdigit() but int() raises
+True ### container log after the request (traceback server-side only)
+--
+172.17.0.1 - - [01/Jan/2027 16:19:55] "GET /api/messages?limit=0 HTTP/1.1" 400 -
+----------------------------------------
+Exception occurred during processing of request from ('172.17.0.1', 51846)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.15/socketserver.py", line 694, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/socketserver.py", line 359, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/socketserver.py", line 763, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.15/http/server.py", line 474, in handle
+    self.handle_one_request()

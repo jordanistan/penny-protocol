@@ -1,0 +1,4 @@
+FAIL: test_state_omits_hourly_bars_the_browser_never_reads (tests.test_app_storage.HandlerTests.test_state_omits_hourly_bars_the_browser_never_reads)
+AssertionError: 'bars' unexpectedly found in ['agents', 'bars', 'cash', 'curve', 'day', 'day_start', 'entries_today', 'equity', 'events', 'history', 'ledger_seq', 'paused', 'peak', 'positions', 'quotes', 'signal_day', 'source', 'status', 'targets', 'tick', 'trades', 'storage']
+Ran 5 tests in 1.524s
+FAILED (failures=1)

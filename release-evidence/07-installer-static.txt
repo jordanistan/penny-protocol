@@ -1,0 +1,10 @@
+# bash -n install.sh
+OK
+# shellcheck
+shellcheck not found
+shellcheck not installed
+# pwsh parse
+pwsh not found
+pwsh not installed
+# compose config
+OK

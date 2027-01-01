@@ -1,0 +1,106 @@
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: allowlisted is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: product is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+[tester]	ERROR	Bandit internal error running: start_process_with_partial_path on file ./app.py at line 27: module 'ast' has no attribute 'Num'Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/tester.py", line 51, in run_tests
+    result = test(context, test._config)
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/plugins/injection_shell.py", line 678, in start_process_with_partial_path
+    if config and len(context.call_args):
+                      ^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/context.py", line 51, in call_args
+    args.append(self._get_literal_value(arg))
+                ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/context.py", line 181, in _get_literal_value
+    if isinstance(literal, ast.Num):
+                           ^^^^^^^
+AttributeError: module 'ast' has no attribute 'Num'
+
+[tester]	ERROR	Bandit internal error running: start_process_with_partial_path on file ./app.py at line 28: module 'ast' has no attribute 'Num'Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/tester.py", line 51, in run_tests
+    result = test(context, test._config)
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/plugins/injection_shell.py", line 678, in start_process_with_partial_path
+    if config and len(context.call_args):
+                      ^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/context.py", line 51, in call_args
+    args.append(self._get_literal_value(arg))
+                ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/context.py", line 181, in _get_literal_value
+    if isinstance(literal, ast.Num):
+                           ^^^^^^^
+AttributeError: module 'ast' has no attribute 'Num'
+
+[tester]	ERROR	Bandit internal error running: start_process_with_partial_path on file ./app.py at line 28: module 'ast' has no attribute 'Num'Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/tester.py", line 51, in run_tests
+    result = test(context, test._config)
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/plugins/injection_shell.py", line 678, in start_process_with_partial_path
+    if config and len(context.call_args):
+                      ^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/context.py", line 51, in call_args
+    args.append(self._get_literal_value(arg))
+                ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/sec/venv/lib/python3.14/site-packages/bandit/core/context.py", line 181, in _get_literal_value
+    if isinstance(literal, ast.Num):
+                           ^^^^^^^
+AttributeError: module 'ast' has no attribute 'Num'
+
+[manager]	ERROR	Exception occurred when executing tests against ./app.py.
+[manager]	ERROR	Run "bandit --debug ./app.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./benchmarks.py.
+[manager]	ERROR	Run "bandit --debug ./benchmarks.py" to see the full traceback.
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+[manager]	ERROR	Exception occurred when executing tests against ./candles.py.
+[manager]	ERROR	Run "bandit --debug ./candles.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./competition.py.
+[manager]	ERROR	Run "bandit --debug ./competition.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./engine.py.
+[manager]	ERROR	Run "bandit --debug ./engine.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./execution.py.
+[manager]	ERROR	Run "bandit --debug ./execution.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./guardian.py.
+[manager]	ERROR	Run "bandit --debug ./guardian.py" to see the full traceback.
+[manager]	WARNING	Test in comment: validated is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: endpoint is not a test name or id, ignoring
+[manager]	ERROR	Exception occurred when executing tests against ./inference.py.
+[manager]	ERROR	Run "bandit --debug ./inference.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./marketdata.py.
+[manager]	ERROR	Run "bandit --debug ./marketdata.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./meeting.py.
+[manager]	ERROR	Run "bandit --debug ./meeting.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./metrics.py.
+[manager]	ERROR	Run "bandit --debug ./metrics.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./news.py.
+[manager]	ERROR	Run "bandit --debug ./news.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./progression.py.
+[manager]	ERROR	Run "bandit --debug ./progression.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./protocol.py.
+[manager]	ERROR	Run "bandit --debug ./protocol.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./redteam.py.
+[manager]	ERROR	Run "bandit --debug ./redteam.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./replay.py.
+[manager]	ERROR	Run "bandit --debug ./replay.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./reports.py.
+[manager]	ERROR	Run "bandit --debug ./reports.py" to see the full traceback.
+[manager]	WARNING	Test in comment: DOCTYPE is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: ENTITY is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: rejected is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: above is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: size is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: capped is not a test name or id, ignoring
+[manager]	ERROR	Exception occurred when executing tests against ./research.py.
+[manager]	ERROR	Run "bandit --debug ./research.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./storage.py.
+[manager]	ERROR	Run "bandit --debug ./storage.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./validation.py.
+[manager]	ERROR	Run "bandit --debug ./validation.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./websocket_feed.py.
+[manager]	ERROR	Run "bandit --debug ./websocket_feed.py" to see the full traceback.
+ci-flags exit=0
+ast.Num present on 3.15.3 False

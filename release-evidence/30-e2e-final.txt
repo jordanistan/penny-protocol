@@ -1,0 +1,31 @@
+PASS state 200
+PASS state omits bars (PERF-1)  [39702 bytes]
+PASS state under 40 KB (was ~270 KB)  [39702 bytes]
+PASS frame headers (SEC-2)
+PASS nosniff kept
+PASS paper wallet present  [cash=90.0000117978476 equity=99.8696725301280470]
+PASS storage ok
+PASS pause on remapped port
+PASS paused persisted
+PASS resume
+PASS halt on remapped port
+PASS halted persisted  [EMERGENCY STOP — no simulated orders]
+PASS release refuses wrong phrase
+PASS release with RESUME
+PASS halt cleared
+PASS staff meeting
+PASS daily report  [{'ok': True, 'report': '2027-01-01.md'}]
+PASS cross-site origin refused
+PASS missing origin refused
+PASS default 8080 origin refused when public port is 18080
+PASS DNS-rebinding host refused
+PASS unicode limit -> 400 (QA-8)
+PASS limit 999999 -> 400
+PASS unknown path -> 404
+PASS report traversal -> 404
+PASS unicode Content-Length gets a 4xx reply (QA-8)
+PASS not halted by malformed request
+PASS two resets -> two distinct ledger archives (QA-3)  [['penny-20270101T165806Z.sqlite3', 'penny-20270101T165806Z-2.sqlite3']]
+PASS state survives restart  [seq 0 -> 4]
+
+29/29 passed

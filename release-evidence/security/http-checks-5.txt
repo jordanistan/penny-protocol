@@ -1,0 +1,10 @@
+### GET with rebinding Host (evil.example:8080) - Host not checked on GET
+/api/state [200] 272738 bytes
+{"enabled": false} [200]
+{"enabled": true, "sources": {"fed": {"name": "Federal Reserve press releases", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "last_success": "2027-01-01T16:18:49.105845+00:00", "last_error": null, "failures": 0, "counts": {"entries": 20, "accepted": 2, "no_timestamp": 0, "future_date
+### CORS: response to cross-origin GET has no Access-Control-Allow-Origin (not readable cross-origin without rebinding)
+no ACAO header
+### Framing headers on / :
+NONE of X-Frame-Options / CSP / Referrer-Policy / COOP / CORP present
+### state before toggle
+{'paused': False, 'halted': None, 'risk_review': None, 'peak': '100', 'equity': '100'}

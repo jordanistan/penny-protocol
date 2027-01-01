@@ -1,0 +1,2 @@
+#fcfcfc on #00A800: 3.10:1  WCAG AA normal text (4.5:1): FAIL
+#fcfcfc on #6888FC: 3.14:1  WCAG AA normal text (4.5:1): FAIL

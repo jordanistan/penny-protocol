@@ -1,0 +1,1 @@
+      6 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 0}

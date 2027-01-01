@@ -366,3 +366,17 @@
   - History reload is now decided from the company's state (`needs_history`), not per process, so **New company** and long outages reload it. It retries every 5 min.
   - A daily check that ran before history arrived is retried hourly (`signal_incomplete`), instead of leaving the day with no targets.
   - 251 tests OK.
+
+## 2027-01-01 — Release rehearsal (Claude Code, branch `claude/release-rehearsal`)
+
+- **Scope:** release candidate `main` @ `03b14d7` (includes the Dependabot bump to `python:3.15-slim`). Independent QA, security and review agents; evidence and the full report are in `release-evidence/` and `RELEASE_READINESS.md`. The owner's running container on port 8080 and its ledger volume were not touched; all testing used port 18080 (and 18081/18090 briefly) with throwaway volumes.
+- **Baseline:** 252 tests OK on host Python 3.14.10. Inside the shipped 3.15.3 image: 244 OK, 6 skipped (no `node`), 2 errors only because the runtime image has no `git` (hygiene tests). CI on `main` green; Trivy 0 HIGH/CRITICAL on debian 13.8.
+- **Failures found:**
+  1. CI tested Python 3.13 while the image ships 3.15 (the Dependabot bump only touched the Dockerfile).
+  2. Bandit 1.8.6 cannot parse any file on Python ≥ 3.14 yet exits 0, so moving CI to 3.15 alone would have silently disabled SAST. Verified in the pinned 3.15 image; 1.9.4 scans all files and still catches a medium canary.
+  3. `/api/state` was ~270 KB, 255 KB of it the hourly bar history the UI never reads, polled every 2 s.
+  4. Live public feed: the old code dropped 17 of 36 `ticker_batch` updates in 45 s because heartbeats advanced the shared sequence; the fixed code dropped 0 of 36 in the same window.
+  5. Controls 403 on any host port but 8080; same-second New company overwrote an archive; 1 s host clock lag blocked all trading; absurd finite prices overflowed Decimal and aborted the cycle; Unicode digits (`²`) crashed handlers; stalled POST bodies held threads forever, and a socket timeout was misreported as a storage failure; the page could be framed; the model adapter honoured `http_proxy`.
+- **Assumptions:** 5 s future tolerance for quote timestamps (the parser already used −5 s); plausible price/size range 1e-12 to 1e12; a 30 s per-request socket timeout is ample for a loopback dashboard.
+- **Tests:** 22 new regression tests (`tests/test_rehearsal_defects.py`, plus one each in `test_app_storage.py` and `test_repo_hygiene.py`), all failing before the fix. After: **274 tests OK** on host 3.14.10; in the 3.15 image 266 OK with the same 6 skipped / 2 env-only errors. End-to-end script against the rebuilt container: 29/29.
+- **Not done / left for the owner:** see "Remaining limitations" and "Decisions requiring human approval" in `RELEASE_READINESS.md` (notably SEC-1, the one-click drawdown release, and SEC-3, unauthenticated GET reads via DNS rebinding).

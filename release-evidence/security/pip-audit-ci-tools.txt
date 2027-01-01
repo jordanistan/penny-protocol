@@ -1,0 +1,3 @@
+# pip-audit over CI-installed tools (runtime has zero third-party packages)
+No known vulnerabilities found
+exit=0

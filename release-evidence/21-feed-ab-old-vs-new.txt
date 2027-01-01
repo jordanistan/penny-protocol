@@ -1,0 +1,11 @@
+# OLD build (rc, commit 03b14d7)
+3 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 314}
+3 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 314}
+3 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 314}
+3 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 314}
+3 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 314}
+3 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 314}
+# NEW build (rc2)
+4 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 497}
+4 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 497}
+4 Coinbase public WebSocket {'active_heartbeats': 5, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 497}

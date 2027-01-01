@@ -1,0 +1,9 @@
+before: VmRSS: 54444 kB Threads: 9
+300 partial-header connections open: VmRSS: 60576 kB Threads: 309
+after 45s idle: 300/300 still held open by server (no read timeout); VmRSS: 61796 kB Threads: 309
+legit request still served in 0.036s (thread-per-connection, so not blocked yet)
+after close: VmRSS: 90012 kB Threads: 238
+VmRSS:	  100828 kB
+Threads:	9
+18997
+268435456

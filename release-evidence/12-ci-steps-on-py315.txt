@@ -1,0 +1,20 @@
+[manager]	ERROR	Exception occurred when executing tests against ./replay.py.
+[manager]	ERROR	Run "bandit --debug ./replay.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./reports.py.
+[manager]	ERROR	Run "bandit --debug ./reports.py" to see the full traceback.
+[manager]	WARNING	Test in comment: DOCTYPE is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: ENTITY is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: rejected is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: above is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: size is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: capped is not a test name or id, ignoring
+[manager]	ERROR	Exception occurred when executing tests against ./research.py.
+[manager]	ERROR	Run "bandit --debug ./research.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./storage.py.
+[manager]	ERROR	Run "bandit --debug ./storage.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./validation.py.
+[manager]	ERROR	Run "bandit --debug ./validation.py" to see the full traceback.
+[manager]	ERROR	Exception occurred when executing tests against ./websocket_feed.py.
+[manager]	ERROR	Run "bandit --debug ./websocket_feed.py" to see the full traceback.
+bandit_exit=0
+sbom_ok

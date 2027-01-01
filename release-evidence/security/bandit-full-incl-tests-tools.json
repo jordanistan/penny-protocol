@@ -1,0 +1,466 @@
+{
+  "errors": [
+    {
+      "filename": "./app.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./benchmarks.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./candles.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./competition.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./engine.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./execution.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./guardian.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./inference.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./marketdata.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./meeting.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./metrics.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./news.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./progression.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./protocol.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./redteam.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./replay.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./reports.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./research.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./storage.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_app_messages.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_app_storage.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_benchmarks.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_candles.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_competition.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_engine.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_execution.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_inference.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_marketdata.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_meeting.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_metrics.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_news.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_office_paths.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_progression.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_protocol.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_redteam.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_replay.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_repo_hygiene.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_reports.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_research.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_storage.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_trend_backtest.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_validation.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tests/test_websocket_feed.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tools/capture-screenshots.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tools/sbom.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./tools/trend_backtest.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./validation.py",
+      "reason": "exception while scanning file"
+    },
+    {
+      "filename": "./websocket_feed.py",
+      "reason": "exception while scanning file"
+    }
+  ],
+  "generated_at": "2027-01-01T16:18:03Z",
+  "metrics": {
+    "./app.py": {
+      "loc": 330,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./benchmarks.py": {
+      "loc": 65,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./candles.py": {
+      "loc": 71,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./competition.py": {
+      "loc": 270,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./engine.py": {
+      "loc": 201,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./execution.py": {
+      "loc": 87,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./guardian.py": {
+      "loc": 59,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./inference.py": {
+      "loc": 225,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./marketdata.py": {
+      "loc": 54,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./meeting.py": {
+      "loc": 107,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./metrics.py": {
+      "loc": 206,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./news.py": {
+      "loc": 95,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./progression.py": {
+      "loc": 79,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./protocol.py": {
+      "loc": 356,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./redteam.py": {
+      "loc": 236,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./replay.py": {
+      "loc": 165,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./reports.py": {
+      "loc": 149,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./research.py": {
+      "loc": 244,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./storage.py": {
+      "loc": 130,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_app_messages.py": {
+      "loc": 210,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_app_storage.py": {
+      "loc": 86,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_benchmarks.py": {
+      "loc": 53,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_candles.py": {
+      "loc": 48,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_competition.py": {
+      "loc": 138,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_engine.py": {
+      "loc": 150,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_execution.py": {
+      "loc": 50,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_inference.py": {
+      "loc": 196,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_marketdata.py": {
+      "loc": 47,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_meeting.py": {
+      "loc": 119,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_metrics.py": {
+      "loc": 117,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_news.py": {
+      "loc": 107,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_office_paths.py": {
+      "loc": 109,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_progression.py": {
+      "loc": 66,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_protocol.py": {
+      "loc": 262,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_redteam.py": {
+      "loc": 107,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_replay.py": {
+      "loc": 81,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_repo_hygiene.py": {
+      "loc": 82,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_reports.py": {
+      "loc": 110,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_research.py": {
+      "loc": 192,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_storage.py": {
+      "loc": 95,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_trend_backtest.py": {
+      "loc": 23,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_validation.py": {
+      "loc": 119,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tests/test_websocket_feed.py": {
+      "loc": 105,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tools/__init__.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 0,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tools/capture-screenshots.py": {
+      "loc": 52,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tools/sbom.py": {
+      "loc": 41,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./tools/trend_backtest.py": {
+      "loc": 85,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./validation.py": {
+      "loc": 152,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "./websocket_feed.py": {
+      "loc": 209,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "_totals": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 6340,
+      "nosec": 0,
+      "skipped_tests": 0
+    }
+  },
+  "results": []
+}

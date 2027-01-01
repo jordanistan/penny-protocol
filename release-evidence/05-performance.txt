@@ -1,0 +1,13 @@
+/                  conc= 1 n=100 status={200} bytes=  50258 p50=   5.8ms p95=  10.4ms max=  50.4ms
+/                  conc=10 n=100 status={200} bytes=  50258 p50=  37.3ms p95=  58.2ms max=  68.0ms
+/api/state         conc= 1 n=100 status={200} bytes= 269886 p50=  25.5ms p95=  65.4ms max=  99.4ms
+/api/state         conc=10 n=100 status={200} bytes= 269886 p50= 374.7ms p95= 409.3ms max= 429.7ms
+/api/messages      conc= 1 n=100 status={200} bytes=  19086 p50=   6.0ms p95=   9.5ms max=  11.9ms
+/api/messages      conc=10 n=100 status={200} bytes=  19086 p50=  47.5ms p95=  72.5ms max=  77.0ms
+/api/competition   conc= 1 n=100 status={200} bytes=   7845 p50=  19.1ms p95=  57.4ms max=  71.8ms
+/api/competition   conc=10 n=100 status={200} bytes=   7845 p50= 319.0ms p95= 377.3ms max= 409.9ms
+/api/progress      conc= 1 n=100 status={200} bytes=   1440 p50=  21.1ms p95=  62.3ms max=  80.4ms
+/api/progress      conc=10 n=100 status={200} bytes=   1440 p50= 305.7ms p95= 362.5ms max= 387.4ms
+/api/news          conc= 1 n=100 status={200} bytes=   1371 p50=  21.3ms p95=  59.7ms max=  69.0ms
+/api/news          conc=10 n=100 status={200} bytes=   1371 p50= 295.6ms p95= 374.3ms max= 399.8ms
+after-load cpu=1.93% mem=47.52MiB / 256MiB

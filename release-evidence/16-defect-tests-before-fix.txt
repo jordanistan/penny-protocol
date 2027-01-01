@@ -1,0 +1,22 @@
+test_same_second_resets_keep_both_ledgers ... FAIL
+test_engine_accepts_quotes_slightly_in_the_future ... FAIL
+test_engine_still_rejects_quotes_far_in_the_future ... ok
+test_sandbox_freshness_matches_engine ... FAIL
+test_configured_public_port_is_accepted_same_origin_only ... ERROR
+test_default_port_behaviour_is_unchanged ... ok
+test_public_port_setting_is_validated ... ERROR
+test_red_team_probe_still_reports_no_leaks ... ERROR
+test_ordinary_prices_still_parse ... ok
+test_parser_rejects_absurd_magnitudes ... FAIL
+test_responses_forbid_framing ... 127.0.0.1 - - [01/Jan/2027 10:33:18] "GET / HTTP/1.1" 200 -
+test_model_request_ignores_proxy_environment ... FAIL
+test_ci_bandit_supports_the_ci_python_and_fails_closed ... FAIL
+test_batched_ticker_behind_heartbeat_is_kept ... FAIL
+test_stale_ticker_is_still_ignored ... ok
+test_handler_has_a_bounded_socket_timeout ... FAIL
+test_stalled_body_is_dropped_after_the_timeout ... ERROR:root:storage unavailable; simulation paused until it recovers: timed out
+test_messages_limit_rejects_non_ascii_digits ... ERROR
+test_post_with_non_ascii_content_length_gets_a_reply ... ----------------------------------------
+test_research_non_ascii_length_is_a_research_error ... ERROR
+Ran 20 tests in 4.119s
+FAILED (failures=10, errors=5)
