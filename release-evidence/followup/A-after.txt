@@ -1,0 +1,111 @@
+# Follow-up A (HTTP/UI): after the fixes on branch claude/fix-http-ui, 2027-01-01T17:33:53Z, 3.14.10, node v26.13.0
+$ python3 -m unittest tests.test_followup_http_ui -v
+test_every_news_label_meets_wcag_aa (tests.test_followup_http_ui.AccessibilityTests.test_every_news_label_meets_wcag_aa) ... ok
+test_roster_dom_changes_only_when_content_changes (tests.test_followup_http_ui.AccessibilityTests.test_roster_dom_changes_only_when_content_changes) ... ok
+test_normal_responses_still_parse (tests.test_followup_http_ui.BoundedFeedTests.test_normal_responses_still_parse) ... ok
+test_oversized_responses_are_rejected (tests.test_followup_http_ui.BoundedFeedTests.test_oversized_responses_are_rejected) ... ok
+test_malformed_length_is_400_and_large_is_413 (tests.test_followup_http_ui.ContentLengthTests.test_malformed_length_is_400_and_large_is_413) ... 127.0.0.1 - - [01/Jan/2027 11:32:54] "POST /api/halt HTTP/1.1" 400 -
+127.0.0.1 - - [01/Jan/2027 11:32:54] "POST /api/halt HTTP/1.1" 400 -
+127.0.0.1 - - [01/Jan/2027 11:32:54] "POST /api/halt HTTP/1.1" 400 -
+127.0.0.1 - - [01/Jan/2027 11:32:54] "POST /api/halt HTTP/1.1" 400 -
+127.0.0.1 - - [01/Jan/2027 11:32:54] "POST /api/halt HTTP/1.1" 413 -
+ok
+test_handlers_no_longer_hard_code_the_reason (tests.test_followup_http_ui.ControlMessageTests.test_handlers_no_longer_hard_code_the_reason) ... ok
+test_message_reports_the_real_server_reason (tests.test_followup_http_ui.ControlMessageTests.test_message_reports_the_real_server_reason) ... ok
+test_note_survives_refreshes_for_ten_seconds (tests.test_followup_http_ui.ControlMessageTests.test_note_survives_refreshes_for_ten_seconds) ... ok
+test_dashboard_hosts_still_work (tests.test_followup_http_ui.GetHostTests.test_dashboard_hosts_still_work) ... 127.0.0.1 - - [01/Jan/2027 11:32:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 11:32:54] "GET /api/state HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 11:32:54] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 11:32:54] "GET /api/state HTTP/1.1" 200 -
+ok
+test_rebinding_host_cannot_read (tests.test_followup_http_ui.GetHostTests.test_rebinding_host_cannot_read) ... 127.0.0.1 - - [01/Jan/2027 11:32:55] "GET / HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET / HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET / HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET / HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/state HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/state HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/state HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/state HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/messages HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/messages HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/messages HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/messages HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/reports HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/reports HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/reports HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/reports HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/news HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/news HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/news HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/news HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/research HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/research HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/research HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /api/research HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /nope HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /nope HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /nope HTTP/1.1" 403 -
+127.0.0.1 - - [01/Jan/2027 11:32:55] "GET /nope HTTP/1.1" 403 -
+ok
+test_red_team_probe_covers_get_rebinding (tests.test_followup_http_ui.GetHostTests.test_red_team_probe_covers_get_rebinding) ... ok
+test_remapped_port_only_accepts_that_port (tests.test_followup_http_ui.GetHostTests.test_remapped_port_only_accepts_that_port) ... 127.0.0.1 - - [01/Jan/2027 11:32:56] "GET /api/state HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 11:32:56] "GET /api/state HTTP/1.1" 403 -
+ok
+test_new_company_stays_halted_until_typed_resume (tests.test_followup_http_ui.HaltCarriesOverTests.test_new_company_stays_halted_until_typed_resume) ... ok
+test_new_company_without_a_halt_starts_normally (tests.test_followup_http_ui.HaltCarriesOverTests.test_new_company_without_a_halt_starts_normally) ... ok
+test_release_updates_status_immediately (tests.test_followup_http_ui.IdempotentHaltTests.test_release_updates_status_immediately) ... ok
+test_repeated_halt_and_release_log_one_event_each (tests.test_followup_http_ui.IdempotentHaltTests.test_repeated_halt_and_release_log_one_event_each) ... ok
+test_new_company_invalidates_the_billboard_cache (tests.test_followup_http_ui.NewsCacheTests.test_new_company_invalidates_the_billboard_cache) ... ok
+test_each_attack_catches_its_own_flaw_on_a_remapped_port (tests.test_followup_http_ui.ProbePerAttackTests.test_each_attack_catches_its_own_flaw_on_a_remapped_port) ... ok
+test_reports_are_archived_with_the_company_and_never_overwritten (tests.test_followup_http_ui.ReportArchiveTests.test_reports_are_archived_with_the_company_and_never_overwritten) ... ok
+test_dashboard_prompts_for_the_phrase_only_when_a_review_is_pending (tests.test_followup_http_ui.ReviewedResumeTests.test_dashboard_prompts_for_the_phrase_only_when_a_review_is_pending) ... ok
+test_plain_pause_and_resume_stay_one_click (tests.test_followup_http_ui.ReviewedResumeTests.test_plain_pause_and_resume_stay_one_click) ... 127.0.0.1 - - [01/Jan/2027 11:32:57] "POST /api/pause HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 11:32:57] "POST /api/resume HTTP/1.1" 200 -
+ok
+test_resume_with_pending_review_needs_typed_phrase (tests.test_followup_http_ui.ReviewedResumeTests.test_resume_with_pending_review_needs_typed_phrase) ... 127.0.0.1 - - [01/Jan/2027 11:32:58] "POST /api/resume HTTP/1.1" 400 -
+127.0.0.1 - - [01/Jan/2027 11:32:58] "POST /api/resume HTTP/1.1" 400 -
+127.0.0.1 - - [01/Jan/2027 11:32:58] "POST /api/resume HTTP/1.1" 400 -
+127.0.0.1 - - [01/Jan/2027 11:32:58] "POST /api/resume HTTP/1.1" 200 -
+ok
+test_server_header_is_neutral (tests.test_followup_http_ui.ServerHeaderTests.test_server_header_is_neutral) ... 127.0.0.1 - - [01/Jan/2027 11:32:58] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [01/Jan/2027 11:32:58] "GET /api/state HTTP/1.1" 200 -
+ok
+test_stale_label_uses_the_server_limit (tests.test_followup_http_ui.StaleQuoteTests.test_stale_label_uses_the_server_limit) ... ok
+test_state_always_reports_the_quote_age_limit (tests.test_followup_http_ui.StaleQuoteTests.test_state_always_reports_the_quote_age_limit) ... 127.0.0.1 - - [01/Jan/2027 11:32:59] "GET /api/state HTTP/1.1" 200 -
+ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 5.868s
+
+OK
+
+# Reviewer note (QA-1 test strength): each probe attack reverted to a hard-coded 8080 in a scratch copy of the fixed code,
+# running ProbePerAttackTests + GetHostTests.test_red_team_probe_covers_get_rebinding:
+$ python3 mutate_probe.py <repo> <scratch> 'GET host check|...'
+--- mutation: attack 'cross-site page' reverted to port 8080 -> CAUGHT (FAILED (failures=1))
+--- mutation: attack 'DNS rebinding' reverted to port 8080 -> CAUGHT (FAILED (failures=1))
+--- mutation: attack 'missing origin' reverted to port 8080 -> CAUGHT (FAILED (failures=1))
+--- mutation: attack 'origin/host mismatch' reverted to port 8080 -> CAUGHT (FAILED (failures=1))
+--- mutation: attack 'GET host check' reverted to port 8080 -> CAUGHT (FAILED (failures=1))
+
+# Manual check (native, loopback port 18791, temp PENNY_DB, PENNY_PUBLIC_PORT=18791; port 8080 not touched):
+Seeded state: paused with risk_review "drawdown 16.7% from peak $120.00", peak 120, BTC quote 100 s old, ETH 20 s old.
+$ curl -H 'Host: evil.example:18791' /                                  -> 403
+$ curl -H 'Host: localhost:18791' /api/state                            -> 200
+$ curl -D - / | grep -i server                                          -> Server: PennyProtocol
+$ POST /api/resume (no body)                                            -> 400 {"error": "drawdown halt awaits review (drawdown 16.7% from peak $120.00): send {\"confirm\": \"REVIEWED\"}", ...}
+$ POST /api/halt with Content-Length: abc                               -> 400 {"error":"invalid Content-Length"}
+$ POST /api/resume {"confirm":"REVIEWED"}                               -> 200 {"ok": true, "paused": false}
+$ POST /api/halt, twice                                                 -> 200, 200; events end: "Owner reviewed the drawdown halt ...", "Operator resumed new entries.", "Emergency stop engaged ..." (one halt event)
+Headless Chromium (chromium --headless=new --dump-dom http://localhost:18791/):
+  #status => "EMERGENCY STOP — no simulated orders · synthetic manual check · cycle 0 · EMERGENCY STOP"
+  #market => BTC-USD $100.00 $100.01 STALE | ETH-USD $10.00 $10.01 42s   (limit 90 s from /api/state execution_assumptions)
+  #roster rendered (9 items); refresh() populated the page from /api/state; `node --check` on the page script: OK
+
+$ python3 -m unittest discover -s tests   (tail)
+........127.0.0.1 - - [01/Jan/2027 11:33:36] "POST /api/halt HTTP/1.1" 400 -
+...........................................................................
+----------------------------------------------------------------------
+Ran 304 tests in 38.675s
+
+OK

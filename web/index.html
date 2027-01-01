@@ -19,8 +19,8 @@ svg{width:100%;height:110px}table{width:100%;border-collapse:collapse;font-size:
 #news .bar{display:flex;justify-content:space-between;background:#0058F8;color:#fcfcfc;padding:3px 8px;letter-spacing:.15em;font-size:12px}
 #news .now{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 10px}#news .text{text-transform:uppercase;line-height:1.35}
 #news .label{flex:none;padding:3px 7px;font-size:12px;letter-spacing:.1em;color:#000;background:#BCBCBC}
-#news .label.BREAKING{background:#D82800;color:#fcfcfc;animation:blink 1s steps(1) infinite}#news .label.LIVE,#news .label.TODAY{background:#00A800;color:#fcfcfc}
-#news .label.SANDBOX{background:#F8B800}#news .label.SECURITY{background:#6888FC;color:#fcfcfc}#news .label.NEEDS{background:#F878F8}
+#news .label.BREAKING{background:#D82800;color:#fcfcfc;animation:blink 1s steps(1) infinite}#news .label.LIVE,#news .label.TODAY{background:#00A800;color:#000}
+#news .label.SANDBOX{background:#F8B800}#news .label.SECURITY{background:#6888FC;color:#000}#news .label.NEEDS{background:#F878F8}
 #news .crawl{overflow:hidden;white-space:nowrap;border-top:2px solid #BCBCBC;font-size:12px;color:#F8B800;padding:3px 0}#news .crawl span{display:inline-block;padding-left:100%;animation:crawl 90s linear infinite}
 @keyframes blink{50%{opacity:.35}}@keyframes crawl{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){#news .label.BREAKING{animation:none}#news .crawl span{animation:none;padding-left:8px;white-space:normal}}
@@ -50,7 +50,28 @@ svg{width:100%;height:110px}table{width:100%;border-collapse:collapse;font-size:
 <script>
 'use strict';
 const $=id=>document.getElementById(id);const usd=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'});const pct=n=>(Number(n)*100).toFixed(2)+'%';
-let paused=false,busy=false,selected=null,lastSeq=0,level=0,halted=false;
+let paused=false,busy=false,selected=null,lastSeq=0,level=0,halted=false,note=null,riskReview=null;
+// <ui-logic> Pure control, status and list helpers (no page state); tests/test_followup_http_ui.py runs this block in Node.
+const NOTE_MS=10000;  // a control failure stays on the status line this long, or until the next control action
+async function failureReason(r){let text='';try{text=(await r.text()).trim()}catch(e){}
+ try{const j=JSON.parse(text);if(j&&typeof j.error==='string')text=j.error}catch(e){}
+ if(r.status===403)text='forbidden: open the dashboard at http://localhost or http://127.0.0.1 on its published port (PENNY_PUBLIC_PORT)';
+ return (text||'no details')+' (HTTP '+r.status+')'}
+async function sendControl(path,body,fetcher){let r;
+ try{r=await fetcher(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})}catch(e){throw Error('local engine unreachable')}
+ if(!r.ok)throw Error(await failureReason(r));return r}
+function controlMessage(action,err){return action+' failed: '+((err&&err.message)||'local engine unreachable')}
+function statusLine(s,note,now){const line=s.status+' · '+s.source+' · cycle '+s.tick+' · '+(s.halted?'EMERGENCY STOP':s.paused?'entries paused':'entries enabled');
+ return note&&now<note.until?note.text+' · '+line:line}
+function quoteLabel(q,s,now){const age=Math.max(0,Math.round((now-Date.parse(q.time))/1000));
+ const limit=Number(((s&&s.execution_assumptions)||{}).max_quote_age_seconds);  // the engine's own limit; unknown counts as stale
+ return Number.isFinite(limit)&&age<=limit?age+'s':'STALE'}
+function resumeRequest(s,ask){if(!s.risk_review)return {};
+ const v=ask('The drawdown halt is waiting for your review ('+s.risk_review+'). Resuming measures drawdown from current equity again. Type REVIEWED to resume new entries.');
+ return v?{confirm:v}:null}
+function syncList(ul,items){const text=items.join('\n');if(ul.rendered===text)return false;ul.rendered=text;  // a live region re-announces only real changes
+ ul.replaceChildren(...items.map(t=>{const li=document.createElement('li');li.textContent=t;return li}));return true}
+// </ui-logic>
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---- office layout (480x270 logical pixels) ----
 const ROOMS=[
@@ -349,7 +370,7 @@ function agentAt(evt){const r=canvas.getBoundingClientRect();const x=(evt.client
 canvas.addEventListener('mousemove',evt=>{hovered=agentAt(evt);canvas.classList.toggle('pointing',!!hovered)});canvas.addEventListener('mouseleave',()=>{hovered=null;canvas.classList.remove('pointing')});
 $('office').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=order.indexOf(selected);const n=order.length;
  inspect(order[i<0?0:(i+(e.key==='ArrowRight'?1:n-1))%n]);e.preventDefault()});
-function renderRoster(){const ul=$('roster');ul.replaceChildren();for(const a of Object.values(agents)){const li=document.createElement('li');li.textContent=a.name+', '+a.role+': '+a.activity+(moodOf(a)==='need'?' (needs something)':'');ul.append(li)}if(selected)renderWho()}
+function renderRoster(){syncList($('roster'),Object.values(agents).map(a=>a.name+', '+a.role+': '+a.activity+(moodOf(a)==='need'?' (needs something)':'')));if(selected)renderWho()}
 function renderWho(){const a=agents[selected];const h=document.createElement('h3');h.textContent=a.name;h.style.color=a.color;const p=document.createElement('p');p.textContent=a.role+' · '+a.activity+' · mood: '+(moodOf(a)==='need'?'waiting on something (see the staff meeting)':'happy');$('who').replaceChildren(h,p)}
 async function inspect(name){selected=name;$('msgfilter').textContent=(name||'All employees')+' · click a message to trace its reasoning chain';refreshMessages();
  if(!name){$('who').replaceChildren();$('whomsgs').replaceChildren();return}renderWho();
@@ -365,13 +386,13 @@ async function showThread(id){try{const r=await fetch('/api/messages/thread?id='
 async function refreshMessages(){if(document.hidden)return;try{const r=await fetch('/api/messages?limit=60',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();
  const seed=lastSeq===0;for(const m of d.messages){lastSender[m.message_id]=m.sender;if(m.sequence>lastSeq){react(m,seed||m.repeats>1);lastSeq=m.sequence}}seeded=true;
  $('messages').replaceChildren();d.messages.filter(m=>!selected||m.sender===selected).slice(-40).reverse().forEach(m=>msgLine($('messages'),m,true))}catch(e){$('messages').textContent='Messages unavailable.'}}
-async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('/api/state',{cache:'no-store'});if(r.status===503){$('status').textContent='STORAGE UNAVAILABLE (disk full or unwritable): simulation paused, no trades until it recovers';return}if(!r.ok)throw Error('offline');const s=await r.json();paused=s.paused;halted=!!s.halted;
- $('toggle').textContent=paused?'Resume entries':'Pause new entries';$('status').textContent=s.status+' · '+s.source+' · cycle '+s.tick+' · '+(halted?'EMERGENCY STOP':paused?'entries paused':'entries enabled');
+async function refresh(){if(busy||document.hidden)return;busy=true;try{const r=await fetch('/api/state',{cache:'no-store'});if(r.status===503){$('status').textContent='STORAGE UNAVAILABLE (disk full or unwritable): simulation paused, no trades until it recovers';return}if(!r.ok)throw Error('offline');const s=await r.json();paused=s.paused;halted=!!s.halted;riskReview=s.risk_review||null;
+ $('toggle').textContent=paused?(riskReview?'Review and resume entries…':'Resume entries'):'Pause new entries';$('status').textContent=statusLine(s,note,Date.now());
  $('equity').textContent=usd(s.equity);$('cash').textContent=usd(s.cash);$('ret').textContent=pct(Number(s.equity)/100-1);$('pos').textContent=Object.keys(s.positions).length;$('tick').textContent=s.tick;
  $('dd').textContent=pct(s.progress?s.progress.worst_drawdown:0);
  const a=s.curve.map(x=>Number(x.value));const lo=Math.min(100,...a),hi=Math.max(100,...a);$('curve').setAttribute('points',a.map((v,i)=>`${i*800/Math.max(1,a.length-1)},${105-(v-lo)*100/Math.max(.01,hi-lo)}`).join(' '));
  $('log').replaceChildren();s.events.slice(-30).reverse().forEach(e=>line($('log'),e.agent+' '+e.time.slice(11,19),e.message));
- $('market').replaceChildren();for(const [c,q] of Object.entries(s.quotes)){const tr=document.createElement('tr');const age=Math.max(0,Math.round((Date.now()-Date.parse(q.time))/1000));[c,usd(q.bid),usd(q.ask),age>120?'STALE':age+'s'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.append(td)});$('market').append(tr)}
+ $('market').replaceChildren();for(const [c,q] of Object.entries(s.quotes)){const tr=document.createElement('tr');[c,usd(q.bid),usd(q.ask),quoteLabel(q,s,Date.now())].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.append(td)});$('market').append(tr)}
  $('fills').replaceChildren();s.trades.slice(-20).reverse().forEach(t=>line($('fills'),t.side+' '+t.coin,usd(t.value)+(t.pnl===null?'':' · P/L '+usd(t.pnl))));
  }catch(e){$('status').textContent='Local engine unavailable — display may be stale'}finally{busy=false}}
 async function refreshReports(){try{const d=await (await fetch('/api/reports',{cache:'no-store'})).json();if(!d.reports.length)return;$('reports').replaceChildren();d.reports.slice(0,7).forEach(day=>{const a=document.createElement('a');a.href='/api/reports/'+encodeURIComponent(day);a.target='_blank';a.rel='noopener';a.textContent=day;a.className='badge';$('reports').append(a)})}catch(e){}}
@@ -384,12 +405,14 @@ async function refreshSlow(){if(document.hidden)return;refreshReports();refreshN
  $('league').replaceChildren();c.leaderboard.forEach(row=>{const tr=document.createElement('tr');[row.strategy+(row.benchmark?' (benchmark)':''),usd(row.equity),pct(row.max_drawdown),row.exits,usd(row.fees)].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.append(td)});tr.title=row.description;$('league').append(tr)});
  level=p.level.index;$('level').textContent=p.level.name.toUpperCase()+' · LEVEL '+(level+1);$('nextlevel').textContent=p.level.next?`Next: ${p.level.next.name} at ${usd(p.level.next.at)} peak equity (a game milestone, not a forecast).`:'Final level reached.';
  $('badges').replaceChildren();p.achievements.forEach(x=>{const s=document.createElement('span');s.className='badge'+(x.earned_at?' earned':'');s.textContent=(x.earned_at?'★ ':'☆ ')+x.title;s.title=x.description;$('badges').append(s)})}catch(e){}}
-async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});if(!r.ok)throw Error();await refresh()}
-$('toggle').onclick=()=>post(paused?'/api/resume':'/api/pause').catch(()=>$('status').textContent='Control request failed');
-$('meet').onclick=()=>post('/api/staff-meeting').then(refreshMessages).catch(()=>$('status').textContent='Staff meeting request failed');
-$('halt').onclick=()=>post('/api/halt').catch(()=>$('status').textContent='Emergency stop request failed');
-$('release').onclick=()=>{const v=prompt('Type RESUME to release the emergency stop.');if(v)post('/api/resume-trading',{confirm:v}).catch(()=>$('status').textContent='Release refused: confirmation did not match')};
-$('newco').onclick=()=>{const v=prompt('Start a new $100 company? The current company is archived, not deleted. Type NEW COMPANY to confirm.');if(v)post('/api/new-company',{confirm:v}).then(()=>location.reload()).catch(()=>$('status').textContent='New company refused: confirmation did not match')};
+// A failed control shows the server's reason and survives the 2 s refresh until the next control action or NOTE_MS.
+function notify(action){return e=>{note={text:controlMessage(action,e),until:Date.now()+NOTE_MS};$('status').textContent=note.text}}
+async function post(path,body){note=null;await sendControl(path,body,fetch);await refresh()}
+$('toggle').onclick=()=>{if(!paused){post('/api/pause').catch(notify('Pause'));return}const body=resumeRequest({paused,risk_review:riskReview},prompt);if(body)post('/api/resume',body).catch(notify('Resume'))};
+$('meet').onclick=()=>post('/api/staff-meeting').then(refreshMessages).catch(notify('Staff meeting'));
+$('halt').onclick=()=>post('/api/halt').catch(notify('Emergency stop'));
+$('release').onclick=()=>{const v=prompt('Type RESUME to release the emergency stop.');if(v)post('/api/resume-trading',{confirm:v}).catch(notify('Release'))};
+$('newco').onclick=()=>{const v=prompt('Start a new $100 company? The current company is archived, not deleted; an engaged emergency stop stays engaged. Type NEW COMPANY to confirm.');if(v)post('/api/new-company',{confirm:v}).then(()=>location.reload()).catch(notify('New company'))};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();refreshMessages();schedule()}});
 renderRoster();refresh();refreshMessages();refreshSlow();fit();setInterval(refresh,2000);setInterval(refreshMessages,5000);setInterval(refreshSlow,30000);
 </script>

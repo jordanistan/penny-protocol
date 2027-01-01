@@ -1,0 +1,3 @@
+    self.assertTrue(storage.load(db, initial).get("halted"), "the new company must start halted")
+AssertionError: None is not true : the new company must start halted
+FAILED (failures=1)

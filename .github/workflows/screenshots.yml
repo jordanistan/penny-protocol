@@ -9,21 +9,47 @@ on:
 permissions:
   contents: read
 jobs:
-  screenshots:
+  # Third-party code (pip packages, Playwright browsers, apt deps) runs here with a read-only token.
+  capture:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
+          # Same minor version as the Dockerfile image: the capture runs app.py itself.
+          python-version: '3.15'
       - run: |
           python -m pip install playwright==1.55.0
           python -m playwright install --with-deps chromium
           python tools/capture-screenshots.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: |
+            docs/screenshots/office.png
+            docs/screenshots/dashboard.png
+          if-no-files-found: error
+          retention-days: 1
+  # Only this job holds a write token; it installs and runs nothing but git.
+  commit:
+    needs: capture
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: screenshots
+          path: docs/screenshots
       - name: Save screenshots to README assets
         run: |
           git config user.name "github-actions[bot]"

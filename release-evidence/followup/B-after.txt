@@ -1,0 +1,43 @@
+# B-after: tests/test_followup_engine.py on branch claude/fix-engine, 2027-01-01T17:27:25Z
+test_restart_on_a_day_already_met_writes_no_note_and_readme_says_so (tests.test_followup_engine.DailyNoteDocumentationTests.test_restart_on_a_day_already_met_writes_no_note_and_readme_says_so) ... ok
+test_guardian_distinguishes_review_from_pause (tests.test_followup_engine.DrawdownReasonTests.test_guardian_distinguishes_review_from_pause) ... ok
+test_latched_drawdown_records_the_true_reason (tests.test_followup_engine.DrawdownReasonTests.test_latched_drawdown_records_the_true_reason) ... ok
+test_operator_pause_is_still_recorded_as_operator_pause (tests.test_followup_engine.DrawdownReasonTests.test_operator_pause_is_still_recorded_as_operator_pause) ... ok
+test_halt_bookkeeping_matches_step (tests.test_followup_engine.EmergencyStopValuationTests.test_halt_bookkeeping_matches_step) ... ok
+test_halt_does_not_write_off_dust (tests.test_followup_engine.EmergencyStopValuationTests.test_halt_does_not_write_off_dust) ... ok
+test_halt_marks_positions_at_fresh_bids_without_any_order (tests.test_followup_engine.EmergencyStopValuationTests.test_halt_marks_positions_at_fresh_bids_without_any_order) ... ok
+test_halt_never_fires_the_emergency_exit_but_says_so (tests.test_followup_engine.EmergencyStopValuationTests.test_halt_never_fires_the_emergency_exit_but_says_so) ... ok
+test_halt_with_no_fresh_quotes_says_valuation_is_stale (tests.test_followup_engine.EmergencyStopValuationTests.test_halt_with_no_fresh_quotes_says_valuation_is_stale) ... ok
+test_scout_fresh_count_follows_live_quotes_during_halt (tests.test_followup_engine.EmergencyStopValuationTests.test_scout_fresh_count_follows_live_quotes_during_halt) ... ok
+test_dust_test_matches_sell_fill_at_the_boundary (tests.test_followup_engine.UnsellablePositionTests.test_dust_test_matches_sell_fill_at_the_boundary) ... ok
+test_missing_product_rules_never_write_off (tests.test_followup_engine.UnsellablePositionTests.test_missing_product_rules_never_write_off) ... ok
+test_position_at_minimum_before_slippage_is_written_off_not_held_forever (tests.test_followup_engine.UnsellablePositionTests.test_position_at_minimum_before_slippage_is_written_off_not_held_forever) ... ok
+test_thin_bid_depth_is_not_a_write_off (tests.test_followup_engine.UnsellablePositionTests.test_thin_bid_depth_is_not_a_write_off) ... ok
+test_trend_exit_of_a_barely_unsellable_position_does_not_abstain_forever (tests.test_followup_engine.UnsellablePositionTests.test_trend_exit_of_a_barely_unsellable_position_does_not_abstain_forever) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 1.569s
+
+OK
+
+# Full suite: python3 -m unittest discover -s tests (tail)
+----------------------------------------------------------------------
+Ran 294 tests in 23.462s
+
+OK
+
+# python3 tools/trend_backtest.py --help
+usage: trend_backtest.py [-h] [--cache CACHE] [--days DAYS]
+
+Reproduce the 2026-12-30 strategy study on public Coinbase hourly candles
+(research only, never live).
+
+options:
+  -h, --help     show this help message and exit
+  --cache CACHE
+  --days DAYS
+
+# python3 -m unittest tests.test_trend_backtest tests.test_engine tests.test_execution tests.test_competition tests.test_redteam tests.test_replay
+Ran 66 tests in 6.016s
+
+OK

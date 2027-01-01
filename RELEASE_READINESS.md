@@ -45,7 +45,7 @@
   - The 6 skips and 2 errors are environment-only. The runtime image has no `node` (office-routing tests) and no `git` (repo-hygiene tests), and those same tests pass on the host.
   - **27 new regression tests**, each confirmed failing before its fix.
 - **End-to-end** against the rebuilt hardened container: **29/29**, covering the controls on a remapped port, negative cases, archiving and restart recovery.
-- **Performance:** `/api/state` went from **270 KB to 12 KB** per 2 s poll. The p50 fell from 25.5 ms to 9.1 ms (single client) and from 375 ms to 169 ms (10 concurrent). Idle CPU is 0.05–0.17% of a core.
+- **Performance:** `/api/state` went from **270 KB to 12 KB** per 2 s poll (up to ~60 KB once the 720-point equity curve is full). The p50 fell from 25.5 ms to 9.1 ms (single client) and from 375 ms to 169 ms (10 concurrent). Idle CPU is 0.05–0.17% of a core.
 - **The owner's live game** (`penny-protocol-penny-1` on port 8080, volume `penny-protocol_ledger`) was **not touched**. All testing used ports 18080, 18081 and 18090 with throwaway volumes.
 
 ## What was tested, inferred, or unknown
@@ -205,6 +205,13 @@ Nothing has been merged, pushed or deployed, so there is nothing to roll back to
 - The saved state format is unchanged. `bars` is still stored; it is only omitted from the HTTP response.
 - A ledger written by the new build loads in the old build, and vice versa. This was tested by reusing the rehearsal volume from `rc` through `rc3`.
 - Archives with a `-2` suffix are plain SQLite files that the old code simply never creates.
+
+**Schema v2 (bug-fix sweep, PR #17):** the first start of the new build upgrades the ledger to schema 2, and older builds then refuse it with `RuntimeError: database schema 2 is newer than 1`. To roll back past PR #17, either restore the pre-upgrade backup, or downgrade the database in place:
+```sh
+docker compose stop penny
+docker run --rm -v penny-protocol_ledger:/app/data --entrypoint python penny-protocol-penny -c "import sqlite3; c=sqlite3.connect('/app/data/penny.sqlite3'); c.execute('DROP TRIGGER IF EXISTS ledger_no_replace'); c.execute('DELETE FROM schema_migrations WHERE version=2'); c.commit()"
+```
+Then check out the older commit and `docker compose up --build -d`.
 
 **Config:** if `PENNY_PUBLIC_PORT` is set to something other than the published port, the controls return 403. Remove it or match it to the `ports:` entry.
 

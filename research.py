@@ -81,6 +81,22 @@ class Item:
     suspicious: bool
 
 
+NAT64 = ipaddress.ip_network("64:ff9b::/96")   # RFC 6052: embeds an IPv4 address in the low 32 bits
+NOT_PUBLIC = tuple(ipaddress.ip_network(n) for n in (
+    "192.88.99.0/24",                           # deprecated 6to4 relay anycast (RFC 7526)
+))
+
+
+def is_public(address):
+    """Globally routable unicast, judged on the embedded IPv4 for mapped and NAT64 forms."""
+    ip = ipaddress.ip_address(address.split("%")[0])
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    elif ip in NAT64:
+        ip = ipaddress.IPv4Address(int(ip) & 0xFFFFFFFF)
+    return ip.is_global and not ip.is_multicast and not any(ip in n for n in NOT_PUBLIC if n.version == ip.version)
+
+
 def public_addresses(host, port=443, resolver=socket.getaddrinfo):
     """Resolve host and require every address to be globally routable."""
     try:
@@ -91,7 +107,7 @@ def public_addresses(host, port=443, resolver=socket.getaddrinfo):
     if not addresses:
         raise ResearchError(f"no addresses for {host}")
     for address in addresses:
-        if not ipaddress.ip_address(address.split("%")[0]).is_global:
+        if not is_public(address):
             raise ResearchError(f"{host} resolved to non-public address {address}")
     return addresses
 
@@ -143,7 +159,9 @@ _CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u20
 
 
 def clean_text(value, limit=MAX_TITLE):
-    text = html.unescape(_TAG.sub(" ", value or ""))
+    # Unescape first, then strip tags and any stray angle brackets, so escaped
+    # markup (&lt;img onerror&gt;) cannot come back as markup in the output.
+    text = _TAG.sub(" ", html.unescape(value or "")).replace("<", " ").replace(">", " ")
     text = _CONTROL.sub(" ", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "\u2026"
@@ -176,15 +194,37 @@ def _child_text(element, *names):
     return ""
 
 
+_DECLARED_ENCODING = re.compile(r"""\A<\?xml[^>]*?\sencoding\s*=\s*["']([^"']*)["']""")
+
+
+def _utf8_text(body):
+    """Decode a feed as strict UTF-8, refusing anything expat might read differently.
+
+    The DOCTYPE/ENTITY check runs on this text, so the parser must see the same
+    characters: other encodings (UTF-16/32, a declared legacy charset) and NUL
+    bytes are rejected instead of being searched as raw bytes."""
+    if b"\x00" in body:
+        raise ResearchError("feed is not UTF-8 (NUL bytes)")
+    try:
+        text = body.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ResearchError("feed is not valid UTF-8") from exc
+    declared = _DECLARED_ENCODING.match(text)
+    if declared and declared.group(1).strip().lower() not in ("utf-8", "utf8", "us-ascii", "ascii"):
+        raise ResearchError("only UTF-8 feeds are accepted")
+    return text
+
+
 def parse_feed(body, source, now):
     """Parse RSS 2.0 or Atom. Returns (items, counts) where counts explains every dropped entry."""
     if len(body) > MAX_BYTES:
         raise ResearchError("feed exceeds size limit")
-    head = body[:4096].lower()
-    if b"<!doctype" in head or b"<!entity" in body.lower():
+    text = _utf8_text(body)
+    lowered = text.lower()
+    if "<!doctype" in lowered or "<!entity" in lowered:
         raise ResearchError("DOCTYPE/ENTITY declarations are not accepted")
     try:
-        root = ET.fromstring(body)  # nosec B314 - DOCTYPE/ENTITY rejected above; size-capped
+        root = ET.fromstring(body)  # nosec B314 - UTF-8 only, DOCTYPE/ENTITY rejected above; size-capped
     except ET.ParseError as exc:
         raise ResearchError("malformed XML") from exc
     entries = [e for e in root.iter() if _local(e.tag) in ("item", "entry")]
@@ -208,11 +248,14 @@ def parse_feed(body, source, now):
                 or parts.username or parts.password:
             counts["bad_link"] += 1
             continue
-        title = clean_text(_child_text(entry, "title"))
+        raw_title = _child_text(entry, "title")
+        title = clean_text(raw_title)
         if not title:
             counts["no_title"] += 1
             continue
-        suspicious = bool(INJECTION.search(title) or INJECTION.search(_child_text(entry, "description", "summary")))
+        # The tripwire also sees the unescaped raw title: cleaning removes the "<" of "<script".
+        suspicious = bool(INJECTION.search(title) or INJECTION.search(html.unescape(raw_title or ""))
+                          or INJECTION.search(_child_text(entry, "description", "summary")))
         counts["suspicious"] += suspicious
         counts["accepted"] += 1
         items.append(Item(source.key, title, link, published.isoformat(), suspicious))

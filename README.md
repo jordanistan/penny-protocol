@@ -113,8 +113,8 @@ the ledger.** To start over, prefer **New company…** in the UI, which archives
 - **Port 8080 already in use:** stop the conflicting service and rerun, or publish
   another host port: change `127.0.0.1:8080:8080` in `compose.yaml` to, say,
   `127.0.0.1:18080:8080` and set `PENNY_PUBLIC_PORT: "18080"` in the same file.
-  Without `PENNY_PUBLIC_PORT` the controls (including Emergency stop) refuse
-  requests from the new port.
+  Without `PENNY_PUBLIC_PORT` the server refuses the dashboard and its controls
+  (including Emergency stop) on the new port with 403.
   This project intentionally binds only to localhost.
 - **Build or network error:** check internet access (Docker image and Debian package
   downloads are needed on first build), then rerun the installer.
@@ -150,7 +150,7 @@ Never run two processes against the same ledger.
 
 On startup the engine loads up to 52 days of public hourly candles (`candles.py`, fixed Coinbase Exchange host, no credentials) so it does not wait 50 days to act; afterwards live bid/ask mids extend the history. Candle closes are last-trade prices, so seeded and live bars differ slightly. Missing hours are never filled in: a coin without at least 90% of its 50-day window is not traded, and a held coin is never sold because history is missing.
 
-Guardian (`guardian.entry_check`) still gates every entry: 10% of equity per position (minimum $5), three positions, 0.3% maximum spread, 10 entries a day, complete fresh feed, and halts at a 2% UTC-day loss or 10% drawdown from peak. **The drawdown halt latches:** it pauses new entries until you press *Resume entries*, which counts as your review and measures drawdown from current equity again. Exits keep running during any halt, and positions can still lose money. The default model charges 0.6% fee and 0.1% adverse slippage per side on top of the quoted spread; these are conservative illustrative inputs, not your actual Coinbase pricing (`PENNY_FEE_RATE`, `PENNY_SLIPPAGE_RATE`, `PENNY_MAX_QUOTE_AGE`).
+Guardian (`guardian.entry_check`) still gates every entry: 10% of equity per position (minimum $5), three positions, 0.3% maximum spread, 10 entries a day, complete fresh feed, and halts at a 2% UTC-day loss or 10% drawdown from peak. **The drawdown halt latches:** it pauses new entries until you press *Review and resume entries…* and type `REVIEWED`, which counts as your review and measures drawdown from current equity again. Exits keep running during any halt, and positions can still lose money. The default model charges 0.6% fee and 0.1% adverse slippage per side on top of the quoted spread; these are conservative illustrative inputs, not your actual Coinbase pricing (`PENNY_FEE_RATE`, `PENNY_SLIPPAGE_RATE`, `PENNY_MAX_QUOTE_AGE`).
 
 Historical study (2 years of public hourly candles, `tools/trend_backtest.py`): at 10% sizing this rule returned +5.9% in the 2025 development year and −7.7% in the 2026 holdout year, when BTC buy-and-hold returned +3.2% and −46.2%. It lost money in the holdout year and **did not beat cash**. This is a historical simulation, not a forecast.
 
@@ -200,11 +200,12 @@ The model only comments. Newton reviews every Guardian approval; Sage reviews a 
 
 Levels follow the highest virtual equity reached and are never lost: The Garage ($100), The Startup ($250), The Trading Firm ($1,000), The Hedge Fund ($10,000), The Institution ($100,000), The Penny Empire ($1,000,000). These are game milestones, not expected returns. Each unlocks office items. Achievements reward discipline rather than activity: honest abstention during an outage, 1,000 cycles without trading, 100 Guardian rejections, a day with drawdown under 5%, capital preserved, and beating BTC buy-and-hold. Penny announces each one with ledger evidence. See `/api/progress`.
 
-Safety controls (loopback browser origin only):
+Safety controls (loopback browser origin only). Every request, including reads and the dashboard page itself, must name `localhost` or `127.0.0.1` on the published port (`PENNY_PUBLIC_PORT`, default 8080) in its `Host` header; anything else gets 403, which blocks DNS-rebinding pages:
 - `POST /api/staff-meeting` has Penny hold a **staff meeting** (also automatic once per UTC day). Each employee reports their job, live status and needs, and Penny lists open items and staffing gaps. Nothing is changed automatically.
-- `POST /api/halt` engages an **emergency stop**: no simulated orders of any kind, main or sandbox, until released.
+- `POST /api/pause` and `POST /api/resume` pause and resume new entries. While a latched drawdown halt awaits your review, `/api/resume` needs `{"confirm": "REVIEWED"}` (the dashboard asks you to type it).
+- `POST /api/halt` engages an **emergency stop**: no simulated orders of any kind, main or sandbox, until released. Halting again while stopped changes nothing.
 - `POST /api/resume-trading` with `{"confirm": "RESUME"}` releases it.
-- `POST /api/new-company` with `{"confirm": "NEW COMPANY"}` starts a fresh $100 company. The previous database is moved to `data/archive/`, never deleted.
+- `POST /api/new-company` with `{"confirm": "NEW COMPANY"}` starts a fresh $100 company. The previous database and its daily reports are moved to `data/archive/` under the same time stamp, never deleted. An engaged emergency stop stays engaged in the new company until released with `RESUME`.
 
 ## Strategy competition
 
@@ -253,7 +254,7 @@ Headlines are computed by code (`news.py`), never written by a model. Missing da
 
 ## Daily reports (Obsidian)
 
-Penny writes one Markdown note per day, `data/reports/YYYY-MM-DD.md`, right after the daily staff meeting. The meeting and report happen at the first cycle of each UTC day: 6 PM US Central, 7 PM in summer. A note is also written at start-up.
+Penny writes one Markdown note per day, `data/reports/YYYY-MM-DD.md`, right after the daily staff meeting. The meeting and report happen at the first cycle of each UTC day: 6 PM US Central, 7 PM in summer. If the app was not running then, they happen at the first cycle after start-up that day. A restart later the same day writes no new note, because the day's meeting is remembered; use `POST /api/daily-report` to rewrite it.
 
 Each note covers:
 - the main company and the last 24 hours of decisions and paper fills;

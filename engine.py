@@ -1,7 +1,7 @@
 """Paper-only engine. No credentials, no exchange order methods."""
 from decimal import Decimal as D
 from datetime import datetime, timezone
-from execution import DEFAULT_CONFIG, buy_fill, sell_fill
+from execution import DEFAULT_CONFIG, below_sell_minimum, buy_fill, sell_fill
 from datetime import timedelta
 from guardian import DEFAULT_LIMITS, entry_check, quote_problem
 
@@ -54,11 +54,10 @@ def quote(raw, now=None):
 def sell_value(q, bid, config=DEFAULT_CONFIG): return q*bid*(1-config.slippage_rate)*(1-config.fee_rate)
 def equity(s, config=DEFAULT_CONFIG):
     return D(s['cash'])+sum((sell_value(D(p['qty']),D(s['quotes'][c]['bid']),config) for c,p in s['positions'].items()), D(0))
-def dust(position,market):
-    """True when the whole position at the observed bid is below the public minimum order value."""
-    try: minimum=D(str(market['min_notional']))
-    except (KeyError,ArithmeticError): return False
-    return minimum>0 and D(position['qty'])*D(market['bid'])<minimum
+def dust(position,market,config=DEFAULT_CONFIG):
+    """True when the whole position can never be sold: below the product minimum at sell_fill's own price (after slippage and rounding)."""
+    try: return below_sell_minimum(market,position['qty'],config)
+    except (KeyError,TypeError,ArithmeticError): return False
 
 # Main-wallet strategy: slow trend rule chosen by the owner on 2026-12-30 (docs/decisions/0006-slow-trend-rule.md).
 # Hold up to 3 coins whose 28-day return is positive and whose price is above its 50-day average.
@@ -122,8 +121,8 @@ def _sell(s, c, q, reason, ret, now, config):
     record(s,'fill',dict(tick=s['tick'],order_id=order_id,coin=c,side='SELL',status=fill['status'],requested_quantity=str(fill['requested_quantity']),quantity=str(fill['quantity']),price=str(fill['price']),gross=str(fill['gross']),fee=str(fill['fee']),net_value=str(fill['cash_change']),pnl=str(pnl),fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),depth_available=str(fill['depth_available'])),decision_id,now)
     event(s,'Ace',f'Paper {fill["status"]} SELL {c} ({reason}); net P/L ${pnl:.2f}.',now)
 
-def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
-    now=current_time(now)
+def _begin(s, quotes, now, config):
+    """Shared start of step() and mark(): count the cycle and keep only fresh, usable quotes."""
     s['tick']+=1
     for key,default in (('bars',{}),('targets',[]),('signal_day',None),('entries_today',0)): s.setdefault(key,default)
     fresh={}
@@ -133,15 +132,10 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
         try: observed=datetime.fromisoformat(str(market['time']).replace('Z','+00:00'))
         except (KeyError,ValueError): continue
         if observed.tzinfo is not None and -CLOCK_SKEW_SECONDS<=D(str((now-observed.astimezone(timezone.utc)).total_seconds()))<=D(config.max_quote_age_seconds): fresh[coin]=market
-    quotes=fresh
     s['execution_assumptions']=dict(fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),max_quote_age_seconds=config.max_quote_age_seconds)
-    if not quotes:
-        s['status']='feed unavailable — no new fills'; event(s,'Scout','No fresh market data. Trading suspended.',now)
-        _decide(s,dict(outcome='ABSTAIN',reason='feed unavailable'),now)
-        return
-    s['status']='partial feed' if len(quotes)<len(COINS) else 'market data received'
-    event(s,'Scout',f'Received {len(quotes)} fresh public ticker snapshots.',now)
-    event(s,'Oracle',f'{len(COINS)-len(quotes)} products unavailable; missing quotes cannot be traded.',now)
+    return fresh
+def _observe(s, quotes, now, config, limits):
+    """Shared valuation bookkeeping: record fresh quotes and bars, then day roll-over, peak and the drawdown latch."""
     for c,q in quotes.items():
         s['quotes'][c]=q
         mid=(D(q['bid'])+D(q['ask']))/2
@@ -154,9 +148,50 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
     if value<=D(s['peak'])*(1-limits.drawdown_halt) and not s.get('risk_review'):
         s['risk_review']=f'drawdown {1-value/D(s["peak"]):.1%} from peak ${D(s["peak"]):.2f}'; s['paused']=True
         event(s,'Guardian',f'Drawdown halt: {s["risk_review"]}. New entries paused until the owner reviews and resumes; exits continue.',now)
+def _close(s, now, config):
+    """Shared end of a valued cycle: equity, peak, curve point and the ledger equity mark."""
+    s['equity']=str(equity(s,config)); s['peak']=str(max(D(s['peak']),D(s['equity'])))
+    s['curve']=(s['curve']+[dict(time=stamp(now),value=s['equity'])])[-720:]
+    record(s,'equity',dict(tick=s['tick'],equity=s['equity'],cash=s['cash'],positions=len(s['positions'])),now=now)
+
+def mark(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
+    """Emergency-stop cycle: mark the wallet to market on fresh quotes and place nothing.
+
+    Same quote filter and equity, peak, day and drawdown bookkeeping as step(), but no signal check,
+    no exit (not even the -15% emergency exit), no entry and no write-off: a halt means no simulated orders."""
+    now=current_time(now)
+    quotes=_begin(s,quotes,now,config)
+    if not quotes:
+        since=s['curve'][-1]['time'] if s.get('curve') else 'start'
+        s['status']=f'EMERGENCY STOP — no simulated orders; no fresh quotes, valuation stale since {since}'
+        event(s,'Scout','No fresh market data during the emergency stop; equity shown is stale.',now)
+        return
+    _observe(s,quotes,now,config,limits)
+    blocked=[c for c,p in s['positions'].items() if c in quotes and sell_value(D(p['qty']),D(quotes[c]['bid']),config)/D(p['cost'])-1<=EMERGENCY_STOP]
+    _close(s,now,config)
+    s['status']=f'EMERGENCY STOP — no simulated orders; valuation live ({len(quotes)} of {len(COINS)} fresh quotes)'
+    event(s,'Scout',f'Received {len(quotes)} fresh public ticker snapshots; valuation only, trading stopped.',now)
+    if blocked:
+        s['status']+=f'; emergency exit blocked by the stop for {", ".join(blocked)}'
+        event(s,'Guardian',f'{", ".join(blocked)} at or below the {EMERGENCY_STOP:.0%} emergency exit, but the emergency stop blocked all orders; release the stop to let exits run.',now)
+    else:
+        event(s,'Guardian','Emergency stop engaged: positions marked at live bids; no simulated orders.',now)
+    event(s,'Penny',f'Virtual equity ${D(s["equity"]):.2f} (live mark, trading stopped); cash ${D(s["cash"]):.2f}.',now)
+
+def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
+    now=current_time(now)
+    quotes=_begin(s,quotes,now,config)
+    if not quotes:
+        s['status']='feed unavailable — no new fills'; event(s,'Scout','No fresh market data. Trading suspended.',now)
+        _decide(s,dict(outcome='ABSTAIN',reason='feed unavailable'),now)
+        return
+    s['status']='partial feed' if len(quotes)<len(COINS) else 'market data received'
+    event(s,'Scout',f'Received {len(quotes)} fresh public ticker snapshots.',now)
+    event(s,'Oracle',f'{len(COINS)-len(quotes)} products unavailable; missing quotes cannot be traded.',now)
+    _observe(s,quotes,now,config,limits)
     # A remainder worth less than the product minimum can never be sold; write it off so it stops holding a slot.
     for c,p in list(s['positions'].items()):
-        if c in quotes and dust(p,quotes[c]):
+        if c in quotes and dust(p,quotes[c],config):
             _decide(s,dict(coin=c,outcome='WRITE_OFF',reason='unsellable remainder below product minimum',quantity=p['qty'],written_off_cost=p['cost']),now)
             del s['positions'][c]
             if c in s['targets']: s['targets'].remove(c)
@@ -204,7 +239,7 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
             reason='incomplete feed'; spread=D(0)
         else:
             spread=D(quotes[c]['ask'])/D(quotes[c]['bid'])-1
-            budget,reason=entry_check(value,D(s['cash']),D(s['peak']),D(s['day_start']),len(s['positions']),s['entries_today'],quotes[c],len(quotes)==len(COINS),s['paused'],limits)
+            budget,reason=entry_check(value,D(s['cash']),D(s['peak']),D(s['day_start']),len(s['positions']),s['entries_today'],quotes[c],len(quotes)==len(COINS),s['paused'],limits,risk_review=s.get('risk_review'))
         fill=None
         if not reason:
             fill=buy_fill(quotes[c],budget,config)
@@ -219,8 +254,6 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
         event(s,'Guardian',f'Paper entry permitted for {c}: ${cost:.2f} filled; experimental only.',now)
         event(s,'Ace',f'Paper {fill["status"]} BUY {c}; ${cost:.2f} including modeled costs.',now)
         value=equity(s,config)
-    s['equity']=str(equity(s,config)); s['peak']=str(max(D(s['peak']),D(s['equity'])))
+    _close(s,now,config)
     event(s,'Architect','Ledger marked at estimated liquidation value; stale positions are flagged in UI.',now)
     event(s,'Penny',f'Virtual equity ${D(s["equity"]):.2f}; cash ${D(s["cash"]):.2f}.',now)
-    s['curve']=(s['curve']+[dict(time=stamp(now),value=s['equity'])])[-720:]
-    record(s,'equity',dict(tick=s['tick'],equity=s['equity'],cash=s['cash'],positions=len(s['positions'])),now=now)
