@@ -31,6 +31,7 @@ MAX_OUTPUT_TOKENS = 120
 QUEUE_SIZE = 4
 TIMEOUT_SECONDS = 60
 TOKEN_BUDGET_PER_HOUR = 20_000
+MAX_REPORTED_TOKENS = 1_000_000   # per count; a larger report still exhausts the hourly budget
 OUTPUT_SCHEMA = {
     "type": "object",
     "properties": {"kind": {"type": "string", "enum": ["ANALYSIS", "CHALLENGE"]},
@@ -64,13 +65,17 @@ class _NoRedirect(HTTPRedirectHandler):
 def validate_endpoint(url, resolver=socket.getaddrinfo):
     """Operator-configured endpoint must be a local or private-network service,
     so prompts never leave the machine or its Docker network."""
-    parts = urlsplit(url)
-    if parts.scheme not in ("http", "https") or not parts.hostname or parts.username or parts.password:
+    try:
+        parts = urlsplit(url)
+        hostname, port = parts.hostname, parts.port   # .port raises ValueError for a bad port
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise InferenceError("model URL is malformed") from exc
+    if parts.scheme not in ("http", "https") or not hostname or "@" in parts.netloc:
         raise InferenceError("model URL must be http(s)://host[:port] without credentials")
     if parts.path not in ("", "/") or parts.query or parts.fragment:
         raise InferenceError("model URL must not include a path or query")
     try:
-        infos = resolver(parts.hostname, parts.port or 80, type=socket.SOCK_STREAM)
+        infos = resolver(hostname, port or 80, type=socket.SOCK_STREAM)
     except OSError as exc:
         raise InferenceError("model host does not resolve") from exc
     for info in infos:
@@ -101,8 +106,17 @@ def ollama_chat(base_url, model, messages, opener=None):
         content = data["message"]["content"]
     except (ValueError, KeyError, TypeError) as exc:
         raise InferenceError("malformed model response") from exc
-    usage = int(data.get("prompt_eval_count") or 0) + int(data.get("eval_count") or 0)
-    return content, usage
+    return content, _reported_tokens(data, "prompt_eval_count") + _reported_tokens(data, "eval_count")
+
+
+def _reported_tokens(data, key):
+    """A server-reported token count: a non-negative integer, clamped so it cannot overflow the budget sum."""
+    value = data.get(key, 0)
+    if value is None:
+        return 0
+    if type(value) is not int or value < 0:
+        raise InferenceError(f"malformed model response: {key}")
+    return min(value, MAX_REPORTED_TOKENS)
 
 
 def _quoted(message):
@@ -197,6 +211,9 @@ class InferenceService:
                 self._stats["failed"] += 1
                 self._stats["last_error"] = str(exc)[:200]
             return None
+        # Defence in depth for injected chat functions: never record negative usage; an
+        # unusable count is charged as a full budget rather than as free.
+        tokens = min(max(0, tokens), 2 * MAX_REPORTED_TOKENS) if type(tokens) is int else self._budget
         with self._lock:
             self._usage.append((self._clock(), tokens))
             self._stats["last_latency_ms"] = int((self._clock() - started) * 1000)

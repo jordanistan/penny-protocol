@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 LEDGER_KINDS = ("decision", "order", "fill", "equity")
 
 
@@ -16,6 +16,9 @@ def connect(path):
     connection = sqlite3.connect(path)
     try:
         connection.execute("PRAGMA journal_mode=WAL")
+        # REPLACE conflict resolution deletes rows without firing delete triggers
+        # unless recursive triggers are on (per connection, not stored in the file).
+        connection.execute("PRAGMA recursive_triggers=ON")
         migrate(connection)
     except BaseException:
         connection.close()  # e.g. disk full: do not leak the half-opened handle
@@ -66,8 +69,23 @@ def migrate(connection):
             "INSERT INTO schema_migrations(version, applied_at) "
             "VALUES (1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         )
+    if current < 2:
+        # INSERT OR REPLACE / REPLACE must not rewrite a row, even on a connection
+        # without recursive_triggers. The triggers guard against code defects, not
+        # against someone with write access to the file (who can drop them).
+        connection.execute(
+            "CREATE TRIGGER IF NOT EXISTS ledger_no_replace BEFORE INSERT ON ledger "
+            "WHEN EXISTS (SELECT 1 FROM ledger WHERE sequence = NEW.sequence OR record_id = NEW.record_id) "
+            "BEGIN SELECT RAISE(ABORT, 'ledger is append-only'); END"
+        )
+        connection.execute(
+            "INSERT INTO schema_migrations(version, applied_at) "
+            "VALUES (2, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        )
     if current > SCHEMA_VERSION:
         raise RuntimeError(f"database schema {current} is newer than {SCHEMA_VERSION}")
+    if current < SCHEMA_VERSION:
+        connection.commit()  # record the migration even if the caller only reads
 
 
 def load(path, initial_factory):
