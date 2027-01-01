@@ -3,6 +3,11 @@
 Shared state for the next coding agent (Claude Code or Codex). Update at the end of every task.
 
 ## Last completed task
+Release rehearsal by Claude Code, 2027-01-01 (branch `claude/release-rehearsal`, not pushed or merged). Verdict in `RELEASE_READINESS.md`: `main` @ `03b14d7` **NO-GO**, the branch **CONDITIONAL GO** pending GitHub CI (Python 3.15, Bandit 1.9.4 + fail-closed guard, Trivy) and owner approval. 11 defects fixed with 27 regression tests (279 OK on host 3.14; 271 OK in the 3.15 image, 8 env-only). Evidence in `release-evidence/`. Open owner decisions: SEC-1 (typed phrase for drawdown release), SEC-3 (Host check on GETs), rebuilding the live container. New setting: `PENNY_PUBLIC_PORT`.
+
+Next planned task: hi-bit pixel-art redesign of the office and employees (owner decision 2027-01-01) on its own branch from `main`; needs a decision record superseding the NES art direction in `docs/GAME-DESIGN.md`.
+
+### Previous task
 Hardening pass by Claude Code, 2026-12-13 (branch `claude/hardening-pass`):
 - Python 3.13 runtime with pip removed from the image.
 - Streamed ledger reads, with tail-only loading on restart.

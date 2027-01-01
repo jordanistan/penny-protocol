@@ -1,0 +1,4 @@
+### Content-Length with latin-1 byte 0xB2 (superscript two) on POST
+[nc exit=0 ; empty reply = handler raised]
+  File "/app/app.py", line 335, in route_post
+ValueError: invalid literal for int() with base 10: '²'

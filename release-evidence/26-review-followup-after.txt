@@ -1,0 +1,32 @@
+# rehearsal defect tests
+test_glob_characters_in_db_name_do_not_defeat_uniqueness ... ok
+test_same_second_resets_keep_both_ledgers ... ok
+test_client_disconnect_during_post_is_not_a_storage_failure ... ok
+test_engine_accepts_quotes_slightly_in_the_future ... ok
+test_engine_still_rejects_quotes_far_in_the_future ... ok
+test_sandbox_freshness_matches_engine ... ok
+test_configured_public_port_is_accepted_same_origin_only ... ok
+test_default_port_behaviour_is_unchanged ... ok
+test_probe_detects_a_missing_origin_check_on_any_port ... ok
+test_public_port_setting_is_validated ... ok
+test_red_team_probe_still_reports_no_leaks ... ok
+test_ordinary_prices_still_parse ... ok
+test_parser_rejects_absurd_magnitudes ... ok
+test_product_rules_reject_absurd_increments ... ok
+test_real_coinbase_rule_values_still_parse ... ok
+test_responses_forbid_framing ... 127.0.0.1 - - [01/Jan/2027 10:56:20] "GET / HTTP/1.1" 200 -
+test_model_request_ignores_proxy_environment ... ok
+test_ci_bandit_supports_the_ci_python_and_fails_closed ... ok
+test_batched_ticker_behind_heartbeat_is_kept ... ok
+test_stale_ticker_is_still_ignored ... ok
+test_handler_has_a_bounded_socket_timeout ... ok
+test_stalled_body_is_dropped_after_the_timeout ... ok
+test_messages_limit_rejects_non_ascii_digits ... ok
+test_post_with_non_ascii_content_length_gets_a_reply ... 127.0.0.1 - - [01/Jan/2027 10:56:23] "POST /api/halt HTTP/1.1" 413 -
+test_research_non_ascii_length_does_not_abort_the_fetch ... ok
+Ran 25 tests in 5.178s
+OK
+# full suite (host Python 3.14.10)
+Ran 279 tests in 15.724s
+
+OK

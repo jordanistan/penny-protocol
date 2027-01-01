@@ -1,0 +1,65 @@
+...............127.0.0.1 - - [01/Jan/2027 16:12:00] "GET /api/state HTTP/1.1" 200 -
+.127.0.0.1 - - [01/Jan/2027 16:12:01] "GET /api/state HTTP/1.1" 503 -
+/usr/local/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 503: 'Service Unavailable'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+127.0.0.1 - - [01/Jan/2027 16:12:01] "GET /api/competition HTTP/1.1" 503 -
+127.0.0.1 - - [01/Jan/2027 16:12:01] "GET /api/progress HTTP/1.1" 503 -
+.....................................................................................................................ssssss..................................................EE.............................................................
+======================================================================
+ERROR: test_no_invisible_or_bidi_characters_in_source (test_repo_hygiene.HygieneTests.test_no_invisible_or_bidi_characters_in_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/src/tests/test_repo_hygiene.py", line 48, in test_no_invisible_or_bidi_characters_in_source
+    for path in tracked():
+                ~~~~~~~^^
+  File "/src/tests/test_repo_hygiene.py", line 26, in tracked
+    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/subprocess.py", line 699, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/subprocess.py", line 1243, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/subprocess.py", line 2186, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+======================================================================
+ERROR: test_no_secrets_in_tracked_files (test_repo_hygiene.HygieneTests.test_no_secrets_in_tracked_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/src/tests/test_repo_hygiene.py", line 32, in test_no_secrets_in_tracked_files
+    for path in tracked():
+                ~~~~~~~^^
+  File "/src/tests/test_repo_hygiene.py", line 26, in tracked
+    out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/subprocess.py", line 699, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/subprocess.py", line 1243, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.15/subprocess.py", line 2186, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+----------------------------------------------------------------------
+Ran 252 tests in 12.436s
+
+FAILED (errors=2, skipped=6)

@@ -1,0 +1,968 @@
+tests	UNKNOWN STEP	﻿2026-12-30T22:58:16.5535421Z Current runner version: '2.338.2'
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5554179Z ##[group]Runner Image Provisioner
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5554857Z Hosted Compute Agent
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5555222Z Version: 20261207.648
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5555604Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5556099Z Build Date: 2026-12-07T12:11:09Z
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5556559Z Worker ID: {69080cae-9208-443b-b0f1-a4f9db28f1ac}
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5557011Z Region: centralus
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5557374Z Cloud: Azure
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5557878Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5558721Z ##[group]Operating System
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5559235Z Ubuntu
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5559599Z 26.04.1
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5560006Z LTS
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5560343Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5560725Z ##[group]Runner Image
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5561144Z Image: ubuntu-26.04
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5561809Z Version: 20261214.36.1
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5562637Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5563547Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5564147Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5564867Z ##[group]GITHUB_TOKEN Permissions
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5566117Z Contents: read
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5566460Z Metadata: read
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5566906Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5568591Z Secret source: Actions
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5569193Z Cache mode: write
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5569638Z Prepare workflow directory
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5790507Z Prepare all required actions
+tests	UNKNOWN STEP	2026-12-30T22:58:16.5823706Z Getting action download info
+tests	UNKNOWN STEP	2026-12-30T22:58:16.9193876Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+tests	UNKNOWN STEP	2026-12-30T22:58:17.0377245Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+tests	UNKNOWN STEP	2026-12-30T22:58:17.1115550Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+tests	UNKNOWN STEP	2026-12-30T22:58:17.1513250Z Download action repository 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25' (SHA:ed142fd0673e97e23eac54620cfb913e5ce36c25)
+tests	UNKNOWN STEP	2026-12-30T22:58:17.5279901Z Getting action download info
+tests	UNKNOWN STEP	2026-12-30T22:58:17.7010191Z Download action repository 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514' (SHA:3fb12ec12f41e471780db15c232d5dd185dcb514)
+tests	UNKNOWN STEP	2026-12-30T22:58:17.8331252Z Download action repository 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae' (SHA:27d5ce7f107fe9357f9df03efb73ab90386fccae)
+tests	UNKNOWN STEP	2026-12-30T22:58:17.9468668Z Getting action download info
+tests	UNKNOWN STEP	2026-12-30T22:58:18.1148046Z Download action repository 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb' (SHA:9255dc7a253b0ccc959486e2bca901246202afeb)
+tests	UNKNOWN STEP	2026-12-30T22:58:18.2682393Z Download action repository 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8' (SHA:8e8c483db84b4bee98b60c0593521ed34d9990e8)
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3368649Z Complete job name: tests
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3983008Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3983402Z with:
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3983577Z   persist-credentials: false
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3983777Z   repository: jordanistan/penny-protocol
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3985417Z   token: ***
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3985577Z   ssh-strict: true
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3985738Z   ssh-user: git
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3985907Z   clean: true
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3986087Z   sparse-checkout-cone-mode: true
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3986299Z   fetch-depth: 1
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3986459Z   fetch-tags: false
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3986624Z   show-progress: true
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3986790Z   lfs: false
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3986940Z   submodules: false
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3987104Z   set-safe-directory: true
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3987298Z   allow-unsafe-pr-checkout: false
+tests	UNKNOWN STEP	2026-12-30T22:58:18.3987558Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4696558Z Syncing repository: jordanistan/penny-protocol
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4708937Z ##[group]Getting Git version info
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4709587Z Working directory is '/home/runner/work/penny-protocol/penny-protocol'
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4710468Z [command]/usr/bin/git version
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4721231Z git version 2.56.1
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4732074Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4738870Z Temporarily overriding HOME='/home/runner/work/_temp/b32312b7-3a9b-4aba-b937-ca67822594e3' before making global git config changes
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4739711Z Adding repository directory to the temporary git global config as a safe directory
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4743472Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/penny-protocol/penny-protocol
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4802430Z Deleting the contents of '/home/runner/work/penny-protocol/penny-protocol'
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4805213Z ##[group]Determining repository object format
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4806399Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4806903Z ##[group]Initializing the repository
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4810786Z [command]/usr/bin/git init /home/runner/work/penny-protocol/penny-protocol
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4914040Z hint: Using 'master' as the name for the initial branch. This default branch name
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4916453Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4916949Z hint: to use in all of your new repositories, which will suppress this warning,
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4917228Z hint: call:
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4917382Z hint:
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4917606Z hint: 	git config --global init.defaultBranch <name>
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4918046Z hint:
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4918378Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4918911Z hint: 'development'. The just-created branch can be renamed via this command:
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4919333Z hint:
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4919582Z hint: 	git branch -m <name>
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4919855Z hint:
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4920288Z hint: Disable this message with "git config set advice.defaultBranchName false"
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4923580Z Initialized empty Git repository in /home/runner/work/penny-protocol/penny-protocol/.git/
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4945034Z [command]/usr/bin/git remote add origin https://github.com/jordanistan/penny-protocol
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4991498Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4992158Z ##[group]Disabling automatic garbage collection
+tests	UNKNOWN STEP	2026-12-30T22:58:18.4994725Z [command]/usr/bin/git config --local gc.auto 0
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5034074Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5034547Z ##[group]Setting up auth
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5034903Z Removing SSH command configuration
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5065380Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5104125Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5475397Z Removing HTTP extra header
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5481283Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5510198Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5732653Z Removing includeIf entries pointing to credentials config files
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5737364Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tests	UNKNOWN STEP	2026-12-30T22:58:18.5768925Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tests	UNKNOWN STEP	2026-12-30T22:58:18.6016149Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+tests	UNKNOWN STEP	2026-12-30T22:58:18.6051496Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git.path /home/runner/work/_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config
+tests	UNKNOWN STEP	2026-12-30T22:58:18.6081747Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config
+tests	UNKNOWN STEP	2026-12-30T22:58:18.6118479Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config
+tests	UNKNOWN STEP	2026-12-30T22:58:18.6149003Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config
+tests	UNKNOWN STEP	2026-12-30T22:58:18.6177154Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:18.6177474Z ##[group]Fetching the repository
+tests	UNKNOWN STEP	2026-12-30T22:58:18.6182590Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +03b14d77585401a4aa0aa00b067998d6644f0f75:refs/remotes/origin/main
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1029742Z From https://github.com/jordanistan/penny-protocol
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1031397Z  * [new ref]         03b14d77585401a4aa0aa00b067998d6644f0f75 -> origin/main
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1034081Z [command]/usr/bin/git branch --list --remote origin/main
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1060163Z   origin/main
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1066049Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1087878Z 03b14d77585401a4aa0aa00b067998d6644f0f75
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1090957Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1091330Z ##[group]Determining the checkout info
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1091754Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1094079Z [command]/usr/bin/git sparse-checkout disable
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1137601Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1164630Z ##[group]Checking out the ref
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1167001Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1281188Z Switched to a new branch 'main'
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1285301Z branch 'main' set up to track 'origin/main'.
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1289984Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1327950Z [command]/usr/bin/git log -1 --format=%H
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1350767Z 03b14d77585401a4aa0aa00b067998d6644f0f75
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1358363Z ##[group]Removing auth
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1358659Z Removing SSH command configuration
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1360865Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1387121Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1614299Z Removing HTTP extra header
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1616327Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1644252Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1864851Z Removing includeIf entries pointing to credentials config files
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1869525Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1892936Z includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git.path
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1893326Z includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git/worktrees/*.path
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1893638Z includeif.gitdir:/github/workspace/.git.path
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1893949Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1900404Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git.path
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1921629Z /home/runner/work/_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1929790Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-32222610\-4a77\-4448\-b644\-5e0e69f2e82d\.config
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1961172Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git/worktrees/*.path
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1982766Z /home/runner/work/_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config
+tests	UNKNOWN STEP	2026-12-30T22:58:19.1988703Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-32222610\-4a77\-4448\-b644\-5e0e69f2e82d\.config
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2021929Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2043384Z /github/runner_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2049799Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-32222610\-4a77\-4448\-b644\-5e0e69f2e82d\.config
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2079491Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2100429Z /github/runner_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2106549Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-32222610\-4a77\-4448\-b644\-5e0e69f2e82d\.config
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2136744Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2361582Z Removing credentials config '/home/runner/work/_temp/git-credentials-32222610-4a77-4448-b644-5e0e69f2e82d.config'
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2369764Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2570969Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2571247Z with:
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2571400Z   python-version: 3.13
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2571565Z   check-latest: false
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2573118Z   token: ***
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2573339Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2573606Z   update-environment: true
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2573786Z   allow-prereleases: false
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2573959Z   freethreaded: false
+tests	UNKNOWN STEP	2026-12-30T22:58:19.2574118Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3349448Z ##[group]Installed versions
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3414818Z Successfully set up CPython (3.13.18)
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3415305Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3522359Z ##[group]Run python -m unittest discover -s tests -v
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3522860Z ^[[36;1mpython -m unittest discover -s tests -v^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3581128Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3581473Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3581790Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3582273Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3582752Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3583188Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3583622Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3584052Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:19.3584422Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:19.8435880Z test_cycle_tracks_progress_and_announces_milestones (test_app_messages.AppMessageTests.test_cycle_tracks_progress_and_announces_milestones) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:19.8862463Z test_emergency_stop_blocks_all_simulated_orders_until_confirmed_resume (test_app_messages.AppMessageTests.test_emergency_stop_blocks_all_simulated_orders_until_confirmed_resume) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:19.9018221Z test_history_fetch_skips_failed_products_and_merges_the_rest (test_app_messages.AppMessageTests.test_history_fetch_skips_failed_products_and_merges_the_rest) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:19.9020815Z test_invalid_model_configuration_disables_model (test_app_messages.AppMessageTests.test_invalid_model_configuration_disables_model) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.0128092Z test_live_cycle_and_restart_rebuild_match (test_app_messages.AppMessageTests.test_live_cycle_and_restart_rebuild_match) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.1655101Z test_messages_api_filters_and_threads (test_app_messages.AppMessageTests.test_messages_api_filters_and_threads) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.1658947Z test_messages_api_rejects_bad_input (test_app_messages.AppMessageTests.test_messages_api_rejects_bad_input) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.3026236Z test_new_company_requires_confirmation_and_archives (test_app_messages.AppMessageTests.test_new_company_requires_confirmation_and_archives) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.4082657Z test_publish_submits_verdicts_to_model_reviewers (test_app_messages.AppMessageTests.test_publish_submits_verdicts_to_model_reviewers) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.4083909Z test_rebuild_without_database_is_empty (test_app_messages.AppMessageTests.test_rebuild_without_database_is_empty) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.4095727Z test_research_worker_posts_oracle_messages_and_survives_errors (test_app_messages.AppMessageTests.test_research_worker_posts_oracle_messages_and_survives_errors) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.4417656Z test_resume_after_drawdown_halt_resets_peak_so_entries_restart (test_app_messages.AppMessageTests.test_resume_after_drawdown_halt_resets_peak_so_entries_restart) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.4782086Z test_sandboxes_run_isolated_from_main_wallet_and_report (test_app_messages.AppMessageTests.test_sandboxes_run_isolated_from_main_wallet_and_report) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.4791397Z test_translation_fault_does_not_raise (test_app_messages.AppMessageTests.test_translation_fault_does_not_raise) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.4813923Z test_failed_setup_closes_connection (test_app_storage.ConnectTests.test_failed_setup_closes_connection) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.4950741Z test_healthy_state_reports_storage_and_hides_journal (test_app_storage.HandlerTests.test_healthy_state_reports_storage_and_hides_journal) ... 127.0.0.1 - - [30/Dec/2026 22:58:20] "GET /api/state HTTP/1.1" 200 -
+tests	UNKNOWN STEP	2026-12-30T22:58:20.9905766Z ok
+tests	UNKNOWN STEP	2026-12-30T22:58:20.9919481Z test_unwritable_storage_returns_503_with_status (test_app_storage.HandlerTests.test_unwritable_storage_returns_503_with_status) ... 127.0.0.1 - - [30/Dec/2026 22:58:20] "GET /api/state HTTP/1.1" 503 -
+tests	UNKNOWN STEP	2026-12-30T22:58:20.9925911Z 127.0.0.1 - - [30/Dec/2026 22:58:20] "GET /api/competition HTTP/1.1" 503 -
+tests	UNKNOWN STEP	2026-12-30T22:58:20.9932438Z 127.0.0.1 - - [30/Dec/2026 22:58:20] "GET /api/progress HTTP/1.1" 503 -
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4940899Z ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4949042Z test_logs_once_per_outage_and_reports_recovery (test_app_storage.StorageHealthTests.test_logs_once_per_outage_and_reports_recovery) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4949968Z test_cash_and_buy_hold_share_the_strategy_timestamp (test_benchmarks.BenchmarkTests.test_cash_and_buy_hold_share_the_strategy_timestamp) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4973709Z test_missing_product_reports_unavailable_instead_of_fabricating (test_benchmarks.BenchmarkTests.test_missing_product_reports_unavailable_instead_of_fabricating) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4974604Z test_unfillable_product_stays_as_cash_and_is_reported (test_benchmarks.BenchmarkTests.test_unfillable_product_stays_as_cash_and_is_reported) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4975215Z test_pages_by_300_hours_on_the_fixed_host (test_candles.FetchTests.test_pages_by_300_hours_on_the_fixed_host) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4975847Z test_parses_sorts_and_dedupes (test_candles.ParseTests.test_parses_sorts_and_dedupes) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4976631Z test_rejects_malformed_future_and_unaligned (test_candles.ParseTests.test_rejects_malformed_future_and_unaligned) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.4977524Z test_seed_records_provenance_and_skips_failures_without_inventing (test_candles.SeedTests.test_seed_records_provenance_and_skips_failures_without_inventing) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5017269Z test_flat_market_only_benchmarks_trade_and_cash_untouched (test_competition.CompetitionTests.test_flat_market_only_benchmarks_trade_and_cash_untouched) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5018187Z test_freshness_filter (test_competition.CompetitionTests.test_freshness_filter) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5028379Z test_partial_feed_blocks_entries_but_not_marking (test_competition.CompetitionTests.test_partial_feed_blocks_entries_but_not_marking) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5042801Z test_sandboxes_are_isolated (test_competition.CompetitionTests.test_sandboxes_are_isolated) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5079857Z test_state_is_json_serializable_and_deterministic (test_competition.CompetitionTests.test_state_is_json_serializable_and_deterministic) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5093446Z test_stop_loss_exit_and_losses_recorded (test_competition.CompetitionTests.test_stop_loss_exit_and_losses_recorded) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5094313Z test_default_sizing_is_ten_percent (test_competition.GuardianTests.test_default_sizing_is_ten_percent) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5094995Z test_each_gate_rejects (test_competition.GuardianTests.test_each_gate_rejects) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5095718Z test_explicit_budget_still_capped_by_cash (test_competition.GuardianTests.test_explicit_budget_still_capped_by_cash) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5096406Z test_stop_loss (test_competition.GuardianTests.test_stop_loss) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5096976Z test_all_evidence_required (test_competition.PromotionTests.test_all_evidence_required) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5098045Z test_benchmarks_never_eligible_and_promotion_never_automatic (test_competition.PromotionTests.test_benchmarks_never_eligible_and_promotion_never_automatic) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5099075Z test_breakout_and_trend_and_squeeze (test_competition.StrategySignalTests.test_breakout_and_trend_and_squeeze) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5099921Z test_insufficient_history_never_signals (test_competition.StrategySignalTests.test_insufficient_history_never_signals) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5100675Z test_mean_reversion (test_competition.StrategySignalTests.test_mean_reversion) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5101276Z test_momentum (test_competition.StrategySignalTests.test_momentum) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5604453Z test_daily_loss_and_pause_block_entries (test_engine.EngineTests.test_daily_loss_and_pause_block_entries) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.5832803Z test_daily_signal_buys_top_three_at_guardian_size (test_engine.EngineTests.test_daily_signal_buys_top_three_at_guardian_size) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.6056605Z test_drawdown_halt_latches_until_owner_resumes (test_engine.EngineTests.test_drawdown_halt_latches_until_owner_resumes) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.6265006Z test_dust_remainders_are_written_off_and_free_position_slots (test_engine.EngineTests.test_dust_remainders_are_written_off_and_free_position_slots) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.6475228Z test_emergency_stop_exits_on_any_tick_and_blocks_same_day_reentry (test_engine.EngineTests.test_emergency_stop_exits_on_any_tick_and_blocks_same_day_reentry) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.6682433Z test_entry_records_linked_decision_order_fill_and_equity (test_engine.EngineTests.test_entry_records_linked_decision_order_fill_and_equity) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.7102534Z test_exit_can_fill_partially_without_erasing_remainder (test_engine.EngineTests.test_exit_can_fill_partially_without_erasing_remainder) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.7460796Z test_history_arriving_later_in_the_day_is_used_within_the_hour (test_engine.EngineTests.test_history_arriving_later_in_the_day_is_used_within_the_hour) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.7735494Z test_holding_after_fees_does_not_churn (test_engine.EngineTests.test_holding_after_fees_does_not_churn) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.8311805Z test_holding_that_still_qualifies_is_kept_when_another_coin_ranks_higher (test_engine.EngineTests.test_holding_that_still_qualifies_is_kept_when_another_coin_ranks_higher) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.8521196Z test_missing_history_never_forces_a_sale (test_engine.EngineTests.test_missing_history_never_forces_a_sale) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.8726172Z test_missing_rules_and_stale_quotes_cannot_fill (test_engine.EngineTests.test_missing_rules_and_stale_quotes_cannot_fill) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.8932790Z test_no_coin_qualifies_holds_cash (test_engine.EngineTests.test_no_coin_qualifies_holds_cash) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.8933283Z test_outage (test_engine.EngineTests.test_outage) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.9146987Z test_partial_depth_fill_uses_observed_size (test_engine.EngineTests.test_partial_depth_fill_uses_observed_size) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.9360263Z test_partial_feed_defers_the_daily_check (test_engine.EngineTests.test_partial_feed_defers_the_daily_check) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.9716532Z test_ranks_by_28_day_return (test_engine.EngineTests.test_ranks_by_28_day_return) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:21.9717028Z test_reject_invalid (test_engine.EngineTests.test_reject_invalid) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.0296763Z test_signal_is_checked_once_per_utc_day (test_engine.EngineTests.test_signal_is_checked_once_per_utc_day) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.0297326Z test_start (test_engine.EngineTests.test_start) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.0520812Z test_thin_book_entry_does_not_open_dust_position (test_engine.EngineTests.test_thin_book_entry_does_not_open_dust_position) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.0522011Z test_without_history_it_collects_and_never_trades (test_engine.EngineTests.test_without_history_it_collects_and_never_trades) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.0547058Z test_bars_keep_last_mid_per_hour_and_cap_length (test_engine.TrendSignalTests.test_bars_keep_last_mid_per_hour_and_cap_length) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.0708525Z test_needs_history_for_new_company_or_long_gap_only (test_engine.TrendSignalTests.test_needs_history_for_new_company_or_long_gap_only) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.0709465Z test_seeded_candles_fill_gaps_but_never_overwrite_live_bars (test_engine.TrendSignalTests.test_seeded_candles_fill_gaps_but_never_overwrite_live_bars) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.0884769Z test_signal_needs_ninety_percent_of_fifty_days (test_engine.TrendSignalTests.test_signal_needs_ninety_percent_of_fifty_days) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1103248Z test_signal_reports_which_condition_failed (test_engine.TrendSignalTests.test_signal_reports_which_condition_failed) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1104082Z test_buy_rounds_down_and_accounts_for_fee_and_slippage (test_execution.ExecutionTests.test_buy_rounds_down_and_accounts_for_fee_and_slippage) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1105304Z test_configuration_is_bounded (test_execution.ExecutionTests.test_configuration_is_bounded) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1106510Z test_minimum_notional_and_disabled_market_reject (test_execution.ExecutionTests.test_minimum_notional_and_disabled_market_reject) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1107253Z test_sell_uses_observed_bid_depth (test_execution.ExecutionTests.test_sell_uses_observed_bid_depth) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1108132Z test_thin_depth_buy_below_minimum_is_rejected_not_dust (test_execution.ExecutionTests.test_thin_depth_buy_below_minimum_is_rejected_not_dust) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1108984Z test_top_of_book_depth_causes_partial_fill (test_execution.ExecutionTests.test_top_of_book_depth_causes_partial_fill) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1110033Z test_local_and_private_endpoints_allowed (test_inference.EndpointTests.test_local_and_private_endpoints_allowed) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1110769Z test_remote_or_unsafe_endpoints_refused (test_inference.EndpointTests.test_remote_or_unsafe_endpoints_refused) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1111921Z test_approvals_always_rejections_rarely (test_inference.SchedulerTests.test_approvals_always_rejections_rarely) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1112650Z test_non_verdicts_and_abstains_ignored (test_inference.SchedulerTests.test_non_verdicts_and_abstains_ignored) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1113860Z test_bounded_queue_drops_instead_of_blocking (test_inference.ServiceTests.test_bounded_queue_drops_instead_of_blocking) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1114601Z test_dropped_submission_releases_hold (test_inference.ServiceTests.test_dropped_submission_releases_hold) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1119794Z test_failures_recorded_and_context_bounded (test_inference.ServiceTests.test_failures_recorded_and_context_bounded) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1121577Z test_hourly_token_budget (test_inference.ServiceTests.test_hourly_token_budget) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1124764Z test_model_cannot_escalate_authority_or_add_fields (test_inference.ServiceTests.test_model_cannot_escalate_authority_or_add_fields) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1125873Z test_prompt_quotes_thread_as_data_with_no_evidence_or_secrets (test_inference.ServiceTests.test_prompt_quotes_thread_as_data_with_no_evidence_or_secrets) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1127053Z test_review_target_is_held_until_processed (test_inference.ServiceTests.test_review_target_is_held_until_processed) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1128266Z test_valid_review_posts_model_message_with_inherited_evidence (test_inference.ServiceTests.test_valid_review_posts_model_message_with_inherited_evidence) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1130230Z test_oversized_or_malformed_responses_rejected (test_inference.TransportTests.test_oversized_or_malformed_responses_rejected) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1130927Z test_request_shape_and_usage (test_inference.TransportTests.test_request_shape_and_usage) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1131690Z test_auction_or_restricted_status_disables_market_fills (test_marketdata.MarketDataTests.test_auction_or_restricted_status_disables_market_fills) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1132687Z test_parses_public_level_one_book_without_multiplying_order_count (test_marketdata.MarketDataTests.test_parses_public_level_one_book_without_multiplying_order_count) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.1134142Z test_product_metadata_must_match_expected_usd_product (test_marketdata.MarketDataTests.test_product_metadata_must_match_expected_usd_product) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7248321Z test_control_endpoint_holds_meeting_from_live_state (test_meeting.AppMeetingTests.test_control_endpoint_holds_meeting_from_live_state) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7249421Z test_daily_meeting_once_per_utc_day (test_meeting.AppMeetingTests.test_daily_meeting_once_per_utc_day) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7250490Z test_scout_reports_only_feed_changes (test_meeting.AppMeetingTests.test_scout_reports_only_feed_changes) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7252988Z test_meeting_is_one_valid_thread_with_minutes (test_meeting.HoldMeetingTests.test_meeting_is_one_valid_thread_with_minutes) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7258057Z test_repeated_meetings_are_not_folded (test_meeting.HoldMeetingTests.test_repeated_meetings_are_not_folded) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7259110Z test_drawdown_halt_asks_the_owner_to_review (test_meeting.RollCallTests.test_drawdown_halt_asks_the_owner_to_review) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7259904Z test_failing_research_source_is_named (test_meeting.RollCallTests.test_failing_research_source_is_named) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7268597Z test_healthy_company_only_newton_waits_on_backlog (test_meeting.RollCallTests.test_healthy_company_only_newton_waits_on_backlog) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7274459Z test_hex_reports_sweep_and_failures_become_needs (test_meeting.RollCallTests.test_hex_reports_sweep_and_failures_become_needs) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7274932Z test_real_problems_become_needs (test_meeting.RollCallTests.test_real_problems_become_needs) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7275501Z test_staffing_gap_is_the_uncovered_duty (test_meeting.RollCallTests.test_staffing_gap_is_the_uncovered_duty) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7276217Z test_compound_rejects_impossible_loss (test_metrics.CompoundTests.test_compound_rejects_impossible_loss) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7276894Z test_compound_uses_realized_returns (test_metrics.CompoundTests.test_compound_uses_realized_returns) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7277462Z test_period_returns_rejects_nonpositive_equity (test_metrics.CompoundTests.test_period_returns_rejects_nonpositive_equity) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7278139Z test_monotonic_curve_has_zero_drawdown (test_metrics.DrawdownTests.test_monotonic_curve_has_zero_drawdown) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7278644Z test_peak_to_trough (test_metrics.DrawdownTests.test_peak_to_trough) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7278976Z test_formula_subtracts_costs (test_metrics.ExpectedValueTests.test_formula_subtracts_costs) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7279396Z test_rejects_invalid_probability_and_signs (test_metrics.ExpectedValueTests.test_rejects_invalid_probability_and_signs) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7279792Z test_cli_reads_jsonl (test_metrics.LedgerSummaryTests.test_cli_reads_jsonl) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7280151Z test_empty_ledger_reports_no_marks (test_metrics.LedgerSummaryTests.test_empty_ledger_reports_no_marks) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7280851Z test_engine_journal_is_summarizable (test_metrics.LedgerSummaryTests.test_engine_journal_is_summarizable) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7281322Z test_insufficient_sample_ratios_stay_unavailable (test_metrics.LedgerSummaryTests.test_insufficient_sample_ratios_stay_unavailable) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7281789Z test_read_jsonl_rejects_non_objects (test_metrics.LedgerSummaryTests.test_read_jsonl_rejects_non_objects) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7282197Z test_rejects_out_of_order_sequence (test_metrics.LedgerSummaryTests.test_rejects_out_of_order_sequence) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7282614Z test_summary_reconciles_pnl_and_fees (test_metrics.LedgerSummaryTests.test_summary_reconciles_pnl_and_fees) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7282977Z test_sharpe_known_value (test_metrics.RatioTests.test_sharpe_known_value) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7283317Z test_sharpe_requires_minimum_sample (test_metrics.RatioTests.test_sharpe_requires_minimum_sample) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7283715Z test_sharpe_zero_variance_unavailable (test_metrics.RatioTests.test_sharpe_zero_variance_unavailable) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7284113Z test_sortino_only_penalizes_downside (test_metrics.RatioTests.test_sortino_only_penalizes_downside) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7284513Z test_sortino_without_losses_unavailable (test_metrics.RatioTests.test_sortino_without_losses_unavailable) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7284911Z test_profit_factor_and_win_loss (test_metrics.TradeStatsTests.test_profit_factor_and_win_loss) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.7285362Z test_undefined_ratios_are_unavailable_not_infinite (test_metrics.TradeStatsTests.test_undefined_ratios_are_unavailable_not_infinite) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8775825Z test_api_builds_from_the_ledger (test_news.EndpointTests.test_api_builds_from_the_ledger) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8776910Z test_live_endpoint_is_cached (test_news.EndpointTests.test_live_endpoint_is_cached) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8779358Z test_always_carries_the_paper_only_notice (test_news.HeadlineTests.test_always_carries_the_paper_only_notice) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8781142Z test_breaking_list_is_capped (test_news.HeadlineTests.test_breaking_list_is_capped) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8782266Z test_breaking_news_comes_first_and_covers_only_the_last_hour (test_news.HeadlineTests.test_breaking_news_comes_first_and_covers_only_the_last_hour) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8783479Z test_missing_data_is_reported_not_invented (test_news.HeadlineTests.test_missing_data_is_reported_not_invented) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8784443Z test_only_unmet_needs_from_the_latest_meeting_are_shown (test_news.HeadlineTests.test_only_unmet_needs_from_the_latest_meeting_are_shown) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8785492Z test_staff_activity_counts_distinct_messages_and_ignores_old_ones (test_news.HeadlineTests.test_staff_activity_counts_distinct_messages_and_ignores_old_ones) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8786471Z test_summary_matches_the_daily_report_figures (test_news.HeadlineTests.test_summary_matches_the_daily_report_figures) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:22.8787511Z test_text_is_single_line_and_markup_free (test_news.HeadlineTests.test_text_is_single_line_and_markup_free) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1330485Z test_every_desk_reaches_every_room_spot (test_office_paths.OfficePathTests.test_every_desk_reaches_every_room_spot) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1331415Z test_hobby_and_game_spots_are_reachable_in_place (test_office_paths.OfficePathTests.test_hobby_and_game_spots_are_reachable_in_place) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1338598Z test_routes_never_cross_walls_or_other_rooms (test_office_paths.OfficePathTests.test_routes_never_cross_walls_or_other_rooms) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1339362Z test_same_room_moves_are_direct_and_routing_is_cheap (test_office_paths.OfficePathTests.test_same_room_moves_are_direct_and_routing_is_cheap) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1339895Z test_server_room_is_locked_to_badge_holders (test_office_paths.OfficePathTests.test_server_room_is_locked_to_badge_holders) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1340479Z test_spots_stay_inside_their_rooms (test_office_paths.OfficePathTests.test_spots_stay_inside_their_rooms) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1503832Z test_day_long_discipline_and_benchmark (test_progression.AchievementTests.test_day_long_discipline_and_benchmark) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1508204Z test_guardian_counts_only_entry_rejections (test_progression.AchievementTests.test_guardian_counts_only_entry_rejections) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1508775Z test_level_up_once_and_never_lost (test_progression.AchievementTests.test_level_up_once_and_never_lost) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1511814Z test_outage_and_first_trade_and_no_reward_for_trade_count (test_progression.AchievementTests.test_outage_and_first_trade_and_no_reward_for_trade_count) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1541549Z test_patience_rewards_not_trading (test_progression.AchievementTests.test_patience_rewards_not_trading) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1542357Z test_summary_lists_all_achievements (test_progression.AchievementTests.test_summary_lists_all_achievements) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1543013Z test_thresholds_and_unlocks (test_progression.LevelTests.test_thresholds_and_unlocks) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1544578Z test_bounded_history_evicts_oldest (test_protocol.BusTests.test_bounded_history_evicts_oldest) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1564081Z test_concurrent_posts_get_unique_ordered_ids (test_protocol.BusTests.test_concurrent_posts_get_unique_ordered_ids) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1564546Z test_rejects_unvalidated_dicts (test_protocol.BusTests.test_rejects_unvalidated_dicts) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1565217Z test_reply_must_reference_retained_message (test_protocol.BusTests.test_reply_must_reference_retained_message) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1568440Z test_approvals_executions_and_milestones_never_fold (test_protocol.CoalescingTests.test_approvals_executions_and_milestones_never_fold) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1570649Z test_changed_reason_coin_or_equity_is_not_folded (test_protocol.CoalescingTests.test_changed_reason_coin_or_equity_is_not_folded) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1571981Z test_clear_resets_coalescing (test_protocol.CoalescingTests.test_clear_resets_coalescing) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1574601Z test_identical_rejections_fold_into_latest_pair (test_protocol.CoalescingTests.test_identical_rejections_fold_into_latest_pair) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1575462Z test_idle_folds (test_protocol.CoalescingTests.test_idle_folds) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.1608237Z test_interleaved_coins_fold_per_coin_and_equity_folds_when_unchanged (test_protocol.CoalescingTests.test_interleaved_coins_fold_per_coin_and_equity_folds_when_unchanged) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6058218Z test_quiet_day_fits_in_window (test_protocol.CoalescingTests.test_quiet_day_fits_in_window) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6060270Z test_replied_or_held_messages_are_kept (test_protocol.CoalescingTests.test_replied_or_held_messages_are_kept) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6280900Z test_engine_entry_becomes_linked_conversation (test_protocol.JournalTranslationTests.test_engine_entry_becomes_linked_conversation) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6281540Z test_permission_table_covers_every_role (test_protocol.JournalTranslationTests.test_permission_table_covers_every_role) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6705954Z test_rejected_entry_and_idle_and_exit (test_protocol.JournalTranslationTests.test_rejected_entry_and_idle_and_exit) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6923073Z test_write_off_becomes_a_guardian_abstain_verdict (test_protocol.JournalTranslationTests.test_write_off_becomes_a_guardian_abstain_verdict) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6924682Z test_confidence_requires_calibration_evidence (test_protocol.MessageValidationTests.test_confidence_requires_calibration_evidence) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6925391Z test_model_output_cannot_approve_or_execute (test_protocol.MessageValidationTests.test_model_output_cannot_approve_or_execute) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6926165Z test_payload_cannot_claim_deterministic_origin (test_protocol.MessageValidationTests.test_payload_cannot_claim_deterministic_origin) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6926682Z test_role_permissions_are_enforced (test_protocol.MessageValidationTests.test_role_permissions_are_enforced) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6927521Z test_text_bounds_and_control_characters (test_protocol.MessageValidationTests.test_text_bounds_and_control_characters) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6928505Z test_time_must_be_timezone_aware (test_protocol.MessageValidationTests.test_time_must_be_timezone_aware) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6929665Z test_unknown_fields_and_missing_evidence_rejected (test_protocol.MessageValidationTests.test_unknown_fields_and_missing_evidence_rejected) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6930636Z test_valid_message_round_trips (test_protocol.MessageValidationTests.test_valid_message_round_trips) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.6938450Z test_verdict_and_challenge_structure (test_protocol.MessageValidationTests.test_verdict_and_challenge_structure) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.8089804Z test_clean_sweeps_fold_and_failures_challenge_the_owner (test_redteam.PublishTests.test_clean_sweeps_fold_and_failures_challenge_the_owner) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.8090771Z test_hex_cannot_approve_execute_or_propose (test_redteam.PublishTests.test_hex_cannot_approve_execute_or_propose) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.8091632Z test_engine_treats_invalid_quotes_as_missing (test_redteam.QuoteProblemTests.test_engine_treats_invalid_quotes_as_missing) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.8092282Z test_reasons (test_redteam.QuoteProblemTests.test_reasons) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.8092895Z test_crashing_probe_is_a_failure_not_a_crash (test_redteam.SweepTests.test_crashing_probe_is_a_failure_not_a_crash) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.9445926Z test_each_probe_catches_a_planted_weakness (test_redteam.SweepTests.test_each_probe_catches_a_planted_weakness) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:23.9661782Z test_engine_probe_rejects_itself_when_its_control_fails (test_redteam.SweepTests.test_engine_probe_rejects_itself_when_its_control_fails) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.0805856Z test_every_defence_holds_today (test_redteam.SweepTests.test_every_defence_holds_today) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.1957350Z test_probes_never_use_the_network (test_redteam.SweepTests.test_probes_never_use_the_network) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.1968453Z test_engine_observer_never_receives_future_frame (test_replay.ReplayTests.test_engine_observer_never_receives_future_frame) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.1975081Z test_ledger_records_stream_and_do_not_accumulate_in_memory (test_replay.ReplayTests.test_ledger_records_stream_and_do_not_accumulate_in_memory) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.1982693Z test_rejects_missing_provenance_and_unknown_products (test_replay.ReplayTests.test_rejects_missing_provenance_and_unknown_products) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.1989983Z test_rejects_out_of_order_and_duplicate_rows (test_replay.ReplayTests.test_rejects_out_of_order_and_duplicate_rows) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.2458573Z test_replay_is_deterministic_and_uses_simulation_timestamps (test_replay.ReplayTests.test_replay_is_deterministic_and_uses_simulation_timestamps) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.2461041Z test_simulation_clock_refuses_backwards_time (test_replay.ReplayTests.test_simulation_clock_refuses_backwards_time) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.2463427Z test_ci_actions_pinned_by_commit (test_repo_hygiene.HygieneTests.test_ci_actions_pinned_by_commit) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.2465067Z test_compose_stays_loopback_and_unprivileged (test_repo_hygiene.HygieneTests.test_compose_stays_loopback_and_unprivileged) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.2909202Z test_image_contains_every_local_module_the_app_imports (test_repo_hygiene.HygieneTests.test_image_contains_every_local_module_the_app_imports) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3093786Z test_no_invisible_or_bidi_characters_in_source (test_repo_hygiene.HygieneTests.test_no_invisible_or_bidi_characters_in_source) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3605746Z test_no_secrets_in_tracked_files (test_repo_hygiene.HygieneTests.test_no_secrets_in_tracked_files) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3654037Z test_runtime_code_has_no_authenticated_or_order_paths (test_repo_hygiene.HygieneTests.test_runtime_code_has_no_authenticated_or_order_paths) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3673542Z test_sbom_covers_every_runtime_file (test_repo_hygiene.HygieneTests.test_sbom_covers_every_runtime_file) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3767975Z test_control_writes_report_from_live_ledger (test_reports.AppTests.test_control_writes_report_from_live_ledger) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3774879Z test_daily_report_includes_meeting_minutes (test_reports.AppTests.test_daily_report_includes_meeting_minutes) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3776454Z test_report_contains_each_section_and_team_notes (test_reports.BuildTests.test_report_contains_each_section_and_team_notes) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3777407Z test_untrusted_text_cannot_inject_obsidian_links_or_markup (test_reports.BuildTests.test_untrusted_text_cannot_inject_obsidian_links_or_markup) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3778605Z test_empty_window_reports_missing_data_instead_of_inventing_it (test_reports.WindowTests.test_empty_window_reports_missing_data_instead_of_inventing_it) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3779425Z test_only_the_last_24_hours_count (test_reports.WindowTests.test_only_the_last_24_hours_count) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3785014Z test_write_is_atomic_and_rejects_paths (test_reports.WriteTests.test_write_is_atomic_and_rejects_paths) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3791098Z test_concurrent_status_reads_are_safe (test_research.GatewayTests.test_concurrent_status_reads_are_safe) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3794781Z test_exponential_backoff_on_failure_is_capped (test_research.GatewayTests.test_exponential_backoff_on_failure_is_capped) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3796057Z test_rate_limit_between_fetches (test_research.GatewayTests.test_rate_limit_between_fetches) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3797442Z test_suspicious_items_withheld_and_duplicates_suppressed (test_research.GatewayTests.test_suspicious_items_withheld_and_duplicates_suppressed) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3798935Z test_engine_does_not_import_research (test_research.MessageTests.test_engine_does_not_import_research) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3800479Z test_items_become_cited_oracle_observations (test_research.MessageTests.test_items_become_cited_oracle_observations) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3801158Z test_oracle_cannot_issue_verdicts (test_research.MessageTests.test_oracle_cannot_issue_verdicts) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3801822Z test_sources_are_fixed_https_and_pinned (test_research.MessageTests.test_sources_are_fixed_https_and_pinned) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3802442Z test_atom_entry_with_href_link (test_research.ParseTests.test_atom_entry_with_href_link) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3803425Z test_drops_are_counted_not_repaired (test_research.ParseTests.test_drops_are_counted_not_repaired) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3804095Z test_entity_and_doctype_attacks_rejected (test_research.ParseTests.test_entity_and_doctype_attacks_rejected) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3807400Z test_item_cap (test_research.ParseTests.test_item_cap) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3810562Z test_markup_and_control_characters_are_stripped (test_research.ParseTests.test_markup_and_control_characters_are_stripped) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3811990Z test_prompt_injection_is_flagged (test_research.ParseTests.test_prompt_injection_is_flagged) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3812648Z test_rss_item_accepted_with_utc_timestamp (test_research.ParseTests.test_rss_item_accepted_with_utc_timestamp) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3813889Z test_connects_to_vetted_public_address_without_credentials (test_research.TransportTests.test_connects_to_vetted_public_address_without_credentials) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3814805Z test_only_allowlisted_https_hosts (test_research.TransportTests.test_only_allowlisted_https_hosts) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3816111Z test_private_or_mixed_dns_answers_are_refused (test_research.TransportTests.test_private_or_mixed_dns_answers_are_refused) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3817412Z test_redirects_errors_types_and_size_refused (test_research.TransportTests.test_redirects_errors_types_and_size_refused) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3870995Z test_jsonl_export_is_sequence_ordered_and_machine_readable (test_storage.StorageTests.test_jsonl_export_is_sequence_ordered_and_machine_readable) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3921431Z test_ledger_rejects_update_and_delete (test_storage.StorageTests.test_ledger_rejects_update_and_delete) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.3985132Z test_migrates_existing_snapshot_database (test_storage.StorageTests.test_migrates_existing_snapshot_database) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4111723Z test_operations_close_connections (test_storage.StorageTests.test_operations_close_connections) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4170911Z test_save_appends_pending_records_once_and_restores_sequence (test_storage.StorageTests.test_save_appends_pending_records_once_and_restores_sequence) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4226698Z test_streaming_crosses_batch_boundaries_in_order (test_storage.StorageTests.test_streaming_crosses_batch_boundaries_in_order) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4276189Z test_tail_rejects_invalid_values (test_storage.StorageTests.test_tail_rejects_invalid_values) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4490956Z test_tail_returns_newest_records_oldest_first (test_storage.StorageTests.test_tail_returns_newest_records_oldest_first) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4529177Z test_flat_market_with_no_signal_matches_cash (test_trend_backtest.BacktestToolTests.test_flat_market_with_no_signal_matches_cash) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4609643Z test_steady_uptrend_is_held_and_costs_are_charged (test_trend_backtest.BacktestToolTests.test_steady_uptrend_is_held_and_costs_are_charged) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4610502Z test_insufficient_sample_is_not_calibrated (test_validation.CalibrationTests.test_insufficient_sample_is_not_calibrated) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4611499Z test_overconfidence_shows_as_calibration_error (test_validation.CalibrationTests.test_overconfidence_shows_as_calibration_error) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4612596Z test_perfectly_calibrated_bins (test_validation.CalibrationTests.test_perfectly_calibrated_bins) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.4613248Z test_rejects_invalid_predictions (test_validation.CalibrationTests.test_rejects_invalid_predictions) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5007237Z test_signal_during_partial_outage_is_not_traded (test_validation.OutageIntegrationTests.test_signal_during_partial_outage_is_not_traded) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5228421Z test_total_outage_abstains_and_recovery_resumes (test_validation.OutageIntegrationTests.test_total_outage_abstains_and_recovery_resumes) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5229311Z test_chronological_split_preserves_order (test_validation.SplitTests.test_chronological_split_preserves_order) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5244151Z test_default_evaluation_replays_each_test_window_from_100 (test_validation.SplitTests.test_default_evaluation_replays_each_test_window_from_100) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5244849Z test_rolling_and_anchored_windows_never_overlap (test_validation.SplitTests.test_rolling_and_anchored_windows_never_overlap) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5247409Z test_split_rejects_bad_fractions_or_order (test_validation.SplitTests.test_split_rejects_bad_fractions_or_order) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5292559Z test_walk_forward_fit_sees_only_past (test_validation.SplitTests.test_walk_forward_fit_sees_only_past) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5372807Z test_bootstrap_is_reproducible_and_brackets_mean (test_validation.UncertaintyTests.test_bootstrap_is_reproducible_and_brackets_mean) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5373802Z test_wilson_interval_known_values (test_validation.UncertaintyTests.test_wilson_interval_known_values) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5376273Z test_disconnect_is_closed_and_retried_with_backoff (test_websocket_feed.FeedTests.test_disconnect_is_closed_and_retried_with_backoff) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5377267Z test_error_message_forces_reconnect (test_websocket_feed.FeedTests.test_error_message_forces_reconnect) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5377902Z test_heartbeat_health_expires (test_websocket_feed.FeedTests.test_heartbeat_health_expires) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5378770Z test_malformed_ticker_does_not_advance_sequence (test_websocket_feed.FeedTests.test_malformed_ticker_does_not_advance_sequence) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5379714Z test_out_of_order_is_ignored_and_gap_is_counted (test_websocket_feed.FeedTests.test_out_of_order_is_ignored_and_gap_is_counted) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5380780Z test_subscription_is_public_batched_and_bounded (test_websocket_feed.FeedTests.test_subscription_is_public_batched_and_bounded) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5381599Z test_ticker_is_validated_and_expires (test_websocket_feed.FeedTests.test_ticker_is_validated_and_expires) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5382411Z test_reads_fragmented_json_and_answers_ping (test_websocket_feed.ProtocolTests.test_reads_fragmented_json_and_answers_ping) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5383198Z test_rejects_oversized_control_frame (test_websocket_feed.ProtocolTests.test_rejects_oversized_control_frame) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5384068Z test_rejects_oversized_frame_before_reading_payload (test_websocket_feed.ProtocolTests.test_rejects_oversized_frame_before_reading_payload) ... ok
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5384569Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5384726Z ----------------------------------------------------------------------
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5385053Z Ran 252 tests in 4.742s
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5385384Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5385461Z OK
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5617906Z ##[group]Run python -m pip install --disable-pip-version-check bandit==1.8.6
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5618273Z ^[[36;1mpython -m pip install --disable-pip-version-check bandit==1.8.6^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5618612Z ^[[36;1mbandit -q -r . -x ./tests,./tools --severity-level medium --confidence-level medium^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5650617Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5650767Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5650924Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5651175Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5651419Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5651646Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5651869Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5652095Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:24.5652284Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:25.0649274Z Collecting bandit==1.8.6
+tests	UNKNOWN STEP	2026-12-30T22:58:25.1417923Z   Downloading bandit-1.8.6-py3-none-any.whl.metadata (6.9 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.1985493Z Collecting PyYAML>=5.3.1 (from bandit==1.8.6)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.2140851Z   Downloading pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.2385059Z Collecting stevedore>=1.20.0 (from bandit==1.8.6)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.2538161Z   Downloading stevedore-5.10.0-py3-none-any.whl.metadata (2.3 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.2870152Z Collecting rich (from bandit==1.8.6)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.3021024Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.3305609Z Collecting markdown-it-py>=2.2.0 (from rich->bandit==1.8.6)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.3458467Z   Downloading markdown_it_py-4.4.0-py3-none-any.whl.metadata (8.1 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.3721407Z Collecting pygments<3.0.0,>=2.13.0 (from rich->bandit==1.8.6)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.3878985Z   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.4252121Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich->bandit==1.8.6)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.4412044Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.4617920Z Downloading bandit-1.8.6-py3-none-any.whl (133 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.5065836Z Downloading pyyaml-6.0.5-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (839 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.5426477Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 839.5/839.5 kB 30.6 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-30T22:58:25.5578298Z Downloading stevedore-5.10.0-py3-none-any.whl (56 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.5745216Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.6018853Z Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.6214042Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 58.2 MB/s  0:00:00
+tests	UNKNOWN STEP	2026-12-30T22:58:25.6366715Z Downloading markdown_it_py-4.4.0-py3-none-any.whl (100 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.6536088Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+tests	UNKNOWN STEP	2026-12-30T22:58:25.6985038Z Installing collected packages: stevedore, PyYAML, pygments, mdurl, markdown-it-py, rich, bandit
+tests	UNKNOWN STEP	2026-12-30T22:58:26.4544470Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:26.4555729Z Successfully installed PyYAML-6.0.5 bandit-1.8.6 markdown-it-py-4.4.0 mdurl-0.1.2 pygments-2.21.1 rich-15.0.0 stevedore-5.10.0
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6034250Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6034785Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6035230Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6035702Z [manager]	WARNING	Test in comment: allowlisted is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6036179Z [manager]	WARNING	Test in comment: product is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6036630Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6037475Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6037918Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6561729Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6562207Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.6562644Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.7392398Z [manager]	WARNING	Test in comment: validated is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.7392890Z [manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.7393183Z [manager]	WARNING	Test in comment: endpoint is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.8933696Z [manager]	WARNING	Test in comment: DOCTYPE is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.8934219Z [manager]	WARNING	Test in comment: ENTITY is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.8934671Z [manager]	WARNING	Test in comment: rejected is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.8935128Z [manager]	WARNING	Test in comment: above is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.8935565Z [manager]	WARNING	Test in comment: size is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.8936003Z [manager]	WARNING	Test in comment: capped is not a test name or id, ignoring
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9898388Z ##[group]Run python tools/sbom.py > sbom.cdx.json
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9898656Z ^[[36;1mpython tools/sbom.py > sbom.cdx.json^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9930658Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9930811Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9930974Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9931228Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9931483Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9931710Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9931935Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9932299Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:26.9932491Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0268265Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0268516Z with:
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0268645Z   name: sbom
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0268768Z   path: sbom.cdx.json
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0268905Z   if-no-files-found: warn
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0269044Z   compression-level: 6
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0269175Z   overwrite: false
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0269304Z   include-hidden-files: false
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0269451Z   archive: true
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0269566Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0269724Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0269972Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0270218Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0270442Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0270672Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0270920Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:27.0271111Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:27.1249138Z With the provided path, there will be 1 file uploaded
+tests	UNKNOWN STEP	2026-12-30T22:58:27.1273240Z Artifact name is valid!
+tests	UNKNOWN STEP	2026-12-30T22:58:27.1273623Z Root directory input is valid!
+tests	UNKNOWN STEP	2026-12-30T22:58:27.3952625Z Uploading artifact: sbom.zip
+tests	UNKNOWN STEP	2026-12-30T22:58:27.3977436Z Beginning upload of artifact content to blob storage
+tests	UNKNOWN STEP	2026-12-30T22:58:27.5641916Z Uploaded bytes 1748
+tests	UNKNOWN STEP	2026-12-30T22:58:27.6027181Z Finished uploading artifact content to blob storage!
+tests	UNKNOWN STEP	2026-12-30T22:58:27.6027877Z SHA256 digest of uploaded artifact is 83c2c88a1c2f2fb8840bd96a70b3c4352d7f4f01b67718b6a972d19d1e3bcd41
+tests	UNKNOWN STEP	2026-12-30T22:58:27.6028347Z Finalizing artifact upload
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0074903Z Artifact sbom successfully finalized. Artifact ID 18283509187
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0075531Z Artifact sbom has been successfully uploaded! Final size is 1748 bytes. Artifact ID is 18283509187
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0078199Z Artifact download URL: https://github.com/jordanistan/penny-protocol/actions/runs/52857609033/artifacts/18283509187
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0190766Z ##[group]Run docker build -t penny-protocol:ci .
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0190998Z ^[[36;1mdocker build -t penny-protocol:ci .^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0222503Z shell: /usr/bin/bash -e {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0222649Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0222809Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0223073Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0223330Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0223565Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0223800Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0224040Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:28.0224242Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:28.5176313Z #0 building with "default" instance using docker driver
+tests	UNKNOWN STEP	2026-12-30T22:58:28.5176566Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:28.5176773Z #1 [internal] load build definition from Dockerfile
+tests	UNKNOWN STEP	2026-12-30T22:58:28.5177088Z #1 transferring dockerfile: 1.11kB done
+tests	UNKNOWN STEP	2026-12-30T22:58:28.5177365Z #1 DONE 0.0s
+tests	UNKNOWN STEP	2026-12-30T22:58:28.5177495Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:28.5177656Z #2 [auth] library/python:pull token for registry-1.docker.io
+tests	UNKNOWN STEP	2026-12-30T22:58:28.6678452Z #2 DONE 0.0s
+tests	UNKNOWN STEP	2026-12-30T22:58:28.6678607Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:28.6679015Z #3 [internal] load metadata for docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+tests	UNKNOWN STEP	2026-12-30T22:58:29.0087399Z #3 DONE 0.6s
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1101204Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1103982Z #4 [internal] load .dockerignore
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1104229Z #4 transferring context: 84B done
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1104397Z #4 DONE 0.0s
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1104475Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1104541Z #5 [internal] load build context
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1105098Z #5 transferring context: 235.86kB done
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1105355Z #5 DONE 0.0s
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1105468Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1105856Z #6 [1/7] FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1106629Z #6 resolve docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a done
+tests	UNKNOWN STEP	2026-12-30T22:58:29.1107301Z #6 sha256:88dca29f05d311ee0bde160e2d1fa968ce8a0d7abd08af56890245eaa0f5ce4c 249B / 249B 0.0s done
+tests	UNKNOWN STEP	2026-12-30T22:58:29.2149221Z #6 sha256:3d3ade54257fde4ed9baee9007cca6458b3b480374532f97933479e95607ab4f 4.19MB / 13.36MB 0.2s
+tests	UNKNOWN STEP	2026-12-30T22:58:29.3682170Z #6 sha256:3d3ade54257fde4ed9baee9007cca6458b3b480374532f97933479e95607ab4f 13.36MB / 13.36MB 0.2s done
+tests	UNKNOWN STEP	2026-12-30T22:58:29.3692728Z #6 sha256:e3c946af71e0bfb0a48f42ea6e3695360f793346ec2ad805ef7b4907e776f371 1.25MB / 1.25MB 0.2s done
+tests	UNKNOWN STEP	2026-12-30T22:58:29.3693390Z #6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 28.31MB / 29.93MB 0.3s
+tests	UNKNOWN STEP	2026-12-30T22:58:29.5172255Z #6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.5s
+tests	UNKNOWN STEP	2026-12-30T22:58:29.6812143Z #6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.5s done
+tests	UNKNOWN STEP	2026-12-30T22:58:29.6812854Z #6 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b
+tests	UNKNOWN STEP	2026-12-30T22:58:29.9962907Z #6 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0.5s done
+tests	UNKNOWN STEP	2026-12-30T22:58:29.9963366Z #6 DONE 1.0s
+tests	UNKNOWN STEP	2026-12-30T22:58:30.1956069Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:30.1956907Z #6 [1/7] FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+tests	UNKNOWN STEP	2026-12-30T22:58:30.1957833Z #6 extracting sha256:e3c946af71e0bfb0a48f42ea6e3695360f793346ec2ad805ef7b4907e776f371 0.0s done
+tests	UNKNOWN STEP	2026-12-30T22:58:30.1958445Z #6 extracting sha256:3d3ade54257fde4ed9baee9007cca6458b3b480374532f97933479e95607ab4f
+tests	UNKNOWN STEP	2026-12-30T22:58:30.2941244Z #6 extracting sha256:3d3ade54257fde4ed9baee9007cca6458b3b480374532f97933479e95607ab4f 0.2s done
+tests	UNKNOWN STEP	2026-12-30T22:58:30.2941648Z #6 DONE 1.3s
+tests	UNKNOWN STEP	2026-12-30T22:58:30.4543783Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:30.4544938Z #6 [1/7] FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+tests	UNKNOWN STEP	2026-12-30T22:58:30.4545499Z #6 extracting sha256:88dca29f05d311ee0bde160e2d1fa968ce8a0d7abd08af56890245eaa0f5ce4c done
+tests	UNKNOWN STEP	2026-12-30T22:58:30.4545762Z #6 DONE 1.3s
+tests	UNKNOWN STEP	2026-12-30T22:58:30.4545838Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:30.4545899Z #7 [2/7] WORKDIR /app
+tests	UNKNOWN STEP	2026-12-30T22:58:33.3977104Z #7 DONE 3.1s
+tests	UNKNOWN STEP	2026-12-30T22:58:33.5491562Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:33.5492458Z #8 [3/7] RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+tests	UNKNOWN STEP	2026-12-30T22:58:33.6236604Z #8 0.225 Hit:1 http://deb.debian.org/debian trixie InRelease
+tests	UNKNOWN STEP	2026-12-30T22:58:33.7733395Z #8 0.232 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+tests	UNKNOWN STEP	2026-12-30T22:58:33.7734058Z #8 0.260 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+tests	UNKNOWN STEP	2026-12-30T22:58:33.7734683Z #8 0.277 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+tests	UNKNOWN STEP	2026-12-30T22:58:33.7735197Z #8 0.374 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+tests	UNKNOWN STEP	2026-12-30T22:58:33.9386328Z #8 0.389 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [331 kB]
+tests	UNKNOWN STEP	2026-12-30T22:58:34.3444250Z #8 0.945 Fetched 10.1 MB in 1s (12.9 MB/s)
+tests	UNKNOWN STEP	2026-12-30T22:58:34.6688278Z #8 0.945 Reading package lists...
+tests	UNKNOWN STEP	2026-12-30T22:58:35.0135959Z #8 1.287 Reading package lists...
+tests	UNKNOWN STEP	2026-12-30T22:58:35.1266692Z #8 1.625 Building dependency tree...
+tests	UNKNOWN STEP	2026-12-30T22:58:35.2693254Z #8 1.728 Reading state information...
+tests	UNKNOWN STEP	2026-12-30T22:58:35.2693517Z #8 1.758 Calculating upgrade...
+tests	UNKNOWN STEP	2026-12-30T22:58:35.2693741Z #8 1.870 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+tests	UNKNOWN STEP	2026-12-30T22:58:35.4314006Z #8 DONE 1.9s
+tests	UNKNOWN STEP	2026-12-30T22:58:35.4314190Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:35.4314494Z #9 [4/7] RUN python -m pip uninstall -y pip setuptools wheel && ! python -m pip --version 2>/dev/null
+tests	UNKNOWN STEP	2026-12-30T22:58:36.3171400Z #9 1.036 Found existing installation: pip 26.3
+tests	UNKNOWN STEP	2026-12-30T22:58:36.4626379Z #9 1.065 Uninstalling pip-26.3:
+tests	UNKNOWN STEP	2026-12-30T22:58:36.4626725Z #9 1.182   Successfully uninstalled pip-26.3
+tests	UNKNOWN STEP	2026-12-30T22:58:36.5817662Z #9 1.202 WARNING: Skipping setuptools as it is not installed.
+tests	UNKNOWN STEP	2026-12-30T22:58:36.5819646Z #9 1.204 WARNING: Skipping wheel as it is not installed.
+tests	UNKNOWN STEP	2026-12-30T22:58:36.5823092Z #9 1.204 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+tests	UNKNOWN STEP	2026-12-30T22:58:36.5832437Z #9 DONE 1.3s
+tests	UNKNOWN STEP	2026-12-30T22:58:36.7139132Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:36.7140562Z #10 [5/7] RUN useradd --uid 10001 --create-home penny && mkdir /app/data && chown penny:penny /app/data
+tests	UNKNOWN STEP	2026-12-30T22:58:36.7141023Z #10 DONE 0.1s
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9287936Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9289219Z #11 [6/7] COPY execution.py engine.py candles.py marketdata.py benchmarks.py protocol.py research.py inference.py metrics.py guardian.py competition.py progression.py meeting.py redteam.py reports.py news.py storage.py websocket_feed.py replay.py app.py ./
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9289864Z #11 DONE 0.1s
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9289945Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9290009Z #12 [7/7] COPY web ./web
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9290197Z #12 DONE 0.0s
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9290319Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9290413Z #13 exporting to image
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9290638Z #13 exporting layers
+tests	UNKNOWN STEP	2026-12-30T22:58:36.9390662Z #13 exporting layers 0.2s done
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0593128Z #13 exporting manifest sha256:b529d06020d8c707d902f733bdf5715fe6cf1f8a908f4e63766f89f2adf9b8fe done
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0594007Z #13 exporting config sha256:df17387fd968da9f7075c40c34d6077216509a5f58a641d932bf406d118161a5 done
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0594881Z #13 exporting attestation manifest sha256:20ddac4ec2318a8b85bf551ba18d3300ec010afc544df050ae1d82fd8b8f44d9 done
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0595785Z #13 exporting manifest list sha256:2edf409a0a248e09f34f63ce1709211d3fc23aade58cf308a2b537becf34d9a3 done
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0596130Z #13 naming to docker.io/library/penny-protocol:ci done
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0596516Z #13 unpacking to docker.io/library/penny-protocol:ci 0.1s done
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0596832Z #13 DONE 0.2s
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0789943Z ##[group]Run aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0790197Z with:
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0790330Z   image-ref: penny-protocol:ci
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0790493Z   severity: CRITICAL,HIGH
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0790635Z   ignore-unfixed: true
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0790767Z   exit-code: 1
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0790890Z   scan-type: image
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0791017Z   scan-ref: .
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0791145Z   vuln-type: os,library
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0791297Z   format: table
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0791498Z   cache-dir: /home/runner/work/penny-protocol/penny-protocol/.cache/trivy
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0791728Z   list-all-pkgs: false
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0791865Z   version: v0.70.0
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0791986Z   cache: true
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0792111Z   skip-setup-trivy: false
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0793725Z   token-setup-trivy: ***
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0793867Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0794026Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0794316Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0794573Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0794806Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0795044Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0795279Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0795477Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0838211Z ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0897246Z ##[group]Run aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0897493Z with:
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0897614Z   version: v0.70.0
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0897933Z   cache: true
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0899493Z   token: ***
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0899620Z   path: $HOME/.local/bin
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0899784Z   github-server-url: https://github.com
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0899966Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0900137Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0900401Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0900658Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0900897Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0901134Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0901382Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0901580Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0905337Z ##[start-action display=Binary dir;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0917168Z ##[group]Run echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0917451Z ^[[36;1mecho "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0950687Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0950889Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0951055Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0951317Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0951570Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0951800Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0952027Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0952276Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:37.0952473Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1028896Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir;outcome=success;conclusion=success;duration_ms=12]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1032175Z ##[start-action display=Check the version for caching;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1094521Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1097175Z ##[start-action display=Restore Trivy binary from cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1126434Z ##[group]Run actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1126672Z with:
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1126813Z   path: /home/runner/.local/bin/trivy-bin
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1127001Z   key: trivy-binary-v0.70.0-Linux-X64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1127186Z   enableCrossOsArchive: false
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1127347Z   fail-on-cache-miss: false
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1127499Z   lookup-only: false
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1127631Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1128028Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1128298Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1128555Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1128798Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1129028Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1129263Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:37.1129463Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:37.3518657Z Cache hit for: trivy-binary-v0.70.0-Linux-X64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.0923170Z Received 43744461 of 43744461 (100.0%), 75.3 MBs/sec
+tests	UNKNOWN STEP	2026-12-30T22:58:38.0923557Z Cache Size: ~42 MB (43744461 B)
+tests	UNKNOWN STEP	2026-12-30T22:58:38.0943262Z [command]/usr/bin/tar -xf /home/runner/work/_temp/c060bed0-2c18-446a-acf0-dc57ce581681/cache.tzst -P -C /home/runner/work/penny-protocol/penny-protocol --use-compress-program unzstd
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2619241Z Cache restored successfully
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2691664Z Cache restored from key: trivy-binary-v0.70.0-Linux-X64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2814304Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache;outcome=success;conclusion=success;duration_ms=1171]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2816618Z ##[start-action display=Checkout install script;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2821267Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout;outcome=skipped;conclusion=skipped;duration_ms=0]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2822707Z ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2825815Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2827175Z ##[start-action display=Add Trivy binary to $GITHUB_PATH;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2843621Z ##[group]Run echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2843929Z ^[[36;1mecho /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2876768Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2876980Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2877147Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2877406Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2877667Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2878053Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2878293Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2878533Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2878809Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2935862Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3;outcome=success;conclusion=success;duration_ms=10]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2937548Z ##[start-action display=Save Trivy binary to cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2942382Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2951626Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=1211]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2952970Z ##[start-action display=Get current date;id=__aquasecurity_trivy-action.date]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2964818Z ##[group]Run echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2965074Z ^[[36;1mecho "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2994627Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2994827Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2994995Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2995253Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2995510Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2995742Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2995982Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2996227Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:38.2996425Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3083763Z ##[end-action id=__aquasecurity_trivy-action.date;outcome=success;conclusion=success;duration_ms=13]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3085173Z ##[start-action display=Restore DB from cache;id=__aquasecurity_trivy-action.__actions_cache]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3110982Z ##[group]Run actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3111339Z with:
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3111528Z   path: /home/runner/work/penny-protocol/penny-protocol/.cache/trivy
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3111755Z   key: cache-trivy-2026-12-30
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3111919Z   restore-keys: cache-trivy-
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3112080Z   enableCrossOsArchive: false
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3112236Z   fail-on-cache-miss: false
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3112392Z   lookup-only: false
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3112537Z   save-always: false
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3112667Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3112835Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3113094Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3113374Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3113608Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3113846Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3114086Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:38.3114289Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:38.5376341Z Cache hit for: cache-trivy-2026-12-30
+tests	UNKNOWN STEP	2026-12-30T22:58:39.5627851Z Received 112715021 of 112715021 (100.0%), 122.2 MBs/sec
+tests	UNKNOWN STEP	2026-12-30T22:58:39.5629169Z Cache Size: ~107 MB (112715021 B)
+tests	UNKNOWN STEP	2026-12-30T22:58:39.5724579Z [command]/usr/bin/tar -xf /home/runner/work/_temp/fe8ff996-f2a2-4908-bf96-7b2a00549929/cache.tzst -P -C /home/runner/work/penny-protocol/penny-protocol --use-compress-program unzstd
+tests	UNKNOWN STEP	2026-12-30T22:58:41.4751028Z Cache restored successfully
+tests	UNKNOWN STEP	2026-12-30T22:58:41.7211274Z Cache restored from key: cache-trivy-2026-12-30
+tests	UNKNOWN STEP	2026-12-30T22:58:41.7303428Z ##[end-action id=__aquasecurity_trivy-action.__actions_cache;outcome=success;conclusion=success;duration_ms=3421]
+tests	UNKNOWN STEP	2026-12-30T22:58:41.7306469Z ##[start-action display=Set GitHub Path;id=__aquasecurity_trivy-action.__run]
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8141693Z ##[group]Run echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8141985Z ^[[36;1mecho "$GITHUB_ACTION_PATH" >> $GITHUB_PATH^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8173638Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8173846Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8174025Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8174292Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8174557Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8175028Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8175276Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8175519Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8175880Z   GITHUB_ACTION_PATH: /home/runner/work/_actions/aquasecurity/trivy-action/ed142fd0673e97e23eac54620cfb913e5ce36c25
+tests	UNKNOWN STEP	2026-12-30T22:58:41.8176190Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:41.9067448Z ##[end-action id=__aquasecurity_trivy-action.__run;outcome=success;conclusion=success;duration_ms=176]
+tests	UNKNOWN STEP	2026-12-30T22:58:41.9069664Z ##[start-action display=Clear Trivy Envs file;id=__aquasecurity_trivy-action.__run_2]
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0052043Z ##[group]Run rm -f trivy_envs.txt
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0052262Z ^[[36;1mrm -f trivy_envs.txt^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0052426Z ^[[36;1mtouch trivy_envs.txt^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0084483Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0084695Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0084891Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0085154Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0085420Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0085660Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0085898Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0086140Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:42.0086486Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:42.1780835Z ##[end-action id=__aquasecurity_trivy-action.__run_2;outcome=success;conclusion=success;duration_ms=271]
+tests	UNKNOWN STEP	2026-12-30T22:58:42.1784855Z ##[start-action display=Set Trivy environment variables;id=__aquasecurity_trivy-action.__run_3]
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2041823Z ##[group]Run # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2042674Z ^[[36;1m# Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2043282Z ^[[36;1m# This limitation affects how we handle default values and empty inputs.^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2043787Z ^[[36;1m# For more information, see: https://github.com/actions/runner/issues/924^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2044154Z ^[[36;1m^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2044492Z ^[[36;1m# The following logic implements the configuration priority described in the README:^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2044890Z ^[[36;1m#^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2045092Z ^[[36;1m# Inputs^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2045315Z ^[[36;1m# Environment Variables^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2045570Z ^[[36;1m# Config File^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2045788Z ^[[36;1m# Defaults^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2046000Z ^[[36;1m#^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2046400Z ^[[36;1m# As noted above defaults are awkward to handle as GitHub Actions will inject those values as the input^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2047045Z ^[[36;1m# if the caller doesn't provide them, thus if the input matches the default we don't set it as we^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2047776Z ^[[36;1m# can't tell the difference.  Plus if we did set it when it was the default value then it could potentially^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2048483Z ^[[36;1m# override an external environment variable, or something in the callers configuration file, which then wouldn't^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2049061Z ^[[36;1m# match the configuration priority that is documented.^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2049400Z ^[[36;1mset_env_var_if_provided() {^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2049672Z ^[[36;1m  local var_name="$1"^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2049920Z ^[[36;1m  local input_value="$2"^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2050185Z ^[[36;1m  local default_value="$3"^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2050452Z ^[[36;1m^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2050753Z ^[[36;1m  if [ -n "$input_value" ] && [ "$input_value" != "$default_value" ]; then^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2051211Z ^[[36;1m    # If action was provided with explicit input by the caller set that^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2051873Z ^[[36;1m    # Use printf %q to safely escape special characters and prevent command injection^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2052379Z ^[[36;1m    printf 'export %s=%q\n' "$var_name" "$input_value" >> trivy_envs.txt^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2052730Z ^[[36;1m  fi^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2052924Z ^[[36;1m}^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2053107Z ^[[36;1m^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2053393Z ^[[36;1m# Set environment variables, handling those with default values^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2053940Z ^[[36;1m# cf. https://aquasecurity.github.io/trivy/latest/docs/configuration/#environment-variables^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2054469Z ^[[36;1mset_env_var_if_provided "TRIVY_INPUT" "$INPUT_INPUT" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2054881Z ^[[36;1mset_env_var_if_provided "TRIVY_EXIT_CODE" "$INPUT_EXIT_CODE" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2055365Z ^[[36;1mset_env_var_if_provided "TRIVY_IGNORE_UNFIXED" "$INPUT_IGNORE_UNFIXED" "false"^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2055874Z ^[[36;1mset_env_var_if_provided "TRIVY_PKG_TYPES" "$INPUT_VULN_TYPE" "os,library"^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2056447Z ^[[36;1mset_env_var_if_provided "TRIVY_SEVERITY" "$INPUT_SEVERITY" "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2056976Z ^[[36;1mset_env_var_if_provided "TRIVY_FORMAT" "$INPUT_FORMAT" "table"^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2057409Z ^[[36;1mset_env_var_if_provided "TRIVY_TEMPLATE" "$INPUT_TEMPLATE" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2057922Z ^[[36;1mset_env_var_if_provided "TRIVY_OUTPUT" "$INPUT_OUTPUT" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2058189Z ^[[36;1mset_env_var_if_provided "TRIVY_SKIP_DIRS" "$INPUT_SKIP_DIRS" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2058595Z ^[[36;1mset_env_var_if_provided "TRIVY_SKIP_FILES" "$INPUT_SKIP_FILES" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2058867Z ^[[36;1mset_env_var_if_provided "TRIVY_TIMEOUT" "$INPUT_TIMEOUT" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2059149Z ^[[36;1mset_env_var_if_provided "TRIVY_IGNORE_POLICY" "$INPUT_IGNORE_POLICY" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2059462Z ^[[36;1mset_env_var_if_provided "TRIVY_QUIET" "$INPUT_HIDE_PROGRESS" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2059769Z ^[[36;1mset_env_var_if_provided "TRIVY_LIST_ALL_PKGS" "$INPUT_LIST_ALL_PKGS" "false"^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2060064Z ^[[36;1mset_env_var_if_provided "TRIVY_SCANNERS" "$INPUT_SCANNERS" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2060331Z ^[[36;1mset_env_var_if_provided "TRIVY_CONFIG" "$INPUT_TRIVY_CONFIG" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2060601Z ^[[36;1mset_env_var_if_provided "TRIVY_TF_VARS" "$INPUT_TF_VARS" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2060877Z ^[[36;1mset_env_var_if_provided "TRIVY_DOCKER_HOST" "$INPUT_DOCKER_HOST" ""^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2093165Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2093380Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2093555Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2093822Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2094087Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2094326Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2094573Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2094823Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2095027Z   INPUT_INPUT: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2095159Z   INPUT_EXIT_CODE: 1
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2095316Z   INPUT_IGNORE_UNFIXED: true
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2095478Z   INPUT_VULN_TYPE: os,library
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2095645Z   INPUT_SEVERITY: CRITICAL,HIGH
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2095798Z   INPUT_FORMAT: table
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2095941Z   INPUT_TEMPLATE: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2096077Z   INPUT_OUTPUT: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2096220Z   INPUT_SKIP_DIRS: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2096350Z   INPUT_SKIP_FILES: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2096488Z   INPUT_TIMEOUT: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2096619Z   INPUT_IGNORE_POLICY: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2096764Z   INPUT_HIDE_PROGRESS: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2096911Z   INPUT_LIST_ALL_PKGS: false
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2097062Z   INPUT_SCANNERS: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2097193Z   INPUT_TRIVY_CONFIG: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2097333Z   INPUT_TF_VARS: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2097464Z   INPUT_DOCKER_HOST: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2097831Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2367657Z ##[end-action id=__aquasecurity_trivy-action.__run_3;outcome=success;conclusion=success;duration_ms=58]
+tests	UNKNOWN STEP	2026-12-30T22:58:42.2370398Z ##[start-action display=Run Trivy;id=__aquasecurity_trivy-action.__run_4]
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3145151Z ##[group]Run entrypoint.sh
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3145334Z ^[[36;1mentrypoint.sh^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3173283Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3173489Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3173663Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3173934Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3174195Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3174436Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3174679Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3174933Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3175140Z   INPUT_SCAN_TYPE: image
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3175301Z   INPUT_IMAGE_REF: penny-protocol:ci
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3175468Z   INPUT_SCAN_REF: .
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3175611Z   INPUT_TRIVYIGNORES: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3175748Z   INPUT_GITHUB_PAT: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3175897Z   INPUT_LIMIT_SEVERITIES_FOR_SARIF: 
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3176137Z   TRIVY_CACHE_DIR: /home/runner/work/penny-protocol/penny-protocol/.cache/trivy
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3176385Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3499367Z Running Trivy with options: trivy image penny-protocol:ci
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3920927Z 2026-12-30T22:58:42Z	INFO	[vuln] Vulnerability scanning is enabled
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3921646Z 2026-12-30T22:58:42Z	INFO	[secret] Secret scanning is enabled
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3922405Z 2026-12-30T22:58:42Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+tests	UNKNOWN STEP	2026-12-30T22:58:42.3923299Z 2026-12-30T22:58:42Z	INFO	[secret] Please see https://trivy.dev/docs/v0.70/guide/scanner/secret#recommendation for faster secret detection
+tests	UNKNOWN STEP	2026-12-30T22:58:45.6116491Z 2026-12-30T22:58:45Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+tests	UNKNOWN STEP	2026-12-30T22:58:45.6118041Z 2026-12-30T22:58:45Z	WARN	Recommend using Trivy to generate SBOMs
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9382323Z 2026-12-30T22:58:45Z	INFO	Detected OS	family="debian" version="13.8"
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9382714Z 2026-12-30T22:58:45Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=88
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9444341Z 2026-12-30T22:58:45Z	INFO	Number of language-specific files	num=0
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9445908Z 2026-12-30T22:58:45Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.70/guide/scanner/vulnerability#severity-selection for details.
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9544370Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9544624Z Report Summary
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9544747Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9545187Z ┌─────────────────────────────────┬────────┬─────────────────┬─────────┐
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9545525Z │             Target              │  Type  │ Vulnerabilities │ Secrets │
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9545823Z ├─────────────────────────────────┼────────┼─────────────────┼─────────┤
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9546584Z │ penny-protocol:ci (debian 13.8) │ debian │        0        │    -    │
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9546902Z └─────────────────────────────────┴────────┴─────────────────┴─────────┘
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9547097Z Legend:
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9547231Z - '-': Not scanned
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9547393Z - '0': Clean (no security findings detected)
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9547545Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9548835Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9548992Z 📣 ^[[34mNotices:^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9549214Z   - Version 0.77.0 of Trivy is now available, current version is 0.70.0
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9549379Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9549518Z To suppress version checks, run Trivy scans with the --skip-version-check flag
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9549819Z 
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9621278Z ##[end-action id=__aquasecurity_trivy-action.__run_4;outcome=success;conclusion=success;duration_ms=3725]
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9623320Z ##[start-action display=Remove Trivy Envs file;id=__aquasecurity_trivy-action.__run_5]
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9640742Z ##[group]Run rm -f trivy_envs.txt
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9640941Z ^[[36;1mrm -f trivy_envs.txt^[[0m
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9673195Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9673402Z env:
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9673585Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9673848Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9674129Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9674369Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9674610Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9674859Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9675063Z ##[endgroup]
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9742253Z ##[end-action id=__aquasecurity_trivy-action.__run_5;outcome=success;conclusion=success;duration_ms=11]
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9862781Z Post job cleanup.
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9865661Z ##[start-action display=Restore DB from cache;id=__854e82bd-57e3-4bd8-a853-6d43dff9756d.__actions_cache]
+tests	UNKNOWN STEP	2026-12-30T22:58:45.9888861Z Post job cleanup.
+tests	UNKNOWN STEP	2026-12-30T22:58:46.0855472Z Cache hit occurred on the primary key cache-trivy-2026-12-30, not saving cache.
+tests	UNKNOWN STEP	2026-12-30T22:58:46.0912329Z ##[end-action id=__854e82bd-57e3-4bd8-a853-6d43dff9756d.__actions_cache;outcome=success;conclusion=success;duration_ms=104]
+tests	UNKNOWN STEP	2026-12-30T22:58:46.0914512Z ##[start-action display=Install Trivy;id=__854e82bd-57e3-4bd8-a853-6d43dff9756d.__aquasecurity_setup-trivy]
+tests	UNKNOWN STEP	2026-12-30T22:58:46.0964616Z Post job cleanup.
+tests	UNKNOWN STEP	2026-12-30T22:58:46.0967963Z ##[end-action id=__854e82bd-57e3-4bd8-a853-6d43dff9756d.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=5]
+tests	UNKNOWN STEP	2026-12-30T22:58:46.1003082Z Post job cleanup.
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2045225Z Post job cleanup.
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2710209Z [command]/usr/bin/git version
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2752513Z git version 2.56.1
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2780998Z Temporarily overriding HOME='/home/runner/work/_temp/27a7bf21-c193-49b4-acda-b646801c0731' before making global git config changes
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2781628Z Adding repository directory to the temporary git global config as a safe directory
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2785199Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/penny-protocol/penny-protocol
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2826734Z Removing SSH command configuration
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2833913Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tests	UNKNOWN STEP	2026-12-30T22:58:46.2872715Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tests	UNKNOWN STEP	2026-12-30T22:58:46.3181836Z Removing HTTP extra header
+tests	UNKNOWN STEP	2026-12-30T22:58:46.3188228Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tests	UNKNOWN STEP	2026-12-30T22:58:46.3225952Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tests	UNKNOWN STEP	2026-12-30T22:58:46.3488283Z Removing includeIf entries pointing to credentials config files
+tests	UNKNOWN STEP	2026-12-30T22:58:46.3494808Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tests	UNKNOWN STEP	2026-12-30T22:58:46.3524907Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tests	UNKNOWN STEP	2026-12-30T22:58:46.3887029Z Cleaning up orphan processes

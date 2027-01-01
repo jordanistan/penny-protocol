@@ -5,6 +5,8 @@ services:
     volumes: ["ledger:/app/data"]
     environment:
       PENNY_INTERVAL: "30"
+      # Host port in "ports" above. Controls accept only this loopback origin; change both together.
+      PENNY_PUBLIC_PORT: "8080"
       # Owner enabled 2026-12-14. Set to "0" to stop Oracle reading the fixed official RSS allowlist in research.py.
       PENNY_RESEARCH: "1"
       # Optional shared local model (Ollama-compatible). Must resolve to a loopback/private address.

@@ -1,0 +1,64 @@
+ Image penny-cleanroom-penny Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 568B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.11kB done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 84B done
+#4 DONE 0.1s
+
+#5 [1/7] FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 235.86kB done
+#6 DONE 0.1s
+
+#7 [3/7] RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [4/7] RUN python -m pip uninstall -y pip setuptools wheel && ! python -m pip --version 2>/dev/null
+#8 CACHED
+
+#9 [5/7] RUN useradd --uid 10001 --create-home penny && mkdir /app/data && chown penny:penny /app/data
+#9 CACHED
+
+#10 [6/7] COPY execution.py engine.py candles.py marketdata.py benchmarks.py protocol.py research.py inference.py metrics.py guardian.py competition.py progression.py meeting.py redteam.py reports.py news.py storage.py websocket_feed.py replay.py app.py ./
+#10 CACHED
+
+#11 [2/7] WORKDIR /app
+#11 CACHED
+
+#12 [7/7] COPY web ./web
+#12 CACHED
+
+#13 exporting to image
+#13 exporting layers done
+#13 writing image sha256:01ac9ebaa31132ad9616fd1d8b9a42c527e2a56af10f1c5237ccecba103e7f6f 0.0s done
+#13 naming to docker.io/library/penny-cleanroom-penny done
+#13 DONE 0.1s
+
+#14 resolving provenance for metadata file
+#14 DONE 0.0s
+ Image penny-cleanroom-penny Built 
+ Volume penny-cleanroom_ledger Creating 
+ Network penny-cleanroom_default Creating 
+ Volume penny-cleanroom_ledger Created 
+ Network penny-cleanroom_default Created 
+ Container penny-cleanroom-penny-1 Creating 
+ Container penny-cleanroom-penny-1 Created 
+ Container penny-cleanroom-penny-1 Starting 
+ Container penny-cleanroom-penny-1 Started 
+ready after 1s
+user=penny ro=true caps=[ALL] sec=[no-new-privileges:true] mem=268435456 cpus=500000000 ports={"8080/tcp":[{"HostIp":"127.0.0.1","HostPort":"18090"}]}
+cash 90.0000096176444 equity 99.8596953270103694 feed {'active_heartbeats': 1, 'connected': True, 'last_error': None, 'reconnects': 0, 'sequence_gaps': 2} storage {'ok': True, 'error': None, 'since': None, 'failed_attempts': 0}
+uid=10001(penny) gid=10001(penny) groups=10001(penny)
+touch: cannot touch '/app/x': Read-only file system
+drwxr-xr-x 1 penny penny 40 Jan  1 16:27 /app/data

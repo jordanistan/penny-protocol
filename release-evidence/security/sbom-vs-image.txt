@@ -1,0 +1,8 @@
+base image in SBOM: pkg:docker/library/python@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+files in SBOM: 21 files in image /app: 21
+in image, not in SBOM: none
+in SBOM, not in image: none
+hash mismatches: none
+OS packages / Python runtime listed: False
+88
+Python 3.15.3

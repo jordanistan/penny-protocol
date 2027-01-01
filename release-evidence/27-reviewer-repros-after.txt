@@ -1,0 +1,6 @@
+# reviewer QA-7 repro on fixed tree
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid base_increment
+exit=0
+# QA-8 test isolated x10 (reviewer saw storage misreport 2/3 runs)
+     10 0

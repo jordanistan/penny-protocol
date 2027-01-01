@@ -126,7 +126,7 @@ def https_get(url, resolver=socket.getaddrinfo, connection_class=_PinnedHTTPSCon
         if content_type not in ALLOWED_TYPES:
             raise ResearchError(f"unexpected content type {content_type!r}")
         declared = response.getheader("Content-Length")
-        if declared is not None and declared.isdigit() and int(declared) > MAX_BYTES:
+        if declared is not None and declared.isascii() and declared.isdigit() and int(declared) > MAX_BYTES:
             raise ResearchError("response exceeds size limit")
         body = response.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:

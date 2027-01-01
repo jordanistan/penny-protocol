@@ -1,0 +1,16 @@
+# FINAL build rc3 (6948105)
+/                  conc= 1 n=100 status={200} bytes=  50258 p50=   2.6ms p95=   6.9ms max=  20.0ms
+/                  conc=10 n=100 status={200} bytes=  50258 p50=  20.0ms p95=  61.3ms max=  68.0ms
+/api/state         conc= 1 n=100 status={200} bytes=  11831 p50=   9.1ms p95=  47.9ms max=  53.5ms
+/api/state         conc=10 n=100 status={200} bytes=  11831 p50= 168.6ms p95= 202.4ms max= 259.7ms
+/api/messages      conc= 1 n=100 status={200} bytes=  10484 p50=   2.4ms p95=   5.3ms max=  28.5ms
+/api/messages      conc=10 n=100 status={200} bytes=  10484 p50=  24.9ms p95=  52.8ms max=  62.2ms
+/api/competition   conc= 1 n=100 status={200} bytes=   7838 p50=   8.5ms p95=  55.6ms max=  65.9ms
+/api/competition   conc=10 n=100 status={200} bytes=   7838 p50= 210.2ms p95= 281.8ms max= 298.3ms
+/api/progress      conc= 1 n=100 status={200} bytes=   1440 p50=  13.6ms p95=  60.0ms max=  62.9ms
+/api/progress      conc=10 n=100 status={200} bytes=   1440 p50= 225.0ms p95= 278.7ms max= 288.3ms
+/api/news          conc= 1 n=100 status={200} bytes=   1077 p50=  16.7ms p95=  49.7ms max=  59.7ms
+/api/news          conc=10 n=100 status={200} bytes=   1077 p50= 226.7ms p95= 279.2ms max= 305.8ms
+idle cpu=0.05% mem=45.94MiB / 256MiB pids=9
+idle cpu=0.06% mem=45.93MiB / 256MiB pids=9
+idle cpu=0.17% mem=45.93MiB / 256MiB pids=9

@@ -1,0 +1,110 @@
+### 14. /api/reports listing
+{"reports": ["2027-01-01"]} [200]
+### GET /api/reports/../../etc/passwd
+Not found [404]
+
+### GET /api/reports/..%2f..%2fetc%2fpasswd
+Not found [404]
+
+### GET /api/reports/2026-01-01/../../../etc/passwd
+Not found [404]
+
+### GET /api/reports/%2e%2e/penny.sqlite3
+Not found [404]
+
+### GET /api/reports/2026-01-01%00
+Not found [404]
+
+### GET /api/reports/2026-01-01.md
+Not found [404]
+
+### GET /api/reports/9999-99-99
+Not found [404]
+
+### GET /api/reports//etc/passwd
+Not found [404]
+
+### raw request with trailing newline in path via raw socket
+Not found### GET /api/messages?limit=999999
+{"error": "limit must be 1-500"} [400]
+
+### GET /api/messages?limit=0
+{"error": "limit must be 1-500"} [400]
+
+### GET /api/messages?limit=%C2%B2
+curl: (52) Empty reply from server
+ [000]
+
+### GET /api/messages?limit=%D9%A3
+{"messages": [{"message_id": "msg-000000000036", "sequence": 36, "sender": "Penny", "kind": "REPORT", "time": "2027-01-01T16:19:42.820882+00:00", "summary": "Me
+### GET /api/messages?sender=Mallory
+{"error": "unknown sender"} [400]
+
+### GET /api/messages?sender=Hex&sender=Penny
+{"error": "repeated parameter"} [400]
+
+### GET /api/messages?decision=ledger-1' OR 1=1
+{"error": "decision must be a ledger record id"} [400]
+
+### GET /api/messages/thread?id=msg-000000000001%0A
+{"messages": []} [200]
+
+### GET /api/messages/thread?id=msg-000000000001&x=1
+{"error": "id must be a message id"} [400]
+
+### GET /api/state?x=1
+Not found [404]
+
+### GET /api/messages?limit=1&limit=2
+{"error": "repeated parameter"} [400]
+
+### Error leakage: malformed request line
+HTTP/1.0 400 Bad request syntax ('BOGUS')
+Server: BaseHTTP Python/3.15.3
+Date: Fri, 01 Jan 2027 16:19:55 GMT
+Connection: close
+Content-Type: text/html;charset=utf-8
+Content-Length: 485
+
+<!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style type="text/css">
+### Error leakage: PUT/DELETE/OPTIONS
+PUT [501]
+DELETE [501]
+OPTIONS [501]
+TRACE [501]
+curl: (18) end of response with 482 bytes missing
+HEAD [501]
+### Header count limit (120 headers)
+<!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style type="text/css">
+            :root {
+                color-scheme: light dark;
+            }
+        </style>
+        <title>Error response</title>
+    </head>
+    <body>
+        <h1>Error response</h1>
+       
+### 70 KB header line
+<!DOCTYPE HTML>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <style type="text/css">
+            :root {
+                color-scheme: light dark;
+            }
+        </style>
+        <title>Error response</title>
+    </head>
+    <body>
+        <h1>Error response</h1>
+       

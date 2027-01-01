@@ -1,0 +1,1041 @@
+tests	Set up job	﻿2027-01-01T17:15:01.0828821Z Current runner version: '2.338.2'
+tests	Set up job	2027-01-01T17:15:01.0857029Z ##[group]Runner Image Provisioner
+tests	Set up job	2027-01-01T17:15:01.0858008Z Hosted Compute Agent
+tests	Set up job	2027-01-01T17:15:01.0858624Z Version: 20261216.650
+tests	Set up job	2027-01-01T17:15:01.0859291Z Commit: 986ba954cf47196e0e30b8eb79190c7831863610
+tests	Set up job	2027-01-01T17:15:01.0860107Z Build Date: 2026-12-16T19:58:31Z
+tests	Set up job	2027-01-01T17:15:01.0860825Z Worker ID: {953e86e4-c436-4fc1-8438-4257bd85495a}
+tests	Set up job	2027-01-01T17:15:01.0861585Z Region: northcentralus
+tests	Set up job	2027-01-01T17:15:01.0862163Z Cloud: Azure
+tests	Set up job	2027-01-01T17:15:01.0862721Z ##[endgroup]
+tests	Set up job	2027-01-01T17:15:01.0864698Z ##[group]Operating System
+tests	Set up job	2027-01-01T17:15:01.0865403Z Ubuntu
+tests	Set up job	2027-01-01T17:15:01.0866003Z 26.04.1
+tests	Set up job	2027-01-01T17:15:01.0866551Z LTS
+tests	Set up job	2027-01-01T17:15:01.0867113Z ##[endgroup]
+tests	Set up job	2027-01-01T17:15:01.0867738Z ##[group]Runner Image
+tests	Set up job	2027-01-01T17:15:01.0868403Z Image: ubuntu-26.04
+tests	Set up job	2027-01-01T17:15:01.0869112Z Version: 20261220.41.1
+tests	Set up job	2027-01-01T17:15:01.0870233Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261220.41/images/ubuntu/Ubuntu2604-Readme.md
+tests	Set up job	2027-01-01T17:15:01.0872152Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261220.41
+tests	Set up job	2027-01-01T17:15:01.0873135Z ##[endgroup]
+tests	Set up job	2027-01-01T17:15:01.0874420Z ##[group]GITHUB_TOKEN Permissions
+tests	Set up job	2027-01-01T17:15:01.0876513Z Contents: read
+tests	Set up job	2027-01-01T17:15:01.0877236Z Metadata: read
+tests	Set up job	2027-01-01T17:15:01.0877843Z ##[endgroup]
+tests	Set up job	2027-01-01T17:15:01.0880035Z Secret source: Actions
+tests	Set up job	2027-01-01T17:15:01.0881193Z Cache mode: write
+tests	Set up job	2027-01-01T17:15:01.0882027Z Prepare workflow directory
+tests	Set up job	2027-01-01T17:15:01.1389389Z Prepare all required actions
+tests	Set up job	2027-01-01T17:15:01.1466056Z Getting action download info
+tests	Set up job	2027-01-01T17:15:01.4807724Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+tests	Set up job	2027-01-01T17:15:01.5761391Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+tests	Set up job	2027-01-01T17:15:01.6738358Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+tests	Set up job	2027-01-01T17:15:01.7333083Z Download action repository 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25' (SHA:ed142fd0673e97e23eac54620cfb913e5ce36c25)
+tests	Set up job	2027-01-01T17:15:02.0648970Z Getting action download info
+tests	Set up job	2027-01-01T17:15:02.2453031Z Download action repository 'aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514' (SHA:3fb12ec12f41e471780db15c232d5dd185dcb514)
+tests	Set up job	2027-01-01T17:15:02.3912708Z Download action repository 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae' (SHA:27d5ce7f107fe9357f9df03efb73ab90386fccae)
+tests	Set up job	2027-01-01T17:15:02.5409496Z Getting action download info
+tests	Set up job	2027-01-01T17:15:02.7171412Z Download action repository 'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb' (SHA:9255dc7a253b0ccc959486e2bca901246202afeb)
+tests	Set up job	2027-01-01T17:15:02.8451204Z Download action repository 'actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8' (SHA:8e8c483db84b4bee98b60c0593521ed34d9990e8)
+tests	Set up job	2027-01-01T17:15:03.0177911Z Complete job name: tests
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	﻿2027-01-01T17:15:03.1343453Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1345429Z with:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1346277Z   persist-credentials: false
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1347308Z   repository: jordanistan/penny-protocol
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1356864Z   token: ***
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1357713Z   ssh-strict: true
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1358569Z   ssh-user: git
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1359383Z   clean: true
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1360232Z   sparse-checkout-cone-mode: true
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1361254Z   fetch-depth: 1
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1362089Z   fetch-tags: false
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1362951Z   show-progress: true
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1363816Z   lfs: false
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1364728Z   submodules: false
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1365599Z   set-safe-directory: true
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1366569Z   allow-unsafe-pr-checkout: false
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.1367989Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2539357Z Syncing repository: jordanistan/penny-protocol
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2543884Z ##[group]Getting Git version info
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2546828Z Working directory is '/home/runner/work/penny-protocol/penny-protocol'
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2550650Z [command]/usr/bin/git version
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2552418Z git version 2.56.1
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2558075Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2567786Z Temporarily overriding HOME='/home/runner/work/_temp/04769c7c-1474-4ad1-bbd4-8bbfb75774c0' before making global git config changes
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2572107Z Adding repository directory to the temporary git global config as a safe directory
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2574778Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/penny-protocol/penny-protocol
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2640427Z Deleting the contents of '/home/runner/work/penny-protocol/penny-protocol'
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2649492Z ##[group]Determining repository object format
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2652967Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2656093Z ##[group]Initializing the repository
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2658992Z [command]/usr/bin/git init /home/runner/work/penny-protocol/penny-protocol
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2764789Z hint: Using 'master' as the name for the initial branch. This default branch name
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2767439Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2770016Z hint: to use in all of your new repositories, which will suppress this warning,
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2771812Z hint: call:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2772758Z hint:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2774003Z hint: 	git config --global init.defaultBranch <name>
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2776370Z hint:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2778290Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2781035Z hint: 'development'. The just-created branch can be renamed via this command:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2782916Z hint:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2784048Z hint: 	git branch -m <name>
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2785948Z hint:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2787803Z hint: Disable this message with "git config set advice.defaultBranchName false"
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2790617Z Initialized empty Git repository in /home/runner/work/penny-protocol/penny-protocol/.git/
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2796052Z [command]/usr/bin/git remote add origin https://github.com/jordanistan/penny-protocol
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2850551Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2854945Z ##[group]Disabling automatic garbage collection
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2856644Z [command]/usr/bin/git config --local gc.auto 0
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2895273Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2897979Z ##[group]Setting up auth
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2899885Z Removing SSH command configuration
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2906615Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.2953298Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.3434677Z Removing HTTP extra header
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.3441306Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.3478125Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.3757944Z Removing includeIf entries pointing to credentials config files
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.3763648Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.3798561Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.4069335Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.4108456Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git.path /home/runner/work/_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.4143155Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.4178632Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.4215471Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.4246252Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.4247669Z ##[group]Fetching the repository
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.4252850Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fa62a75a350f07ed0cc8b2d1b8488000b09d012f:refs/remotes/pull/16/merge
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7510696Z From https://github.com/jordanistan/penny-protocol
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7513893Z  * [new ref]         fa62a75a350f07ed0cc8b2d1b8488000b09d012f -> pull/16/merge
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7520297Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7522782Z ##[group]Determining the checkout info
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7525923Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7527565Z [command]/usr/bin/git sparse-checkout disable
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7581062Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7616964Z ##[group]Checking out the ref
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7622478Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/16/merge
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7794694Z Note: switching to 'refs/remotes/pull/16/merge'.
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7795643Z 
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7796574Z You are in 'detached HEAD' state. You can look around, make experimental
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7798613Z changes and commit them, and you can discard any commits you make in this
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7800585Z state without impacting any branches by switching back to a branch.
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7801912Z 
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7803275Z If you want to create a new branch to retain commits you create, you may
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7806648Z do so (now or later) by using -c with the switch command. Example:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7808526Z 
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7809371Z   git switch -c <new-branch-name>
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7810663Z 
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7811503Z Or undo this operation with:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7812711Z 
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7813554Z   git switch -
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7814696Z 
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7816173Z Turn off this advice by setting config variable advice.detachedHead to false
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7818170Z 
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7820419Z HEAD is now at fa62a75 Merge 20902b3bf9361ca6bb3d52f1e25768ea6b92f366 into 03b14d77585401a4aa0aa00b067998d6644f0f75
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7825510Z ##[endgroup]
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7869833Z [command]/usr/bin/git log -1 --format=%H
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7897980Z fa62a75a350f07ed0cc8b2d1b8488000b09d012f
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7908632Z ##[group]Removing auth
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7910688Z Removing SSH command configuration
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7914078Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.7947881Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8223407Z Removing HTTP extra header
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8227765Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8263215Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8527807Z Removing includeIf entries pointing to credentials config files
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8531658Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8556752Z includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git.path
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8560699Z includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git/worktrees/*.path
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8564058Z includeif.gitdir:/github/workspace/.git.path
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8566885Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8572986Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git.path
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8593154Z /home/runner/work/_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8605300Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-6df0c1ab\-5227\-4c7e\-916a\-10cb099838e1\.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8647065Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git/worktrees/*.path
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8670453Z /home/runner/work/_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8687094Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/penny-protocol/penny-protocol/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-6df0c1ab\-5227\-4c7e\-916a\-10cb099838e1\.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8721814Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8746163Z /github/runner_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8755511Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-6df0c1ab\-5227\-4c7e\-916a\-10cb099838e1\.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8791541Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8816048Z /github/runner_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8829768Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-6df0c1ab\-5227\-4c7e\-916a\-10cb099838e1\.config
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.8864523Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.9149155Z Removing credentials config '/home/runner/work/_temp/git-credentials-6df0c1ab-5227-4c7e-916a-10cb099838e1.config'
+tests	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:15:03.9159255Z ##[endgroup]
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	﻿2027-01-01T17:15:03.9513564Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9515174Z with:
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9515968Z   python-version: 3.15
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9516895Z   check-latest: false
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9526192Z   token: ***
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9527411Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9528874Z   update-environment: true
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9529835Z   allow-prereleases: false
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9530777Z   freethreaded: false
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:03.9531639Z ##[endgroup]
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:04.0693092Z ##[group]Installed versions
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:04.0784107Z Successfully set up CPython (3.15.3)
+tests	Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	2027-01-01T17:15:04.0787284Z ##[endgroup]
+tests	Run python -m unittest discover -s tests -v	﻿2027-01-01T17:15:04.1032083Z ##[group]Run python -m unittest discover -s tests -v
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1033710Z ^[[36;1mpython -m unittest discover -s tests -v^[[0m
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1337560Z shell: /usr/bin/bash -e {0}
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1338912Z env:
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1340043Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1341780Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1343528Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1345624Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1347218Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1348828Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:04.1350220Z ##[endgroup]
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:07.0729147Z test_cycle_tracks_progress_and_announces_milestones (test_app_messages.AppMessageTests.test_cycle_tracks_progress_and_announces_milestones) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:07.4825527Z test_emergency_stop_blocks_all_simulated_orders_until_confirmed_resume (test_app_messages.AppMessageTests.test_emergency_stop_blocks_all_simulated_orders_until_confirmed_resume) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:07.4857809Z test_history_fetch_skips_failed_products_and_merges_the_rest (test_app_messages.AppMessageTests.test_history_fetch_skips_failed_products_and_merges_the_rest) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:07.4861392Z test_invalid_model_configuration_disables_model (test_app_messages.AppMessageTests.test_invalid_model_configuration_disables_model) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:08.0411468Z test_live_cycle_and_restart_rebuild_match (test_app_messages.AppMessageTests.test_live_cycle_and_restart_rebuild_match) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:08.5831058Z test_messages_api_filters_and_threads (test_app_messages.AppMessageTests.test_messages_api_filters_and_threads) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:08.5833883Z test_messages_api_rejects_bad_input (test_app_messages.AppMessageTests.test_messages_api_rejects_bad_input) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:09.1447243Z test_new_company_requires_confirmation_and_archives (test_app_messages.AppMessageTests.test_new_company_requires_confirmation_and_archives) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:09.6831201Z test_publish_submits_verdicts_to_model_reviewers (test_app_messages.AppMessageTests.test_publish_submits_verdicts_to_model_reviewers) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:09.6833342Z test_rebuild_without_database_is_empty (test_app_messages.AppMessageTests.test_rebuild_without_database_is_empty) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:09.6847974Z test_research_worker_posts_oracle_messages_and_survives_errors (test_app_messages.AppMessageTests.test_research_worker_posts_oracle_messages_and_survives_errors) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:10.1906987Z test_resume_after_drawdown_halt_resets_peak_so_entries_restart (test_app_messages.AppMessageTests.test_resume_after_drawdown_halt_resets_peak_so_entries_restart) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:10.6806323Z test_sandboxes_run_isolated_from_main_wallet_and_report (test_app_messages.AppMessageTests.test_sandboxes_run_isolated_from_main_wallet_and_report) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:10.6860748Z test_translation_fault_does_not_raise (test_app_messages.AppMessageTests.test_translation_fault_does_not_raise) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:10.6881828Z test_failed_setup_closes_connection (test_app_storage.ConnectTests.test_failed_setup_closes_connection) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:10.7268171Z test_healthy_state_reports_storage_and_hides_journal (test_app_storage.HandlerTests.test_healthy_state_reports_storage_and_hides_journal) ... 127.0.0.1 - - [01/Jan/2027 17:15:10] "GET /api/state HTTP/1.1" 200 -
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:11.2218135Z ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:11.2319206Z test_state_omits_hourly_bars_the_browser_never_reads (test_app_storage.HandlerTests.test_state_omits_hourly_bars_the_browser_never_reads) ... 127.0.0.1 - - [01/Jan/2027 17:15:11] "GET /api/state HTTP/1.1" 200 -
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:11.7315240Z ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:11.7331063Z test_unwritable_storage_returns_503_with_status (test_app_storage.HandlerTests.test_unwritable_storage_returns_503_with_status) ... 127.0.0.1 - - [01/Jan/2027 17:15:11] "GET /api/state HTTP/1.1" 503 -
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:11.7526711Z /opt/hostedtoolcache/Python/3.15.3/x64/lib/python3.15/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 503: 'Service Unavailable'>
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:11.7527973Z   _warnings.warn(self.warn_message, ResourceWarning)
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:11.7533879Z 127.0.0.1 - - [01/Jan/2027 17:15:11] "GET /api/competition HTTP/1.1" 503 -
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:11.7543489Z 127.0.0.1 - - [01/Jan/2027 17:15:11] "GET /api/progress HTTP/1.1" 503 -
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2552537Z ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2558217Z test_logs_once_per_outage_and_reports_recovery (test_app_storage.StorageHealthTests.test_logs_once_per_outage_and_reports_recovery) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2570205Z test_cash_and_buy_hold_share_the_strategy_timestamp (test_benchmarks.BenchmarkTests.test_cash_and_buy_hold_share_the_strategy_timestamp) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2572062Z test_missing_product_reports_unavailable_instead_of_fabricating (test_benchmarks.BenchmarkTests.test_missing_product_reports_unavailable_instead_of_fabricating) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2578964Z test_unfillable_product_stays_as_cash_and_is_reported (test_benchmarks.BenchmarkTests.test_unfillable_product_stays_as_cash_and_is_reported) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2595937Z test_pages_by_300_hours_on_the_fixed_host (test_candles.FetchTests.test_pages_by_300_hours_on_the_fixed_host) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2615535Z test_parses_sorts_and_dedupes (test_candles.ParseTests.test_parses_sorts_and_dedupes) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2635671Z test_rejects_malformed_future_and_unaligned (test_candles.ParseTests.test_rejects_malformed_future_and_unaligned) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.2637618Z test_seed_records_provenance_and_skips_failures_without_inventing (test_candles.SeedTests.test_seed_records_provenance_and_skips_failures_without_inventing) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.3438613Z test_flat_market_only_benchmarks_trade_and_cash_untouched (test_competition.CompetitionTests.test_flat_market_only_benchmarks_trade_and_cash_untouched) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.3440719Z test_freshness_filter (test_competition.CompetitionTests.test_freshness_filter) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.3507952Z test_partial_feed_blocks_entries_but_not_marking (test_competition.CompetitionTests.test_partial_feed_blocks_entries_but_not_marking) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.3670329Z test_sandboxes_are_isolated (test_competition.CompetitionTests.test_sandboxes_are_isolated) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4161430Z test_state_is_json_serializable_and_deterministic (test_competition.CompetitionTests.test_state_is_json_serializable_and_deterministic) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4320032Z test_stop_loss_exit_and_losses_recorded (test_competition.CompetitionTests.test_stop_loss_exit_and_losses_recorded) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4321825Z test_default_sizing_is_ten_percent (test_competition.GuardianTests.test_default_sizing_is_ten_percent) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4325749Z test_each_gate_rejects (test_competition.GuardianTests.test_each_gate_rejects) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4327364Z test_explicit_budget_still_capped_by_cash (test_competition.GuardianTests.test_explicit_budget_still_capped_by_cash) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4328670Z test_stop_loss (test_competition.GuardianTests.test_stop_loss) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4331860Z test_all_evidence_required (test_competition.PromotionTests.test_all_evidence_required) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4333640Z test_benchmarks_never_eligible_and_promotion_never_automatic (test_competition.PromotionTests.test_benchmarks_never_eligible_and_promotion_never_automatic) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4338228Z test_breakout_and_trend_and_squeeze (test_competition.StrategySignalTests.test_breakout_and_trend_and_squeeze) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4339789Z test_insufficient_history_never_signals (test_competition.StrategySignalTests.test_insufficient_history_never_signals) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4352704Z test_mean_reversion (test_competition.StrategySignalTests.test_mean_reversion) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:12.4354492Z test_momentum (test_competition.StrategySignalTests.test_momentum) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:13.3422720Z test_daily_loss_and_pause_block_entries (test_engine.EngineTests.test_daily_loss_and_pause_block_entries) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:13.7961002Z test_daily_signal_buys_top_three_at_guardian_size (test_engine.EngineTests.test_daily_signal_buys_top_three_at_guardian_size) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:14.2530798Z test_drawdown_halt_latches_until_owner_resumes (test_engine.EngineTests.test_drawdown_halt_latches_until_owner_resumes) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:14.7074203Z test_dust_remainders_are_written_off_and_free_position_slots (test_engine.EngineTests.test_dust_remainders_are_written_off_and_free_position_slots) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:15.1656510Z test_emergency_stop_exits_on_any_tick_and_blocks_same_day_reentry (test_engine.EngineTests.test_emergency_stop_exits_on_any_tick_and_blocks_same_day_reentry) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:15.6233957Z test_entry_records_linked_decision_order_fill_and_equity (test_engine.EngineTests.test_entry_records_linked_decision_order_fill_and_equity) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:16.5635018Z test_exit_can_fill_partially_without_erasing_remainder (test_engine.EngineTests.test_exit_can_fill_partially_without_erasing_remainder) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:17.4119265Z test_history_arriving_later_in_the_day_is_used_within_the_hour (test_engine.EngineTests.test_history_arriving_later_in_the_day_is_used_within_the_hour) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:17.8938395Z test_holding_after_fees_does_not_churn (test_engine.EngineTests.test_holding_after_fees_does_not_churn) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:19.1990721Z test_holding_that_still_qualifies_is_kept_when_another_coin_ranks_higher (test_engine.EngineTests.test_holding_that_still_qualifies_is_kept_when_another_coin_ranks_higher) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:19.6544494Z test_missing_history_never_forces_a_sale (test_engine.EngineTests.test_missing_history_never_forces_a_sale) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:20.1082129Z test_missing_rules_and_stale_quotes_cannot_fill (test_engine.EngineTests.test_missing_rules_and_stale_quotes_cannot_fill) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:20.5940680Z test_no_coin_qualifies_holds_cash (test_engine.EngineTests.test_no_coin_qualifies_holds_cash) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:20.5941993Z test_outage (test_engine.EngineTests.test_outage) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:21.0614241Z test_partial_depth_fill_uses_observed_size (test_engine.EngineTests.test_partial_depth_fill_uses_observed_size) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:21.5175227Z test_partial_feed_defers_the_daily_check (test_engine.EngineTests.test_partial_feed_defers_the_daily_check) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:22.3700272Z test_ranks_by_28_day_return (test_engine.EngineTests.test_ranks_by_28_day_return) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:22.3701542Z test_reject_invalid (test_engine.EngineTests.test_reject_invalid) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:23.7467209Z test_signal_is_checked_once_per_utc_day (test_engine.EngineTests.test_signal_is_checked_once_per_utc_day) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:23.7468432Z test_start (test_engine.EngineTests.test_start) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:24.2041049Z test_thin_book_entry_does_not_open_dust_position (test_engine.EngineTests.test_thin_book_entry_does_not_open_dust_position) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:24.2046626Z test_without_history_it_collects_and_never_trades (test_engine.EngineTests.test_without_history_it_collects_and_never_trades) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:24.2096613Z test_bars_keep_last_mid_per_hour_and_cap_length (test_engine.TrendSignalTests.test_bars_keep_last_mid_per_hour_and_cap_length) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:24.6036747Z test_needs_history_for_new_company_or_long_gap_only (test_engine.TrendSignalTests.test_needs_history_for_new_company_or_long_gap_only) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:24.6038831Z test_seeded_candles_fill_gaps_but_never_overwrite_live_bars (test_engine.TrendSignalTests.test_seeded_candles_fill_gaps_but_never_overwrite_live_bars) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.0228147Z test_signal_needs_ninety_percent_of_fifty_days (test_engine.TrendSignalTests.test_signal_needs_ninety_percent_of_fifty_days) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4290097Z test_signal_reports_which_condition_failed (test_engine.TrendSignalTests.test_signal_reports_which_condition_failed) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4292624Z test_buy_rounds_down_and_accounts_for_fee_and_slippage (test_execution.ExecutionTests.test_buy_rounds_down_and_accounts_for_fee_and_slippage) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4294895Z test_configuration_is_bounded (test_execution.ExecutionTests.test_configuration_is_bounded) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4297235Z test_minimum_notional_and_disabled_market_reject (test_execution.ExecutionTests.test_minimum_notional_and_disabled_market_reject) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4298994Z test_sell_uses_observed_bid_depth (test_execution.ExecutionTests.test_sell_uses_observed_bid_depth) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4300921Z test_thin_depth_buy_below_minimum_is_rejected_not_dust (test_execution.ExecutionTests.test_thin_depth_buy_below_minimum_is_rejected_not_dust) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4302615Z test_top_of_book_depth_causes_partial_fill (test_execution.ExecutionTests.test_top_of_book_depth_causes_partial_fill) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4304708Z test_local_and_private_endpoints_allowed (test_inference.EndpointTests.test_local_and_private_endpoints_allowed) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4307266Z test_remote_or_unsafe_endpoints_refused (test_inference.EndpointTests.test_remote_or_unsafe_endpoints_refused) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4310048Z test_approvals_always_rejections_rarely (test_inference.SchedulerTests.test_approvals_always_rejections_rarely) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4311543Z test_non_verdicts_and_abstains_ignored (test_inference.SchedulerTests.test_non_verdicts_and_abstains_ignored) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4313313Z test_bounded_queue_drops_instead_of_blocking (test_inference.ServiceTests.test_bounded_queue_drops_instead_of_blocking) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4314917Z test_dropped_submission_releases_hold (test_inference.ServiceTests.test_dropped_submission_releases_hold) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4323262Z test_failures_recorded_and_context_bounded (test_inference.ServiceTests.test_failures_recorded_and_context_bounded) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4327271Z test_hourly_token_budget (test_inference.ServiceTests.test_hourly_token_budget) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4333330Z test_model_cannot_escalate_authority_or_add_fields (test_inference.ServiceTests.test_model_cannot_escalate_authority_or_add_fields) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4336070Z test_prompt_quotes_thread_as_data_with_no_evidence_or_secrets (test_inference.ServiceTests.test_prompt_quotes_thread_as_data_with_no_evidence_or_secrets) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4338394Z test_review_target_is_held_until_processed (test_inference.ServiceTests.test_review_target_is_held_until_processed) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4340679Z test_valid_review_posts_model_message_with_inherited_evidence (test_inference.ServiceTests.test_valid_review_posts_model_message_with_inherited_evidence) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4343733Z test_oversized_or_malformed_responses_rejected (test_inference.TransportTests.test_oversized_or_malformed_responses_rejected) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4345081Z test_request_shape_and_usage (test_inference.TransportTests.test_request_shape_and_usage) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4347191Z test_auction_or_restricted_status_disables_market_fills (test_marketdata.MarketDataTests.test_auction_or_restricted_status_disables_market_fills) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4348893Z test_parses_public_level_one_book_without_multiplying_order_count (test_marketdata.MarketDataTests.test_parses_public_level_one_book_without_multiplying_order_count) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4350517Z test_product_metadata_must_match_expected_usd_product (test_marketdata.MarketDataTests.test_product_metadata_must_match_expected_usd_product) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4411181Z test_control_endpoint_holds_meeting_from_live_state (test_meeting.AppMeetingTests.test_control_endpoint_holds_meeting_from_live_state) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4412436Z test_daily_meeting_once_per_utc_day (test_meeting.AppMeetingTests.test_daily_meeting_once_per_utc_day) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4413545Z test_scout_reports_only_feed_changes (test_meeting.AppMeetingTests.test_scout_reports_only_feed_changes) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4418830Z test_meeting_is_one_valid_thread_with_minutes (test_meeting.HoldMeetingTests.test_meeting_is_one_valid_thread_with_minutes) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4425134Z test_repeated_meetings_are_not_folded (test_meeting.HoldMeetingTests.test_repeated_meetings_are_not_folded) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4426610Z test_drawdown_halt_asks_the_owner_to_review (test_meeting.RollCallTests.test_drawdown_halt_asks_the_owner_to_review) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4428243Z test_failing_research_source_is_named (test_meeting.RollCallTests.test_failing_research_source_is_named) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4429714Z test_healthy_company_only_newton_waits_on_backlog (test_meeting.RollCallTests.test_healthy_company_only_newton_waits_on_backlog) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4431196Z test_hex_reports_sweep_and_failures_become_needs (test_meeting.RollCallTests.test_hex_reports_sweep_and_failures_become_needs) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4432128Z test_real_problems_become_needs (test_meeting.RollCallTests.test_real_problems_become_needs) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4433407Z test_staffing_gap_is_the_uncovered_duty (test_meeting.RollCallTests.test_staffing_gap_is_the_uncovered_duty) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4434939Z test_compound_rejects_impossible_loss (test_metrics.CompoundTests.test_compound_rejects_impossible_loss) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4436182Z test_compound_uses_realized_returns (test_metrics.CompoundTests.test_compound_uses_realized_returns) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4437416Z test_period_returns_rejects_nonpositive_equity (test_metrics.CompoundTests.test_period_returns_rejects_nonpositive_equity) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4438502Z test_monotonic_curve_has_zero_drawdown (test_metrics.DrawdownTests.test_monotonic_curve_has_zero_drawdown) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4439635Z test_peak_to_trough (test_metrics.DrawdownTests.test_peak_to_trough) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4440374Z test_formula_subtracts_costs (test_metrics.ExpectedValueTests.test_formula_subtracts_costs) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4441496Z test_rejects_invalid_probability_and_signs (test_metrics.ExpectedValueTests.test_rejects_invalid_probability_and_signs) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4447865Z test_cli_reads_jsonl (test_metrics.LedgerSummaryTests.test_cli_reads_jsonl) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4449054Z test_empty_ledger_reports_no_marks (test_metrics.LedgerSummaryTests.test_empty_ledger_reports_no_marks) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4450142Z test_engine_journal_is_summarizable (test_metrics.LedgerSummaryTests.test_engine_journal_is_summarizable) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4457071Z test_insufficient_sample_ratios_stay_unavailable (test_metrics.LedgerSummaryTests.test_insufficient_sample_ratios_stay_unavailable) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4458457Z test_read_jsonl_rejects_non_objects (test_metrics.LedgerSummaryTests.test_read_jsonl_rejects_non_objects) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4459511Z test_rejects_out_of_order_sequence (test_metrics.LedgerSummaryTests.test_rejects_out_of_order_sequence) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4464783Z test_summary_reconciles_pnl_and_fees (test_metrics.LedgerSummaryTests.test_summary_reconciles_pnl_and_fees) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4468000Z test_sharpe_known_value (test_metrics.RatioTests.test_sharpe_known_value) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4469119Z test_sharpe_requires_minimum_sample (test_metrics.RatioTests.test_sharpe_requires_minimum_sample) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4476881Z test_sharpe_zero_variance_unavailable (test_metrics.RatioTests.test_sharpe_zero_variance_unavailable) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4479416Z test_sortino_only_penalizes_downside (test_metrics.RatioTests.test_sortino_only_penalizes_downside) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4483659Z test_sortino_without_losses_unavailable (test_metrics.RatioTests.test_sortino_without_losses_unavailable) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4486631Z test_profit_factor_and_win_loss (test_metrics.TradeStatsTests.test_profit_factor_and_win_loss) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4488103Z test_undefined_ratios_are_unavailable_not_infinite (test_metrics.TradeStatsTests.test_undefined_ratios_are_unavailable_not_infinite) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4547416Z test_api_builds_from_the_ledger (test_news.EndpointTests.test_api_builds_from_the_ledger) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4548746Z test_live_endpoint_is_cached (test_news.EndpointTests.test_live_endpoint_is_cached) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4553292Z test_always_carries_the_paper_only_notice (test_news.HeadlineTests.test_always_carries_the_paper_only_notice) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4557719Z test_breaking_list_is_capped (test_news.HeadlineTests.test_breaking_list_is_capped) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4561549Z test_breaking_news_comes_first_and_covers_only_the_last_hour (test_news.HeadlineTests.test_breaking_news_comes_first_and_covers_only_the_last_hour) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4566179Z test_missing_data_is_reported_not_invented (test_news.HeadlineTests.test_missing_data_is_reported_not_invented) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4569647Z test_only_unmet_needs_from_the_latest_meeting_are_shown (test_news.HeadlineTests.test_only_unmet_needs_from_the_latest_meeting_are_shown) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4573114Z test_staff_activity_counts_distinct_messages_and_ignores_old_ones (test_news.HeadlineTests.test_staff_activity_counts_distinct_messages_and_ignores_old_ones) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4576584Z test_summary_matches_the_daily_report_figures (test_news.HeadlineTests.test_summary_matches_the_daily_report_figures) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.4581047Z test_text_is_single_line_and_markup_free (test_news.HeadlineTests.test_text_is_single_line_and_markup_free) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.8657028Z test_every_desk_reaches_every_room_spot (test_office_paths.OfficePathTests.test_every_desk_reaches_every_room_spot) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.8658420Z test_hobby_and_game_spots_are_reachable_in_place (test_office_paths.OfficePathTests.test_hobby_and_game_spots_are_reachable_in_place) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.8659373Z test_routes_never_cross_walls_or_other_rooms (test_office_paths.OfficePathTests.test_routes_never_cross_walls_or_other_rooms) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.8660353Z test_same_room_moves_are_direct_and_routing_is_cheap (test_office_paths.OfficePathTests.test_same_room_moves_are_direct_and_routing_is_cheap) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.8661285Z test_server_room_is_locked_to_badge_holders (test_office_paths.OfficePathTests.test_server_room_is_locked_to_badge_holders) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:25.8662109Z test_spots_stay_inside_their_rooms (test_office_paths.OfficePathTests.test_spots_stay_inside_their_rooms) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0567164Z test_day_long_discipline_and_benchmark (test_progression.AchievementTests.test_day_long_discipline_and_benchmark) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0599749Z test_guardian_counts_only_entry_rejections (test_progression.AchievementTests.test_guardian_counts_only_entry_rejections) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0601754Z test_level_up_once_and_never_lost (test_progression.AchievementTests.test_level_up_once_and_never_lost) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0619186Z test_outage_and_first_trade_and_no_reward_for_trade_count (test_progression.AchievementTests.test_outage_and_first_trade_and_no_reward_for_trade_count) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0893284Z test_patience_rewards_not_trading (test_progression.AchievementTests.test_patience_rewards_not_trading) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0895073Z test_summary_lists_all_achievements (test_progression.AchievementTests.test_summary_lists_all_achievements) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0896502Z test_thresholds_and_unlocks (test_progression.LevelTests.test_thresholds_and_unlocks) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0899463Z test_bounded_history_evicts_oldest (test_protocol.BusTests.test_bounded_history_evicts_oldest) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0928793Z test_concurrent_posts_get_unique_ordered_ids (test_protocol.BusTests.test_concurrent_posts_get_unique_ordered_ids) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0930292Z test_rejects_unvalidated_dicts (test_protocol.BusTests.test_rejects_unvalidated_dicts) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0931680Z test_reply_must_reference_retained_message (test_protocol.BusTests.test_reply_must_reference_retained_message) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0937405Z test_approvals_executions_and_milestones_never_fold (test_protocol.CoalescingTests.test_approvals_executions_and_milestones_never_fold) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0943170Z test_changed_reason_coin_or_equity_is_not_folded (test_protocol.CoalescingTests.test_changed_reason_coin_or_equity_is_not_folded) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0946893Z test_clear_resets_coalescing (test_protocol.CoalescingTests.test_clear_resets_coalescing) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0953886Z test_identical_rejections_fold_into_latest_pair (test_protocol.CoalescingTests.test_identical_rejections_fold_into_latest_pair) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.0956015Z test_idle_folds (test_protocol.CoalescingTests.test_idle_folds) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:26.1055726Z test_interleaved_coins_fold_per_coin_and_equity_folds_when_unchanged (test_protocol.CoalescingTests.test_interleaved_coins_fold_per_coin_and_equity_folds_when_unchanged) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:27.5252750Z test_quiet_day_fits_in_window (test_protocol.CoalescingTests.test_quiet_day_fits_in_window) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:27.5258467Z test_replied_or_held_messages_are_kept (test_protocol.CoalescingTests.test_replied_or_held_messages_are_kept) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:27.9781812Z test_engine_entry_becomes_linked_conversation (test_protocol.JournalTranslationTests.test_engine_entry_becomes_linked_conversation) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:27.9783735Z test_permission_table_covers_every_role (test_protocol.JournalTranslationTests.test_permission_table_covers_every_role) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:28.8861348Z test_rejected_entry_and_idle_and_exit (test_protocol.JournalTranslationTests.test_rejected_entry_and_idle_and_exit) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3431802Z test_write_off_becomes_a_guardian_abstain_verdict (test_protocol.JournalTranslationTests.test_write_off_becomes_a_guardian_abstain_verdict) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3435946Z test_confidence_requires_calibration_evidence (test_protocol.MessageValidationTests.test_confidence_requires_calibration_evidence) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3438043Z test_model_output_cannot_approve_or_execute (test_protocol.MessageValidationTests.test_model_output_cannot_approve_or_execute) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3441512Z test_payload_cannot_claim_deterministic_origin (test_protocol.MessageValidationTests.test_payload_cannot_claim_deterministic_origin) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3443242Z test_role_permissions_are_enforced (test_protocol.MessageValidationTests.test_role_permissions_are_enforced) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3444978Z test_text_bounds_and_control_characters (test_protocol.MessageValidationTests.test_text_bounds_and_control_characters) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3446414Z test_time_must_be_timezone_aware (test_protocol.MessageValidationTests.test_time_must_be_timezone_aware) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3448073Z test_unknown_fields_and_missing_evidence_rejected (test_protocol.MessageValidationTests.test_unknown_fields_and_missing_evidence_rejected) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3449223Z test_valid_message_round_trips (test_protocol.MessageValidationTests.test_valid_message_round_trips) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:29.3450238Z test_verdict_and_challenge_structure (test_protocol.MessageValidationTests.test_verdict_and_challenge_structure) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:32.2111170Z test_clean_sweeps_fold_and_failures_challenge_the_owner (test_redteam.PublishTests.test_clean_sweeps_fold_and_failures_challenge_the_owner) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:32.2113147Z test_hex_cannot_approve_execute_or_propose (test_redteam.PublishTests.test_hex_cannot_approve_execute_or_propose) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:32.2114950Z test_engine_treats_invalid_quotes_as_missing (test_redteam.QuoteProblemTests.test_engine_treats_invalid_quotes_as_missing) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:32.2116262Z test_reasons (test_redteam.QuoteProblemTests.test_reasons) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:32.2117151Z test_crashing_probe_is_a_failure_not_a_crash (test_redteam.SweepTests.test_crashing_probe_is_a_failure_not_a_crash) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:35.2160436Z test_each_probe_catches_a_planted_weakness (test_redteam.SweepTests.test_each_probe_catches_a_planted_weakness) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:35.6651891Z test_engine_probe_rejects_itself_when_its_control_fails (test_redteam.SweepTests.test_engine_probe_rejects_itself_when_its_control_fails) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:38.4962539Z test_every_defence_holds_today (test_redteam.SweepTests.test_every_defence_holds_today) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:41.3275800Z test_probes_never_use_the_network (test_redteam.SweepTests.test_probes_never_use_the_network) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:41.3444797Z test_glob_characters_in_db_name_do_not_defeat_uniqueness (test_rehearsal_defects.ArchiveNameTests.test_glob_characters_in_db_name_do_not_defeat_uniqueness) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:41.3632118Z test_same_second_resets_keep_both_ledgers (test_rehearsal_defects.ArchiveTests.test_same_second_resets_keep_both_ledgers) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:41.8651691Z test_client_disconnect_during_post_is_not_a_storage_failure (test_rehearsal_defects.ClientDisconnectTests.test_client_disconnect_during_post_is_not_a_storage_failure) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.3136253Z test_engine_accepts_quotes_slightly_in_the_future (test_rehearsal_defects.ClockSkewTests.test_engine_accepts_quotes_slightly_in_the_future) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7071360Z test_engine_still_rejects_quotes_far_in_the_future (test_rehearsal_defects.ClockSkewTests.test_engine_still_rejects_quotes_far_in_the_future) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7073248Z test_sandbox_freshness_matches_engine (test_rehearsal_defects.ClockSkewTests.test_sandbox_freshness_matches_engine) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7075371Z test_configured_public_port_is_accepted_same_origin_only (test_rehearsal_defects.ControlPortTests.test_configured_public_port_is_accepted_same_origin_only) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7077370Z test_default_port_behaviour_is_unchanged (test_rehearsal_defects.ControlPortTests.test_default_port_behaviour_is_unchanged) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7079292Z test_probe_detects_a_missing_origin_check_on_any_port (test_rehearsal_defects.ControlPortTests.test_probe_detects_a_missing_origin_check_on_any_port) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7081208Z test_public_port_setting_is_validated (test_rehearsal_defects.ControlPortTests.test_public_port_setting_is_validated) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7082950Z test_red_team_probe_still_reports_no_leaks (test_rehearsal_defects.ControlPortTests.test_red_team_probe_still_reports_no_leaks) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7085389Z test_ordinary_prices_still_parse (test_rehearsal_defects.ExtremeQuoteTests.test_ordinary_prices_still_parse) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7086792Z test_parser_rejects_absurd_magnitudes (test_rehearsal_defects.ExtremeQuoteTests.test_parser_rejects_absurd_magnitudes) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7088461Z test_product_rules_reject_absurd_increments (test_rehearsal_defects.ExtremeQuoteTests.test_product_rules_reject_absurd_increments) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7089746Z test_real_coinbase_rule_values_still_parse (test_rehearsal_defects.ExtremeQuoteTests.test_real_coinbase_rule_values_still_parse) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7094657Z test_responses_forbid_framing (test_rehearsal_defects.FramingTests.test_responses_forbid_framing) ... 127.0.0.1 - - [01/Jan/2027 17:15:42] "GET / HTTP/1.1" 200 -
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7103322Z ERROR:root:storage unavailable; simulation paused until it recovers: unable to open database file
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:42.7104477Z 127.0.0.1 - - [01/Jan/2027 17:15:42] "GET /api/state HTTP/1.1" 503 -
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:43.2108346Z ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:44.2128487Z test_model_request_ignores_proxy_environment (test_rehearsal_defects.ModelProxyTests.test_model_request_ignores_proxy_environment) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:44.2130782Z test_ci_bandit_supports_the_ci_python_and_fails_closed (test_rehearsal_defects.SastGateTests.test_ci_bandit_supports_the_ci_python_and_fails_closed) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:44.2133133Z test_batched_ticker_behind_heartbeat_is_kept (test_rehearsal_defects.SequenceTests.test_batched_ticker_behind_heartbeat_is_kept) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:44.2135037Z test_stale_ticker_is_still_ignored (test_rehearsal_defects.SequenceTests.test_stale_ticker_is_still_ignored) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:44.7146764Z test_handler_has_a_bounded_socket_timeout (test_rehearsal_defects.SlowClientTests.test_handler_has_a_bounded_socket_timeout) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:45.7169277Z test_stalled_body_is_dropped_after_the_timeout (test_rehearsal_defects.SlowClientTests.test_stalled_body_is_dropped_after_the_timeout) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:46.2180412Z test_messages_limit_rejects_non_ascii_digits (test_rehearsal_defects.UnicodeDigitTests.test_messages_limit_rejects_non_ascii_digits) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:46.2190008Z test_post_with_non_ascii_content_length_gets_a_reply (test_rehearsal_defects.UnicodeDigitTests.test_post_with_non_ascii_content_length_gets_a_reply) ... 127.0.0.1 - - [01/Jan/2027 17:15:46] "POST /api/halt HTTP/1.1" 413 -
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:46.7195160Z ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:47.2208198Z test_research_non_ascii_length_does_not_abort_the_fetch (test_rehearsal_defects.UnicodeDigitTests.test_research_non_ascii_length_does_not_abort_the_fetch) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:47.2249930Z test_engine_observer_never_receives_future_frame (test_replay.ReplayTests.test_engine_observer_never_receives_future_frame) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:47.2278830Z test_ledger_records_stream_and_do_not_accumulate_in_memory (test_replay.ReplayTests.test_ledger_records_stream_and_do_not_accumulate_in_memory) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:47.2287165Z test_rejects_missing_provenance_and_unknown_products (test_replay.ReplayTests.test_rejects_missing_provenance_and_unknown_products) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:47.2299205Z test_rejects_out_of_order_and_duplicate_rows (test_replay.ReplayTests.test_rejects_out_of_order_and_duplicate_rows) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.2095518Z test_replay_is_deterministic_and_uses_simulation_timestamps (test_replay.ReplayTests.test_replay_is_deterministic_and_uses_simulation_timestamps) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.2098446Z test_simulation_clock_refuses_backwards_time (test_replay.ReplayTests.test_simulation_clock_refuses_backwards_time) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.2102346Z test_ci_actions_pinned_by_commit (test_repo_hygiene.HygieneTests.test_ci_actions_pinned_by_commit) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.2106868Z test_ci_tests_the_python_version_the_image_ships (test_repo_hygiene.HygieneTests.test_ci_tests_the_python_version_the_image_ships) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.2109136Z test_compose_stays_loopback_and_unprivileged (test_repo_hygiene.HygieneTests.test_compose_stays_loopback_and_unprivileged) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.2965606Z test_image_contains_every_local_module_the_app_imports (test_repo_hygiene.HygieneTests.test_image_contains_every_local_module_the_app_imports) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.3342965Z test_no_invisible_or_bidi_characters_in_source (test_repo_hygiene.HygieneTests.test_no_invisible_or_bidi_characters_in_source) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4738283Z test_no_secrets_in_tracked_files (test_repo_hygiene.HygieneTests.test_no_secrets_in_tracked_files) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4812105Z test_runtime_code_has_no_authenticated_or_order_paths (test_repo_hygiene.HygieneTests.test_runtime_code_has_no_authenticated_or_order_paths) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4838929Z test_sbom_covers_every_runtime_file (test_repo_hygiene.HygieneTests.test_sbom_covers_every_runtime_file) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4912339Z test_control_writes_report_from_live_ledger (test_reports.AppTests.test_control_writes_report_from_live_ledger) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4922923Z test_daily_report_includes_meeting_minutes (test_reports.AppTests.test_daily_report_includes_meeting_minutes) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4927836Z test_report_contains_each_section_and_team_notes (test_reports.BuildTests.test_report_contains_each_section_and_team_notes) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4930856Z test_untrusted_text_cannot_inject_obsidian_links_or_markup (test_reports.BuildTests.test_untrusted_text_cannot_inject_obsidian_links_or_markup) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4934139Z test_empty_window_reports_missing_data_instead_of_inventing_it (test_reports.WindowTests.test_empty_window_reports_missing_data_instead_of_inventing_it) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4936956Z test_only_the_last_24_hours_count (test_reports.WindowTests.test_only_the_last_24_hours_count) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4943267Z test_write_is_atomic_and_rejects_paths (test_reports.WriteTests.test_write_is_atomic_and_rejects_paths) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4951151Z test_concurrent_status_reads_are_safe (test_research.GatewayTests.test_concurrent_status_reads_are_safe) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4956593Z test_exponential_backoff_on_failure_is_capped (test_research.GatewayTests.test_exponential_backoff_on_failure_is_capped) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4959216Z test_rate_limit_between_fetches (test_research.GatewayTests.test_rate_limit_between_fetches) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4962301Z test_suspicious_items_withheld_and_duplicates_suppressed (test_research.GatewayTests.test_suspicious_items_withheld_and_duplicates_suppressed) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4963891Z test_engine_does_not_import_research (test_research.MessageTests.test_engine_does_not_import_research) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4966392Z test_items_become_cited_oracle_observations (test_research.MessageTests.test_items_become_cited_oracle_observations) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4967975Z test_oracle_cannot_issue_verdicts (test_research.MessageTests.test_oracle_cannot_issue_verdicts) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4969320Z test_sources_are_fixed_https_and_pinned (test_research.MessageTests.test_sources_are_fixed_https_and_pinned) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4970591Z test_atom_entry_with_href_link (test_research.ParseTests.test_atom_entry_with_href_link) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4972543Z test_drops_are_counted_not_repaired (test_research.ParseTests.test_drops_are_counted_not_repaired) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4973589Z test_entity_and_doctype_attacks_rejected (test_research.ParseTests.test_entity_and_doctype_attacks_rejected) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4981444Z test_item_cap (test_research.ParseTests.test_item_cap) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4986663Z test_markup_and_control_characters_are_stripped (test_research.ParseTests.test_markup_and_control_characters_are_stripped) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4989544Z test_prompt_injection_is_flagged (test_research.ParseTests.test_prompt_injection_is_flagged) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4990787Z test_rss_item_accepted_with_utc_timestamp (test_research.ParseTests.test_rss_item_accepted_with_utc_timestamp) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4992722Z test_connects_to_vetted_public_address_without_credentials (test_research.TransportTests.test_connects_to_vetted_public_address_without_credentials) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4994440Z test_only_allowlisted_https_hosts (test_research.TransportTests.test_only_allowlisted_https_hosts) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4997320Z test_private_or_mixed_dns_answers_are_refused (test_research.TransportTests.test_private_or_mixed_dns_answers_are_refused) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.4999976Z test_redirects_errors_types_and_size_refused (test_research.TransportTests.test_redirects_errors_types_and_size_refused) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5058322Z test_jsonl_export_is_sequence_ordered_and_machine_readable (test_storage.StorageTests.test_jsonl_export_is_sequence_ordered_and_machine_readable) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5114729Z test_ledger_rejects_update_and_delete (test_storage.StorageTests.test_ledger_rejects_update_and_delete) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5182362Z test_migrates_existing_snapshot_database (test_storage.StorageTests.test_migrates_existing_snapshot_database) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5313365Z test_operations_close_connections (test_storage.StorageTests.test_operations_close_connections) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5381548Z test_save_appends_pending_records_once_and_restores_sequence (test_storage.StorageTests.test_save_appends_pending_records_once_and_restores_sequence) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5442400Z test_streaming_crosses_batch_boundaries_in_order (test_storage.StorageTests.test_streaming_crosses_batch_boundaries_in_order) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5492204Z test_tail_rejects_invalid_values (test_storage.StorageTests.test_tail_rejects_invalid_values) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5558495Z test_tail_returns_newest_records_oldest_first (test_storage.StorageTests.test_tail_returns_newest_records_oldest_first) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5640216Z test_flat_market_with_no_signal_matches_cash (test_trend_backtest.BacktestToolTests.test_flat_market_with_no_signal_matches_cash) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5772215Z test_steady_uptrend_is_held_and_costs_are_charged (test_trend_backtest.BacktestToolTests.test_steady_uptrend_is_held_and_costs_are_charged) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5775333Z test_insufficient_sample_is_not_calibrated (test_validation.CalibrationTests.test_insufficient_sample_is_not_calibrated) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5791051Z test_overconfidence_shows_as_calibration_error (test_validation.CalibrationTests.test_overconfidence_shows_as_calibration_error) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5813998Z test_perfectly_calibrated_bins (test_validation.CalibrationTests.test_perfectly_calibrated_bins) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:48.5815850Z test_rejects_invalid_predictions (test_validation.CalibrationTests.test_rejects_invalid_predictions) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:49.4737103Z test_signal_during_partial_outage_is_not_traded (test_validation.OutageIntegrationTests.test_signal_during_partial_outage_is_not_traded) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:49.9451594Z test_total_outage_abstains_and_recovery_resumes (test_validation.OutageIntegrationTests.test_total_outage_abstains_and_recovery_resumes) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:49.9453347Z test_chronological_split_preserves_order (test_validation.SplitTests.test_chronological_split_preserves_order) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:49.9588865Z test_default_evaluation_replays_each_test_window_from_100 (test_validation.SplitTests.test_default_evaluation_replays_each_test_window_from_100) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:49.9590583Z test_rolling_and_anchored_windows_never_overlap (test_validation.SplitTests.test_rolling_and_anchored_windows_never_overlap) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:49.9599187Z test_split_rejects_bad_fractions_or_order (test_validation.SplitTests.test_split_rejects_bad_fractions_or_order) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.0068388Z test_walk_forward_fit_sees_only_past (test_validation.SplitTests.test_walk_forward_fit_sees_only_past) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1270138Z test_bootstrap_is_reproducible_and_brackets_mean (test_validation.UncertaintyTests.test_bootstrap_is_reproducible_and_brackets_mean) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1273999Z test_wilson_interval_known_values (test_validation.UncertaintyTests.test_wilson_interval_known_values) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1277272Z test_disconnect_is_closed_and_retried_with_backoff (test_websocket_feed.FeedTests.test_disconnect_is_closed_and_retried_with_backoff) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1278893Z test_error_message_forces_reconnect (test_websocket_feed.FeedTests.test_error_message_forces_reconnect) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1280336Z test_heartbeat_health_expires (test_websocket_feed.FeedTests.test_heartbeat_health_expires) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1281902Z test_malformed_ticker_does_not_advance_sequence (test_websocket_feed.FeedTests.test_malformed_ticker_does_not_advance_sequence) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1283715Z test_out_of_order_is_ignored_and_gap_is_counted (test_websocket_feed.FeedTests.test_out_of_order_is_ignored_and_gap_is_counted) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1285628Z test_subscription_is_public_batched_and_bounded (test_websocket_feed.FeedTests.test_subscription_is_public_batched_and_bounded) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1287317Z test_ticker_is_validated_and_expires (test_websocket_feed.FeedTests.test_ticker_is_validated_and_expires) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1288859Z test_reads_fragmented_json_and_answers_ping (test_websocket_feed.ProtocolTests.test_reads_fragmented_json_and_answers_ping) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1290346Z test_rejects_oversized_control_frame (test_websocket_feed.ProtocolTests.test_rejects_oversized_control_frame) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1291809Z test_rejects_oversized_frame_before_reading_payload (test_websocket_feed.ProtocolTests.test_rejects_oversized_frame_before_reading_payload) ... ok
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1293076Z 
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1295116Z ----------------------------------------------------------------------
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1295685Z Ran 279 tests in 43.560s
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1295911Z 
+tests	Run python -m unittest discover -s tests -v	2027-01-01T17:15:50.1296039Z OK
+tests	Static analysis (SAST)	﻿2027-01-01T17:15:50.1574172Z ##[group]Run python -m pip install --disable-pip-version-check bandit==1.9.4
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1575090Z ^[[36;1mpython -m pip install --disable-pip-version-check bandit==1.9.4^[[0m
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1575860Z ^[[36;1mbandit -q -r . -x ./tests,./tools --severity-level medium --confidence-level medium^[[0m
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1576506Z ^[[36;1m# Bandit exits 0 when it cannot parse a file (1.8.x on Python 3.14+ skipped every file), so fail closed.^[[0m
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1577389Z ^[[36;1mbandit -q -r . -x ./tests,./tools -f json --exit-zero | python -c 'import json,sys; e=json.load(sys.stdin)["errors"]; sys.exit(f"Bandit could not scan: {e}" if e else 0)'^[[0m
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1619967Z shell: /usr/bin/bash -e {0}
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1620232Z env:
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1620512Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1620956Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1621382Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1621797Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1622171Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1622556Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Static analysis (SAST)	2027-01-01T17:15:50.1622881Z ##[endgroup]
+tests	Static analysis (SAST)	2027-01-01T17:15:51.8419441Z Collecting bandit==1.9.4
+tests	Static analysis (SAST)	2027-01-01T17:15:51.8646506Z   Downloading bandit-1.9.4-py3-none-any.whl.metadata (7.1 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:51.9264269Z Collecting PyYAML>=5.3.1 (from bandit==1.9.4)
+tests	Static analysis (SAST)	2027-01-01T17:15:51.9295580Z   Downloading pyyaml-6.0.5-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:51.9467222Z Collecting stevedore>=1.20.0 (from bandit==1.9.4)
+tests	Static analysis (SAST)	2027-01-01T17:15:51.9506008Z   Downloading stevedore-5.10.0-py3-none-any.whl.metadata (2.3 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:51.9842862Z Collecting rich (from bandit==1.9.4)
+tests	Static analysis (SAST)	2027-01-01T17:15:51.9872802Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0021092Z Collecting markdown-it-py>=2.2.0 (from rich->bandit==1.9.4)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0054086Z   Downloading markdown_it_py-4.4.0-py3-none-any.whl.metadata (8.1 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0230364Z Collecting pygments<3.0.0,>=2.13.0 (from rich->bandit==1.9.4)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0259248Z   Downloading pygments-2.21.1-py3-none-any.whl.metadata (2.5 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0355462Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich->bandit==1.9.4)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0384783Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0446085Z Downloading bandit-1.9.4-py3-none-any.whl (134 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0526908Z Downloading pyyaml-6.0.5-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (834 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0718639Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 834.2/834.2 kB 115.3 MB/s  0:00:00
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0749726Z Downloading stevedore-5.10.0-py3-none-any.whl (56 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0797442Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0850785Z Downloading pygments-2.21.1-py3-none-any.whl (1.3 MB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0913561Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 237.3 MB/s  0:00:00
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0942107Z Downloading markdown_it_py-4.4.0-py3-none-any.whl (100 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.0990595Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+tests	Static analysis (SAST)	2027-01-01T17:15:52.3803944Z Installing collected packages: stevedore, PyYAML, pygments, mdurl, markdown-it-py, rich, bandit
+tests	Static analysis (SAST)	2027-01-01T17:15:53.8033415Z 
+tests	Static analysis (SAST)	2027-01-01T17:15:53.8045798Z Successfully installed PyYAML-6.0.5 bandit-1.9.4 markdown-it-py-4.4.0 mdurl-0.1.2 pygments-2.21.1 rich-15.0.0 stevedore-5.10.0
+tests	Static analysis (SAST)	2027-01-01T17:15:54.0176440Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.0177513Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.0178462Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.0179944Z [manager]	WARNING	Test in comment: allowlisted is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.0180896Z [manager]	WARNING	Test in comment: product is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.0183079Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.0183971Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.0185022Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.1074947Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.1075938Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.1076825Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.2292063Z [manager]	WARNING	Test in comment: validated is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.2293058Z [manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.2294002Z [manager]	WARNING	Test in comment: endpoint is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.4724107Z [manager]	WARNING	Test in comment: DOCTYPE is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.4725342Z [manager]	WARNING	Test in comment: ENTITY is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.4742498Z [manager]	WARNING	Test in comment: rejected is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.4743524Z [manager]	WARNING	Test in comment: above is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.4744636Z [manager]	WARNING	Test in comment: size is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.4745563Z [manager]	WARNING	Test in comment: capped is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.7308709Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.7309752Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.7310688Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.7311684Z [manager]	WARNING	Test in comment: allowlisted is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.7312651Z [manager]	WARNING	Test in comment: product is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.7313554Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.7314674Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.7315597Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.8155132Z [manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.8156128Z [manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.8157018Z [manager]	WARNING	Test in comment: host is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.9361825Z [manager]	WARNING	Test in comment: validated is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.9362867Z [manager]	WARNING	Test in comment: local is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:54.9363770Z [manager]	WARNING	Test in comment: endpoint is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:55.1864716Z [manager]	WARNING	Test in comment: DOCTYPE is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:55.1866075Z [manager]	WARNING	Test in comment: ENTITY is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:55.1866992Z [manager]	WARNING	Test in comment: rejected is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:55.1867712Z [manager]	WARNING	Test in comment: above is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:55.1868358Z [manager]	WARNING	Test in comment: size is not a test name or id, ignoring
+tests	Static analysis (SAST)	2027-01-01T17:15:55.1869008Z [manager]	WARNING	Test in comment: capped is not a test name or id, ignoring
+tests	Software bill of materials	﻿2027-01-01T17:15:55.3163926Z ##[group]Run python tools/sbom.py > sbom.cdx.json
+tests	Software bill of materials	2027-01-01T17:15:55.3164610Z ^[[36;1mpython tools/sbom.py > sbom.cdx.json^[[0m
+tests	Software bill of materials	2027-01-01T17:15:55.3205823Z shell: /usr/bin/bash -e {0}
+tests	Software bill of materials	2027-01-01T17:15:55.3206084Z env:
+tests	Software bill of materials	2027-01-01T17:15:55.3206355Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Software bill of materials	2027-01-01T17:15:55.3206986Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Software bill of materials	2027-01-01T17:15:55.3207439Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Software bill of materials	2027-01-01T17:15:55.3207839Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Software bill of materials	2027-01-01T17:15:55.3208235Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Software bill of materials	2027-01-01T17:15:55.3208626Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Software bill of materials	2027-01-01T17:15:55.3208950Z ##[endgroup]
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	﻿2027-01-01T17:15:55.3655529Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3655974Z with:
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3656165Z   name: sbom
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3656367Z   path: sbom.cdx.json
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3656597Z   if-no-files-found: warn
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3656835Z   compression-level: 6
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3657057Z   overwrite: false
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3657284Z   include-hidden-files: false
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3657522Z   archive: true
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3657717Z env:
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3658005Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3658435Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3658856Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3659237Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3659611Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3660012Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.3660372Z ##[endgroup]
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.5132785Z With the provided path, there will be 1 file uploaded
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.5143519Z Artifact name is valid!
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.5145422Z Root directory input is valid!
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.7621024Z Uploading artifact: sbom.zip
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.7664247Z Beginning upload of artifact content to blob storage
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.9033805Z Uploaded bytes 1747
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.9338752Z Finished uploading artifact content to blob storage!
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.9339843Z SHA256 digest of uploaded artifact is 12ec2d5b8f9cc376a8da1b75c3c4922b9564589d121601a8839b53a23c4d6322
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:55.9340971Z Finalizing artifact upload
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:56.2938709Z Artifact sbom successfully finalized. Artifact ID 18415065679
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:56.2939790Z Artifact sbom has been successfully uploaded! Final size is 1747 bytes. Artifact ID is 18415065679
+tests	Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9	2027-01-01T17:15:56.2943122Z Artifact download URL: https://github.com/jordanistan/penny-protocol/actions/runs/53171646696/artifacts/18415065679
+tests	Run docker build -t penny-protocol:ci .	﻿2027-01-01T17:15:56.3069504Z ##[group]Run docker build -t penny-protocol:ci .
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3069928Z ^[[36;1mdocker build -t penny-protocol:ci .^[[0m
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3110926Z shell: /usr/bin/bash -e {0}
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3111187Z env:
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3111461Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3111913Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3112370Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3112761Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3113146Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3113539Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:56.3113878Z ##[endgroup]
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.6534738Z #0 building with "default" instance using docker driver
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.6535355Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.6535636Z #1 [internal] load build definition from Dockerfile
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.6536285Z #1 transferring dockerfile: 1.11kB 0.0s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.6536987Z #1 DONE 0.0s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.6537191Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.6537488Z #2 [auth] library/python:pull token for registry-1.docker.io
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.8039908Z #2 DONE 0.0s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.8040155Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:15:59.8040744Z #3 [internal] load metadata for docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.0644258Z #3 DONE 0.5s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1708755Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1709525Z #4 [internal] load .dockerignore
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1710106Z #4 transferring context: 84B done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1710552Z #4 DONE 0.0s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1710754Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1710928Z #5 [internal] load build context
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1711388Z #5 transferring context: 237.87kB done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1711840Z #5 DONE 0.0s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1712037Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1712685Z #6 [1/7] FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1714216Z #6 resolve docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a 0.0s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.1715495Z #6 sha256:88dca29f05d311ee0bde160e2d1fa968ce8a0d7abd08af56890245eaa0f5ce4c 249B / 249B 0.0s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.2973450Z #6 sha256:e3c946af71e0bfb0a48f42ea6e3695360f793346ec2ad805ef7b4907e776f371 1.25MB / 1.25MB 0.1s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.2976055Z #6 sha256:3d3ade54257fde4ed9baee9007cca6458b3b480374532f97933479e95607ab4f 13.36MB / 13.36MB 0.1s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.2982036Z #6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 20.97MB / 29.93MB 0.2s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.4889717Z #6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.2s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:00.4890510Z #6 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.0045744Z #6 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0.7s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.0046872Z #6 DONE 0.9s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.2267652Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.2269090Z #6 [1/7] FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.2269985Z #6 extracting sha256:e3c946af71e0bfb0a48f42ea6e3695360f793346ec2ad805ef7b4907e776f371 0.1s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.2271160Z #6 extracting sha256:3d3ade54257fde4ed9baee9007cca6458b3b480374532f97933479e95607ab4f
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.4501513Z #6 extracting sha256:3d3ade54257fde4ed9baee9007cca6458b3b480374532f97933479e95607ab4f 0.4s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.4502860Z #6 DONE 1.4s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.6099018Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.6100294Z #6 [1/7] FROM docker.io/library/python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.6101902Z #6 extracting sha256:88dca29f05d311ee0bde160e2d1fa968ce8a0d7abd08af56890245eaa0f5ce4c done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.6102871Z #6 DONE 1.4s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.6103665Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.6103788Z #7 [2/7] WORKDIR /app
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.6335448Z #7 DONE 0.2s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.7858119Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.7859215Z #8 [3/7] RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.8385490Z #8 0.204 Hit:1 http://deb.debian.org/debian trixie InRelease
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:01.8386640Z #8 0.204 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:02.0580420Z #8 0.205 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:02.0581337Z #8 0.219 Get:4 http://deb.debian.org/debian trixie/main amd64 Packages [9679 kB]
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:02.0582145Z #8 0.272 Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages [1108 B]
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:02.0583032Z #8 0.273 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages [332 kB]
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:02.5554598Z #8 0.920 Fetched 10.1 MB in 1s (13.8 MB/s)
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:03.0326348Z #8 0.920 Reading package lists...
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:03.5738712Z #8 1.417 Reading package lists...
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:03.7005739Z #8 1.952 Building dependency tree...
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:03.8888201Z #8 2.065 Reading state information...
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:03.8888961Z #8 2.098 Calculating upgrade...
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:03.8889564Z #8 2.254 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:04.0650927Z #8 DONE 2.3s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:04.0651529Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:04.0652223Z #9 [4/7] RUN python -m pip uninstall -y pip setuptools wheel && ! python -m pip --version 2>/dev/null
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.3786073Z #9 1.464 Found existing installation: pip 26.3
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.5707065Z #9 1.506 Uninstalling pip-26.3:
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.5954004Z #9 1.681   Successfully uninstalled pip-26.3
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.7052123Z #9 1.707 WARNING: Skipping setuptools as it is not installed.
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.7052912Z #9 1.709 WARNING: Skipping wheel as it is not installed.
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.7055682Z #9 1.711 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.7058186Z #9 DONE 1.8s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.8564841Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.8565575Z #10 [5/7] RUN useradd --uid 10001 --create-home penny && mkdir /app/data && chown penny:penny /app/data
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:05.8809261Z #10 DONE 0.2s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1164253Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1166355Z #11 [6/7] COPY execution.py engine.py candles.py marketdata.py benchmarks.py protocol.py research.py inference.py metrics.py guardian.py competition.py progression.py meeting.py redteam.py reports.py news.py storage.py websocket_feed.py replay.py app.py ./
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1168338Z #11 DONE 0.1s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1168584Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1168734Z #12 [7/7] COPY web ./web
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1169104Z #12 DONE 0.0s
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1169294Z 
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1169440Z #13 exporting to image
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.1169811Z #13 exporting layers
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.2004591Z #13 exporting layers 0.2s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.3049689Z #13 exporting manifest sha256:71fdb71bed2dd815dc5b06f22cad92b51ffe6b3f63683e8df857371d4dbf3eb7 done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.3051431Z #13 exporting config sha256:265eb5cae66eda27f609b7dcc3cea4ac5ecbbe13ebe7536fa991a9405932ff61 done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.3052598Z #13 exporting attestation manifest sha256:53e8f76d276d86a0d2e7c7559932b08a030270bb47fd5157b52a53875e5b1f31 done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.3053837Z #13 exporting manifest list sha256:d2bbe9147c36bcc8cbebea566359f70c2e114a44929bd359290d1587851aedf9 done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.3054855Z #13 naming to docker.io/library/penny-protocol:ci done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.3055626Z #13 unpacking to docker.io/library/penny-protocol:ci 0.1s done
+tests	Run docker build -t penny-protocol:ci .	2027-01-01T17:16:06.3720116Z #13 DONE 0.4s
+tests	Container vulnerability scan	﻿2027-01-01T17:16:06.4014807Z ##[group]Run aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+tests	Container vulnerability scan	2027-01-01T17:16:06.4015420Z with:
+tests	Container vulnerability scan	2027-01-01T17:16:06.4015742Z   image-ref: penny-protocol:ci
+tests	Container vulnerability scan	2027-01-01T17:16:06.4016215Z   severity: CRITICAL,HIGH
+tests	Container vulnerability scan	2027-01-01T17:16:06.4016587Z   ignore-unfixed: true
+tests	Container vulnerability scan	2027-01-01T17:16:06.4016975Z   exit-code: 1
+tests	Container vulnerability scan	2027-01-01T17:16:06.4017309Z   scan-type: image
+tests	Container vulnerability scan	2027-01-01T17:16:06.4017610Z   scan-ref: .
+tests	Container vulnerability scan	2027-01-01T17:16:06.4017951Z   vuln-type: os,library
+tests	Container vulnerability scan	2027-01-01T17:16:06.4018332Z   format: table
+tests	Container vulnerability scan	2027-01-01T17:16:06.4018778Z   cache-dir: /home/runner/work/penny-protocol/penny-protocol/.cache/trivy
+tests	Container vulnerability scan	2027-01-01T17:16:06.4019279Z   list-all-pkgs: false
+tests	Container vulnerability scan	2027-01-01T17:16:06.4019596Z   version: v0.70.0
+tests	Container vulnerability scan	2027-01-01T17:16:06.4019971Z   cache: true
+tests	Container vulnerability scan	2027-01-01T17:16:06.4020303Z   skip-setup-trivy: false
+tests	Container vulnerability scan	2027-01-01T17:16:06.4023188Z   token-setup-trivy: ***
+tests	Container vulnerability scan	2027-01-01T17:16:06.4023574Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:06.4023919Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4038073Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:06.4038877Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4039358Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4039780Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4040414Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:06.4040819Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4108842Z ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4209856Z ##[group]Run aquasecurity/setup-trivy@3fb12ec12f41e471780db15c232d5dd185dcb514
+tests	Container vulnerability scan	2027-01-01T17:16:06.4210273Z with:
+tests	Container vulnerability scan	2027-01-01T17:16:06.4210472Z   version: v0.70.0
+tests	Container vulnerability scan	2027-01-01T17:16:06.4210681Z   cache: true
+tests	Container vulnerability scan	2027-01-01T17:16:06.4213380Z   token: ***
+tests	Container vulnerability scan	2027-01-01T17:16:06.4213603Z   path: $HOME/.local/bin
+tests	Container vulnerability scan	2027-01-01T17:16:06.4213870Z   github-server-url: https://github.com
+tests	Container vulnerability scan	2027-01-01T17:16:06.4214154Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:06.4214762Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4215203Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:06.4215637Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4216017Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4216415Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4216799Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:06.4217122Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4223179Z ##[start-action display=Binary dir;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4241652Z ##[group]Run echo "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT
+tests	Container vulnerability scan	2027-01-01T17:16:06.4242130Z ^[[36;1mecho "dir=$HOME/.local/bin/trivy-bin" >> $GITHUB_OUTPUT^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:06.4285487Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	Container vulnerability scan	2027-01-01T17:16:06.4285857Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:06.4286127Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4286569Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:06.4287000Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4287382Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4287773Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4288169Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:06.4288500Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4381574Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.binary-dir;outcome=success;conclusion=success;duration_ms=15]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4386472Z ##[start-action display=Check the version for caching;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4392631Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run;outcome=skipped;conclusion=skipped;duration_ms=0]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4395606Z ##[start-action display=Restore Trivy binary from cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache]
+tests	Container vulnerability scan	2027-01-01T17:16:06.4436397Z ##[group]Run actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb
+tests	Container vulnerability scan	2027-01-01T17:16:06.4436797Z with:
+tests	Container vulnerability scan	2027-01-01T17:16:06.4437030Z   path: /home/runner/.local/bin/trivy-bin
+tests	Container vulnerability scan	2027-01-01T17:16:06.4437330Z   key: trivy-binary-v0.70.0-Linux-X64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4437617Z   enableCrossOsArchive: false
+tests	Container vulnerability scan	2027-01-01T17:16:06.4437882Z   fail-on-cache-miss: false
+tests	Container vulnerability scan	2027-01-01T17:16:06.4438124Z   lookup-only: false
+tests	Container vulnerability scan	2027-01-01T17:16:06.4438335Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:06.4438587Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4439012Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:06.4439442Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4439821Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4440215Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:06.4440600Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:06.4440933Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:06.6978568Z Cache hit for: trivy-binary-v0.70.0-Linux-X64
+tests	Container vulnerability scan	2027-01-01T17:16:07.3716332Z Received 43744461 of 43744461 (100.0%), 75.2 MBs/sec
+tests	Container vulnerability scan	2027-01-01T17:16:07.3717465Z Cache Size: ~42 MB (43744461 B)
+tests	Container vulnerability scan	2027-01-01T17:16:07.3747146Z [command]/usr/bin/tar -xf /home/runner/work/_temp/0e6dff47-1bff-49af-b7d2-f573ef6095a1/cache.tzst -P -C /home/runner/work/penny-protocol/penny-protocol --use-compress-program unzstd
+tests	Container vulnerability scan	2027-01-01T17:16:07.5991926Z Cache restored successfully
+tests	Container vulnerability scan	2027-01-01T17:16:07.6091846Z Cache restored from key: trivy-binary-v0.70.0-Linux-X64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6226468Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.cache;outcome=success;conclusion=success;duration_ms=1182]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6230709Z ##[start-action display=Checkout install script;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6237318Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_checkout;outcome=skipped;conclusion=skipped;duration_ms=0]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6239620Z ##[start-action display=Install Trivy;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6244144Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_2;outcome=skipped;conclusion=skipped;duration_ms=0]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6247041Z ##[start-action display=Add Trivy binary to $GITHUB_PATH;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6267730Z ##[group]Run echo /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH
+tests	Container vulnerability scan	2027-01-01T17:16:07.6268220Z ^[[36;1mecho /home/runner/.local/bin/trivy-bin >> $GITHUB_PATH^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:07.6310636Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	Container vulnerability scan	2027-01-01T17:16:07.6311038Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:07.6311341Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6311808Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:07.6312270Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6312673Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6313087Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6313487Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:07.6313827Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6383039Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__run_3;outcome=success;conclusion=success;duration_ms=13]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6385718Z ##[start-action display=Save Trivy binary to cache;id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6392935Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy.__actions_cache;outcome=skipped;conclusion=skipped;duration_ms=0]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6405833Z ##[end-action id=__aquasecurity_trivy-action.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=1229]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6407933Z ##[start-action display=Get current date;id=__aquasecurity_trivy-action.date]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6425572Z ##[group]Run echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
+tests	Container vulnerability scan	2027-01-01T17:16:07.6426041Z ^[[36;1mecho "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:07.6463509Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	Container vulnerability scan	2027-01-01T17:16:07.6463893Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:07.6464178Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6464880Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:07.6465352Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6465752Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6466154Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6466559Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:07.6466899Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6591662Z ##[end-action id=__aquasecurity_trivy-action.date;outcome=success;conclusion=success;duration_ms=18]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6594264Z ##[start-action display=Restore DB from cache;id=__aquasecurity_trivy-action.__actions_cache]
+tests	Container vulnerability scan	2027-01-01T17:16:07.6635231Z ##[group]Run actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae
+tests	Container vulnerability scan	2027-01-01T17:16:07.6635612Z with:
+tests	Container vulnerability scan	2027-01-01T17:16:07.6635938Z   path: /home/runner/work/penny-protocol/penny-protocol/.cache/trivy
+tests	Container vulnerability scan	2027-01-01T17:16:07.6636337Z   key: cache-trivy-2027-01-01
+tests	Container vulnerability scan	2027-01-01T17:16:07.6636607Z   restore-keys: cache-trivy-
+tests	Container vulnerability scan	2027-01-01T17:16:07.6636874Z   enableCrossOsArchive: false
+tests	Container vulnerability scan	2027-01-01T17:16:07.6637135Z   fail-on-cache-miss: false
+tests	Container vulnerability scan	2027-01-01T17:16:07.6637390Z   lookup-only: false
+tests	Container vulnerability scan	2027-01-01T17:16:07.6637615Z   save-always: false
+tests	Container vulnerability scan	2027-01-01T17:16:07.6637824Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:07.6638102Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6638534Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:07.6638969Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6639353Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6639746Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:07.6640144Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:07.6640477Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:07.9251637Z Cache hit for restore-key: cache-trivy-2026-12-30
+tests	Container vulnerability scan	2027-01-01T17:16:08.9403416Z Received 112715021 of 112715021 (100.0%), 122.4 MBs/sec
+tests	Container vulnerability scan	2027-01-01T17:16:08.9406103Z Cache Size: ~107 MB (112715021 B)
+tests	Container vulnerability scan	2027-01-01T17:16:08.9474595Z [command]/usr/bin/tar -xf /home/runner/work/_temp/65c7d3c2-470e-4121-9cb3-fdba96804ef2/cache.tzst -P -C /home/runner/work/penny-protocol/penny-protocol --use-compress-program unzstd
+tests	Container vulnerability scan	2027-01-01T17:16:11.3913450Z Cache restored successfully
+tests	Container vulnerability scan	2027-01-01T17:16:11.8821191Z Cache restored from key: cache-trivy-2026-12-30
+tests	Container vulnerability scan	2027-01-01T17:16:11.8989648Z ##[end-action id=__aquasecurity_trivy-action.__actions_cache;outcome=success;conclusion=success;duration_ms=4239]
+tests	Container vulnerability scan	2027-01-01T17:16:11.8993678Z ##[start-action display=Set GitHub Path;id=__aquasecurity_trivy-action.__run]
+tests	Container vulnerability scan	2027-01-01T17:16:11.9192882Z ##[group]Run echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+tests	Container vulnerability scan	2027-01-01T17:16:11.9193539Z ^[[36;1mecho "$GITHUB_ACTION_PATH" >> $GITHUB_PATH^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:11.9239678Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	Container vulnerability scan	2027-01-01T17:16:11.9240049Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:11.9240336Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:11.9240790Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:11.9241240Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:11.9241637Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:11.9242244Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:11.9242643Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:11.9243262Z   GITHUB_ACTION_PATH: /home/runner/work/_actions/aquasecurity/trivy-action/ed142fd0673e97e23eac54620cfb913e5ce36c25
+tests	Container vulnerability scan	2027-01-01T17:16:11.9243813Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:11.9320770Z ##[end-action id=__aquasecurity_trivy-action.__run;outcome=success;conclusion=success;duration_ms=32]
+tests	Container vulnerability scan	2027-01-01T17:16:11.9323481Z ##[start-action display=Clear Trivy Envs file;id=__aquasecurity_trivy-action.__run_2]
+tests	Container vulnerability scan	2027-01-01T17:16:12.0326287Z ##[group]Run rm -f trivy_envs.txt
+tests	Container vulnerability scan	2027-01-01T17:16:12.0326636Z ^[[36;1mrm -f trivy_envs.txt^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0326917Z ^[[36;1mtouch trivy_envs.txt^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0369162Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	Container vulnerability scan	2027-01-01T17:16:12.0369533Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:12.0369827Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.0370294Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:12.0370776Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.0371184Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.0371610Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.0372210Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:12.0372566Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:12.0481681Z ##[end-action id=__aquasecurity_trivy-action.__run_2;outcome=success;conclusion=success;duration_ms=115]
+tests	Container vulnerability scan	2027-01-01T17:16:12.0487083Z ##[start-action display=Set Trivy environment variables;id=__aquasecurity_trivy-action.__run_3]
+tests	Container vulnerability scan	2027-01-01T17:16:12.0795870Z ##[group]Run # Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.
+tests	Container vulnerability scan	2027-01-01T17:16:12.0796817Z ^[[36;1m# Note: There is currently no way to distinguish between undefined variables and empty strings in GitHub Actions.^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0797532Z ^[[36;1m# This limitation affects how we handle default values and empty inputs.^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0798099Z ^[[36;1m# For more information, see: https://github.com/actions/runner/issues/924^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0798541Z ^[[36;1m^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0798939Z ^[[36;1m# The following logic implements the configuration priority described in the README:^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0799410Z ^[[36;1m#^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0799623Z ^[[36;1m# Inputs^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0799863Z ^[[36;1m# Environment Variables^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0800140Z ^[[36;1m# Config File^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0800374Z ^[[36;1m# Defaults^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0800602Z ^[[36;1m#^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0801036Z ^[[36;1m# As noted above defaults are awkward to handle as GitHub Actions will inject those values as the input^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0801748Z ^[[36;1m# if the caller doesn't provide them, thus if the input matches the default we don't set it as we^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0802447Z ^[[36;1m# can't tell the difference.  Plus if we did set it when it was the default value then it could potentially^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0803269Z ^[[36;1m# override an external environment variable, or something in the callers configuration file, which then wouldn't^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0803894Z ^[[36;1m# match the configuration priority that is documented.^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0804270Z ^[[36;1mset_env_var_if_provided() {^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0804704Z ^[[36;1m  local var_name="$1"^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0804974Z ^[[36;1m  local input_value="$2"^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0805257Z ^[[36;1m  local default_value="$3"^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0805528Z ^[[36;1m^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0805849Z ^[[36;1m  if [ -n "$input_value" ] && [ "$input_value" != "$default_value" ]; then^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0806358Z ^[[36;1m    # If action was provided with explicit input by the caller set that^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0806921Z ^[[36;1m    # Use printf %q to safely escape special characters and prevent command injection^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0807650Z ^[[36;1m    printf 'export %s=%q\n' "$var_name" "$input_value" >> trivy_envs.txt^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0808041Z ^[[36;1m  fi^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0808256Z ^[[36;1m}^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0808457Z ^[[36;1m^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0808771Z ^[[36;1m# Set environment variables, handling those with default values^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0809383Z ^[[36;1m# cf. https://aquasecurity.github.io/trivy/latest/docs/configuration/#environment-variables^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0809965Z ^[[36;1mset_env_var_if_provided "TRIVY_INPUT" "$INPUT_INPUT" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0810415Z ^[[36;1mset_env_var_if_provided "TRIVY_EXIT_CODE" "$INPUT_EXIT_CODE" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0810941Z ^[[36;1mset_env_var_if_provided "TRIVY_IGNORE_UNFIXED" "$INPUT_IGNORE_UNFIXED" "false"^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0811493Z ^[[36;1mset_env_var_if_provided "TRIVY_PKG_TYPES" "$INPUT_VULN_TYPE" "os,library"^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0812107Z ^[[36;1mset_env_var_if_provided "TRIVY_SEVERITY" "$INPUT_SEVERITY" "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0812694Z ^[[36;1mset_env_var_if_provided "TRIVY_FORMAT" "$INPUT_FORMAT" "table"^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0813156Z ^[[36;1mset_env_var_if_provided "TRIVY_TEMPLATE" "$INPUT_TEMPLATE" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0813611Z ^[[36;1mset_env_var_if_provided "TRIVY_OUTPUT" "$INPUT_OUTPUT" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0814059Z ^[[36;1mset_env_var_if_provided "TRIVY_SKIP_DIRS" "$INPUT_SKIP_DIRS" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0814800Z ^[[36;1mset_env_var_if_provided "TRIVY_SKIP_FILES" "$INPUT_SKIP_FILES" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0815266Z ^[[36;1mset_env_var_if_provided "TRIVY_TIMEOUT" "$INPUT_TIMEOUT" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0815754Z ^[[36;1mset_env_var_if_provided "TRIVY_IGNORE_POLICY" "$INPUT_IGNORE_POLICY" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0816259Z ^[[36;1mset_env_var_if_provided "TRIVY_QUIET" "$INPUT_HIDE_PROGRESS" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0816763Z ^[[36;1mset_env_var_if_provided "TRIVY_LIST_ALL_PKGS" "$INPUT_LIST_ALL_PKGS" "false"^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0817274Z ^[[36;1mset_env_var_if_provided "TRIVY_SCANNERS" "$INPUT_SCANNERS" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0817736Z ^[[36;1mset_env_var_if_provided "TRIVY_CONFIG" "$INPUT_TRIVY_CONFIG" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0818188Z ^[[36;1mset_env_var_if_provided "TRIVY_TF_VARS" "$INPUT_TF_VARS" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0818651Z ^[[36;1mset_env_var_if_provided "TRIVY_DOCKER_HOST" "$INPUT_DOCKER_HOST" ""^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.0859000Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	Container vulnerability scan	2027-01-01T17:16:12.0859360Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:12.0859649Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.0860104Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:12.0860564Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.0860979Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.0861378Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.0861779Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:12.0862136Z   INPUT_INPUT: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0862357Z   INPUT_EXIT_CODE: 1
+tests	Container vulnerability scan	2027-01-01T17:16:12.0862608Z   INPUT_IGNORE_UNFIXED: true
+tests	Container vulnerability scan	2027-01-01T17:16:12.0862870Z   INPUT_VULN_TYPE: os,library
+tests	Container vulnerability scan	2027-01-01T17:16:12.0863147Z   INPUT_SEVERITY: CRITICAL,HIGH
+tests	Container vulnerability scan	2027-01-01T17:16:12.0863413Z   INPUT_FORMAT: table
+tests	Container vulnerability scan	2027-01-01T17:16:12.0863651Z   INPUT_TEMPLATE: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0863874Z   INPUT_OUTPUT: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0864097Z   INPUT_SKIP_DIRS: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0864439Z   INPUT_SKIP_FILES: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0864670Z   INPUT_TIMEOUT: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0864886Z   INPUT_IGNORE_POLICY: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0865124Z   INPUT_HIDE_PROGRESS: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0865359Z   INPUT_LIST_ALL_PKGS: false
+tests	Container vulnerability scan	2027-01-01T17:16:12.0865626Z   INPUT_SCANNERS: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0865848Z   INPUT_TRIVY_CONFIG: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0866077Z   INPUT_TF_VARS: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0866293Z   INPUT_DOCKER_HOST: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.0866523Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:12.0943825Z ##[end-action id=__aquasecurity_trivy-action.__run_3;outcome=success;conclusion=success;duration_ms=45]
+tests	Container vulnerability scan	2027-01-01T17:16:12.0947808Z ##[start-action display=Run Trivy;id=__aquasecurity_trivy-action.__run_4]
+tests	Container vulnerability scan	2027-01-01T17:16:12.1728506Z ##[group]Run entrypoint.sh
+tests	Container vulnerability scan	2027-01-01T17:16:12.1728986Z ^[[36;1mentrypoint.sh^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:12.1778820Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	Container vulnerability scan	2027-01-01T17:16:12.1779225Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:12.1779520Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.1779973Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:12.1780428Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.1780835Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.1781238Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:12.1781645Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:12.1781997Z   INPUT_SCAN_TYPE: image
+tests	Container vulnerability scan	2027-01-01T17:16:12.1782271Z   INPUT_IMAGE_REF: penny-protocol:ci
+tests	Container vulnerability scan	2027-01-01T17:16:12.1782570Z   INPUT_SCAN_REF: .
+tests	Container vulnerability scan	2027-01-01T17:16:12.1782803Z   INPUT_TRIVYIGNORES: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.1783039Z   INPUT_GITHUB_PAT: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.1783289Z   INPUT_LIMIT_SEVERITIES_FOR_SARIF: 
+tests	Container vulnerability scan	2027-01-01T17:16:12.1783711Z   TRIVY_CACHE_DIR: /home/runner/work/penny-protocol/penny-protocol/.cache/trivy
+tests	Container vulnerability scan	2027-01-01T17:16:12.1784441Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:12.2227259Z Running Trivy with options: trivy image penny-protocol:ci
+tests	Container vulnerability scan	2027-01-01T17:16:12.2844587Z 2027-01-01T17:16:12Z	INFO	[vulndb] Need to update DB
+tests	Container vulnerability scan	2027-01-01T17:16:12.2845417Z 2027-01-01T17:16:12Z	INFO	[vulndb] Downloading vulnerability DB...
+tests	Container vulnerability scan	2027-01-01T17:16:12.2846406Z 2027-01-01T17:16:12Z	INFO	[vulndb] Downloading artifact...	repo="mirror.gcr.io/aquasec/trivy-db:2"
+tests	Container vulnerability scan	2027-01-01T17:16:17.7134963Z 41.79 MiB / 150.38 MiB [---------------->___________________________________________] 27.79% ? p/s ?106.77 MiB / 150.38 MiB [----------------------------------------->_________________] 71.00% ? p/s ?150.38 MiB / 150.38 MiB [--------------------------------------------------------->] 100.00% ? p/s ?150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 180.78 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 180.78 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 180.78 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 169.12 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 169.12 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 169.12 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 158.21 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 158.21 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 158.21 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 148.00 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 148.00 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 148.00 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 138.45 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 138.45 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 138.45 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 129.52 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 129.52 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 129.52 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 121.16 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 121.16 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 121.16 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [------------------------------------------->] 100.00% 113.35 MiB p/s ETA 0s150.38 MiB / 150.38 MiB [-----------------------------------------------] 100.00% 30.57 MiB p/s 5.1s2027-01-01T17:16:17Z	INFO	[vulndb] Artifact successfully downloaded	repo="mirror.gcr.io/aquasec/trivy-db:2"
+tests	Container vulnerability scan	2027-01-01T17:16:17.7149250Z 2027-01-01T17:16:17Z	INFO	[vuln] Vulnerability scanning is enabled
+tests	Container vulnerability scan	2027-01-01T17:16:17.7155914Z 2027-01-01T17:16:17Z	INFO	[secret] Secret scanning is enabled
+tests	Container vulnerability scan	2027-01-01T17:16:17.7177774Z 2027-01-01T17:16:17Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+tests	Container vulnerability scan	2027-01-01T17:16:17.7180522Z 2027-01-01T17:16:17Z	INFO	[secret] Please see https://trivy.dev/docs/v0.70/guide/scanner/secret#recommendation for faster secret detection
+tests	Container vulnerability scan	2027-01-01T17:16:18.9445189Z 2027-01-01T17:16:18Z	WARN	Third-party SBOM may lead to inaccurate vulnerability detection
+tests	Container vulnerability scan	2027-01-01T17:16:18.9446535Z 2027-01-01T17:16:18Z	WARN	Recommend using Trivy to generate SBOMs
+tests	Container vulnerability scan	2027-01-01T17:16:19.4045729Z 2027-01-01T17:16:19Z	INFO	Detected OS	family="debian" version="13.8"
+tests	Container vulnerability scan	2027-01-01T17:16:19.4047227Z 2027-01-01T17:16:19Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=88
+tests	Container vulnerability scan	2027-01-01T17:16:19.4184263Z 2027-01-01T17:16:19Z	INFO	Number of language-specific files	num=0
+tests	Container vulnerability scan	2027-01-01T17:16:19.4187592Z 2027-01-01T17:16:19Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.70/guide/scanner/vulnerability#severity-selection for details.
+tests	Container vulnerability scan	2027-01-01T17:16:19.4327580Z 
+tests	Container vulnerability scan	2027-01-01T17:16:19.4327888Z Report Summary
+tests	Container vulnerability scan	2027-01-01T17:16:19.4328260Z 
+tests	Container vulnerability scan	2027-01-01T17:16:19.4329267Z ┌─────────────────────────────────┬────────┬─────────────────┬─────────┐
+tests	Container vulnerability scan	2027-01-01T17:16:19.4329889Z │             Target              │  Type  │ Vulnerabilities │ Secrets │
+tests	Container vulnerability scan	2027-01-01T17:16:19.4330898Z ├─────────────────────────────────┼────────┼─────────────────┼─────────┤
+tests	Container vulnerability scan	2027-01-01T17:16:19.4332131Z │ penny-protocol:ci (debian 13.8) │ debian │        0        │    -    │
+tests	Container vulnerability scan	2027-01-01T17:16:19.4332862Z 
+tests	Container vulnerability scan	2027-01-01T17:16:19.4333319Z └─────────────────────────────────┴────────┴─────────────────┴─────────┘
+tests	Container vulnerability scan	2027-01-01T17:16:19.4334975Z 📣 ^[[34mNotices:^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:19.4335454Z Legend:
+tests	Container vulnerability scan	2027-01-01T17:16:19.4365561Z   - Version 0.77.0 of Trivy is now available, current version is 0.70.0
+tests	Container vulnerability scan	2027-01-01T17:16:19.4366241Z - '-': Not scanned
+tests	Container vulnerability scan	2027-01-01T17:16:19.4366680Z - '0': Clean (no security findings detected)
+tests	Container vulnerability scan	2027-01-01T17:16:19.4367046Z 
+tests	Container vulnerability scan	2027-01-01T17:16:19.4367148Z 
+tests	Container vulnerability scan	2027-01-01T17:16:19.4367714Z To suppress version checks, run Trivy scans with the --skip-version-check flag
+tests	Container vulnerability scan	2027-01-01T17:16:19.4368377Z 
+tests	Container vulnerability scan	2027-01-01T17:16:19.4412083Z ##[end-action id=__aquasecurity_trivy-action.__run_4;outcome=success;conclusion=success;duration_ms=7346]
+tests	Container vulnerability scan	2027-01-01T17:16:19.4436779Z ##[start-action display=Remove Trivy Envs file;id=__aquasecurity_trivy-action.__run_5]
+tests	Container vulnerability scan	2027-01-01T17:16:19.4466337Z ##[group]Run rm -f trivy_envs.txt
+tests	Container vulnerability scan	2027-01-01T17:16:19.4466850Z ^[[36;1mrm -f trivy_envs.txt^[[0m
+tests	Container vulnerability scan	2027-01-01T17:16:19.4521690Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+tests	Container vulnerability scan	2027-01-01T17:16:19.4522287Z env:
+tests	Container vulnerability scan	2027-01-01T17:16:19.4522745Z   pythonLocation: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:19.4523533Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib/pkgconfig
+tests	Container vulnerability scan	2027-01-01T17:16:19.4524674Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:19.4525336Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:19.4525893Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.15.3/x64
+tests	Container vulnerability scan	2027-01-01T17:16:19.4526446Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.15.3/x64/lib
+tests	Container vulnerability scan	2027-01-01T17:16:19.4526911Z ##[endgroup]
+tests	Container vulnerability scan	2027-01-01T17:16:19.4612360Z ##[end-action id=__aquasecurity_trivy-action.__run_5;outcome=success;conclusion=success;duration_ms=17]
+tests	Post Container vulnerability scan	﻿2027-01-01T17:16:19.4806172Z Post job cleanup.
+tests	Post Container vulnerability scan	2027-01-01T17:16:19.4810320Z ##[start-action display=Restore DB from cache;id=__e76e72bd-8b97-4bfb-9489-14e883c371b9.__actions_cache]
+tests	Post Container vulnerability scan	2027-01-01T17:16:19.4846254Z Post job cleanup.
+tests	Post Container vulnerability scan	2027-01-01T17:16:19.6695847Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/penny-protocol/penny-protocol --files-from manifest.txt --use-compress-program zstdmt
+tests	Post Container vulnerability scan	2027-01-01T17:16:23.4188604Z Sent 95485952 of 113048201 (84.5%), 91.2 MBs/sec
+tests	Post Container vulnerability scan	2027-01-01T17:16:23.7684939Z Sent 113048201 of 113048201 (100.0%), 79.9 MBs/sec
+tests	Post Container vulnerability scan	2027-01-01T17:16:23.9055790Z Cache saved with key: cache-trivy-2027-01-01
+tests	Post Container vulnerability scan	2027-01-01T17:16:23.9143041Z ##[end-action id=__e76e72bd-8b97-4bfb-9489-14e883c371b9.__actions_cache;outcome=success;conclusion=success;duration_ms=4433]
+tests	Post Container vulnerability scan	2027-01-01T17:16:23.9145902Z ##[start-action display=Install Trivy;id=__e76e72bd-8b97-4bfb-9489-14e883c371b9.__aquasecurity_setup-trivy]
+tests	Post Container vulnerability scan	2027-01-01T17:16:23.9228090Z Post job cleanup.
+tests	Post Container vulnerability scan	2027-01-01T17:16:23.9233050Z ##[end-action id=__e76e72bd-8b97-4bfb-9489-14e883c371b9.__aquasecurity_setup-trivy;outcome=success;conclusion=success;duration_ms=8]
+tests	Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0	﻿2027-01-01T17:16:23.9287916Z Post job cleanup.
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	﻿2027-01-01T17:16:24.0622468Z Post job cleanup.
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.1604949Z [command]/usr/bin/git version
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.1653281Z git version 2.56.1
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.1710824Z Temporarily overriding HOME='/home/runner/work/_temp/05a1bc2d-4394-4c6d-b0fa-03af57c18156' before making global git config changes
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.1721271Z Adding repository directory to the temporary git global config as a safe directory
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.1723371Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/penny-protocol/penny-protocol
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.1750508Z Removing SSH command configuration
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.1756767Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.1796969Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.2225399Z Removing HTTP extra header
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.2243718Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.2247203Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.2579387Z Removing includeIf entries pointing to credentials config files
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.2588169Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+tests	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	2027-01-01T17:16:24.2631084Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+tests	Complete job	﻿2027-01-01T17:16:24.3038610Z Cleaning up orphan processes

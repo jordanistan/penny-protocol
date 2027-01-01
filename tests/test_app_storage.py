@@ -99,6 +99,19 @@ class HandlerTests(unittest.TestCase):
         self.assertTrue(body["storage"]["ok"])
         self.assertNotIn("_journal", body)
 
+    def test_state_omits_hourly_bars_the_browser_never_reads(self):
+        # PERF-1: 52 days of hourly bars made /api/state ~270 KB, polled every 2 s.
+        bars = [[f"2026-12-{day:02d}T{hour:02d}", "100.0"] for day in range(1, 29) for hour in range(24)]
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(app, "DB", Path(directory) / "bars.sqlite3"):
+            state = app.load()
+            state["bars"] = {coin: list(bars) for coin in ("BTC-USD", "ETH-USD")}
+            app.save(state)
+            code, body = self.get("/api/state")
+            stored = app.load()
+        self.assertEqual(code, 200)
+        self.assertNotIn("bars", list(body))
+        self.assertEqual(len(stored["bars"]["BTC-USD"]), len(bars), "bars must stay in the saved state")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,293 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "base-image",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a"
+        }
+      ],
+      "name": "python",
+      "purl": "pkg:docker/library/python@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a",
+      "type": "container",
+      "version": "3.15-slim"
+    },
+    {
+      "bom-ref": "file:execution.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "bc1d3c8db4b1e7ea4531dfe2b6057176a1464c8e00cda3db22f9be310d9f5eed"
+        }
+      ],
+      "name": "execution.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:engine.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "98e4dcf5d39de500fa12f518ccbc0059505138ae5a52ba4dc0f7a99025147718"
+        }
+      ],
+      "name": "engine.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:candles.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "47c1da7a7b15fae784693fb68edeaf4600828843eaf2257c0b66b8c826b5efef"
+        }
+      ],
+      "name": "candles.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:marketdata.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "438bcb2bccfa4a5aa94ab5a4ba01d6f921e4441a70a40833d86ff8ec24991e94"
+        }
+      ],
+      "name": "marketdata.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:benchmarks.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "41ff335311e94a92b22eb4db482cc710b4e7e7e55cf805cf829401e7506d47d2"
+        }
+      ],
+      "name": "benchmarks.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:protocol.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1ef1451453408e7789bd1041f072a32e5b52ed34449c8f5e44a4bc1dd2cef03e"
+        }
+      ],
+      "name": "protocol.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:research.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a4f50059c187f07a3e161822b60b831c629b6a9b6518665791df147a0af3d504"
+        }
+      ],
+      "name": "research.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:inference.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "eb5292fe29df54848844620dcb49a55f7e3f2852fe32cde56f038a9e75a88a76"
+        }
+      ],
+      "name": "inference.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:metrics.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "51c1d6ba41af379e3cd625d1188a26a170af51a928614de85d7105fa333e3571"
+        }
+      ],
+      "name": "metrics.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:guardian.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "86a416241b0969fae340d67837c3200abc8de726f01a8a7b6a3fea5a7c5cc82f"
+        }
+      ],
+      "name": "guardian.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:competition.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "40cdf3976fc5ee76edffcb4b426e4ec750f5b84d8d31700e130202b4d59f4543"
+        }
+      ],
+      "name": "competition.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:progression.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ccc53a645d49479f5fab63f4d5ed4acedc1e38a67a9928328e19a9566b6a68b8"
+        }
+      ],
+      "name": "progression.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:meeting.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "8237af258e92463141a0dda6d73e2273f0aaf39eb0b5a441a796cf938eaaaf84"
+        }
+      ],
+      "name": "meeting.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:redteam.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7b4df6fde69b282768b28ea6492043aaf13a84b590f58222fed6dc17bc3f76ec"
+        }
+      ],
+      "name": "redteam.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:reports.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "e4cecff24bd31842cc957967fa555260a2fe1ff881079b695866a55d5897e8b2"
+        }
+      ],
+      "name": "reports.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:news.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d41fae4cdd714724218327e0b4b8ed5a5dbc66e944f6f474be69611123d3d4d9"
+        }
+      ],
+      "name": "news.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:storage.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "336cb0de25bd5a918bd56f3fe7f16423ff9044853a678d404cead0f10019fb3e"
+        }
+      ],
+      "name": "storage.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:websocket_feed.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "765b96ada7099bd854d648827c0464c56e41215edb3d653a14ca3b7d3fcb5c91"
+        }
+      ],
+      "name": "websocket_feed.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:replay.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "93d42b06f4956aca545a728a55fe460a38b744f2d19f5988cc86d7e47d1bc7c1"
+        }
+      ],
+      "name": "replay.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:app.py",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "db1bdbccd336dd72e11a7f70d7c628e6fb27dbe0c2961eb316ed590077698d78"
+        }
+      ],
+      "name": "app.py",
+      "type": "file"
+    },
+    {
+      "bom-ref": "file:web/index.html",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "402e41b05f62d7593977d219d5d64411260b465ec34a9a2b67dda5ad712b5587"
+        }
+      ],
+      "name": "web/index.html",
+      "type": "file"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependsOn": [
+        "base-image",
+        "file:execution.py",
+        "file:engine.py",
+        "file:candles.py",
+        "file:marketdata.py",
+        "file:benchmarks.py",
+        "file:protocol.py",
+        "file:research.py",
+        "file:inference.py",
+        "file:metrics.py",
+        "file:guardian.py",
+        "file:competition.py",
+        "file:progression.py",
+        "file:meeting.py",
+        "file:redteam.py",
+        "file:reports.py",
+        "file:news.py",
+        "file:storage.py",
+        "file:websocket_feed.py",
+        "file:replay.py",
+        "file:app.py",
+        "file:web/index.html"
+      ],
+      "ref": "app"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "app",
+      "name": "penny-protocol",
+      "type": "application"
+    },
+    "properties": [
+      {
+        "name": "third-party-python-packages",
+        "value": "0"
+      }
+    ]
+  },
+  "specVersion": "1.5",
+  "version": 1
+}

@@ -1,0 +1,7 @@
+Ran 5 tests in 1.525s
+
+OK
+# full suite
+Ran 253 tests in 6.986s
+
+OK

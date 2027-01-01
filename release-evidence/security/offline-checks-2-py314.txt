@@ -1,0 +1,23 @@
+python 3.14.10
+## inference: redirect handler refuses 3xx (mock transport, handler_order before HTTPHandler)
+refused: model endpoint redirects are refused
+
+## inference: env http_proxy captures the full prompt (local listener plays the proxy)
+proxy got: POST http://10.9.9.9:11434/api/chat HTTP/1.1 | body contains prompt: True
+
+## app.configure_model with a bad port (only InferenceError is caught)
+UNHANDLED at startup: ValueError Port out of range 0-65535
+
+## research.parse_feed XML guard bypasses
+utf-8 DOCTYPE+ENTITY (baseline)          reject: DOCTYPE/ENTITY declarations are not accepted
+utf-16 DOCTYPE+ENTITY                    PARSED titles=['ENTITY-EXPANDED']
+DOCTYPE after 4 KiB comment, no ENTITY   PARSED titles=['T']
+utf-16 billion laughs: reject by malformed XML (expat amplification limit)
+expat version expat_2.11.0
+
+## research: html.unescape after tag stripping re-creates markup
+'<img src=x onerror=alert(1)> Fed holds rates' | flagged: False
+'<script>x</script>' | flagged: True
+
+## research: ValueError from a hostile Content-Length aborts the whole poll (later sources skipped, no backoff)
+poll raised ValueError | sources attempted: 1 of 4 | fed failures recorded: 0

@@ -84,6 +84,13 @@ class HygieneTests(unittest.TestCase):
         for ref in uses:
             self.assertRegex(ref, r"@[0-9a-f]{40}$", ref)
 
+    def test_ci_tests_the_python_version_the_image_ships(self):
+        # REL-1: a Dependabot base-image bump must not leave CI testing an older Python.
+        image = re.search(r"^FROM python:(\d+\.\d+)-", (ROOT / "Dockerfile").read_text(), re.M)
+        ci = re.search(r"python-version:\s*['\"]?(\d+\.\d+)", (ROOT / ".github/workflows/ci.yml").read_text())
+        self.assertTrue(image and ci)
+        self.assertEqual(ci.group(1), image.group(1), "update python-version in ci.yml to match the Dockerfile")
+
     def test_sbom_covers_every_runtime_file(self):
         from tools import sbom
         bom = sbom.build()

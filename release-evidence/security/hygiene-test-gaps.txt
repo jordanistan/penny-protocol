@@ -1,0 +1,18 @@
+CAUGHT  direct order path (control)          ['/orders\\b']
+MISSED  split string order path              
+MISSED  split auth header                    
+MISSED  Advanced Trade JWT bearer            
+CAUGHT  brokerage path built                 ['/orders\\b']
+MISSED  hashlib.new sha256 HMAC-equivalent   
+MISSED  dynamic import of subprocess         
+MISSED  importlib                            
+MISSED  os.exec/spawn family                 
+MISSED  getattr builtins eval                
+MISSED  compile()                            
+MISSED  pickle load of untrusted data        
+MISSED  third-party exchange SDK             
+MISSED  env credential read                  
+
+Scope: test globs ROOT/*.py only -> subpackages, web/index.html, tools/ and Dockerfile CMD are not scanned
+compose with extra 0.0.0.0 port, network_mode: host, pid: host, cap_add SYS_ADMIN, /:/host bind would PASS the compose test: True
+screenshots.yml (contents: write) covered by SHA-pin test: False

@@ -1,0 +1,4 @@
+FAIL: test_ci_tests_the_python_version_the_image_ships (tests.test_repo_hygiene.HygieneTests.test_ci_tests_the_python_version_the_image_ships)
+AssertionError: '3.13' != '3.15'
+Ran 8 tests in 0.240s
+FAILED (failures=1)

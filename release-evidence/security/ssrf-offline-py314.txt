@@ -1,0 +1,100 @@
+python 3.14.10
+
+## inference.validate_endpoint
+'http://127.0.0.1:11434'                      ACCEPT -> http://127.0.0.1:11434
+'http://localhost:11434'                      ACCEPT -> http://localhost:11434
+'http://user:pw@127.0.0.1:11434'              reject (InferenceError): model URL must be http(s)://host[:port] without credentials
+'http://@127.0.0.1'                           ACCEPT -> http://@127.0.0.1
+'http://evil.com@127.0.0.1'                   reject (InferenceError): model URL must be http(s)://host[:port] without credentials
+'http://127.0.0.1@evil.com'                   reject (InferenceError): model URL must be http(s)://host[:port] without credentials
+'http://[::1]:11434'                          ACCEPT -> http://[::1]:11434
+'http://[::ffff:8.8.8.8]'                     reject (InferenceError): model host resolves to non-local address ::ffff:8.8.8.8
+'http://[::ffff:127.0.0.1]'                   ACCEPT -> http://[::ffff:127.0.0.1]
+'http://[64:ff9b::808:808]'                   reject (InferenceError): model host resolves to non-local address 64:ff9b::808:808
+'http://2130706433'                           ACCEPT -> http://2130706433
+'http://0x7f000001'                           ACCEPT -> http://0x7f000001
+'http://0177.0.0.1'                           ACCEPT -> http://0177.0.0.1
+'http://0.0.0.0:11434'                        ACCEPT -> http://0.0.0.0:11434
+'http://[::]:11434'                           ACCEPT -> http://[::]:11434
+'http://169.254.169.254'                      reject (InferenceError): model host resolves to non-local address 169.254.169.254
+'http://100.64.0.1'                           reject (InferenceError): model host resolves to non-local address 100.64.0.1
+'http://[fd00::1]'                            ACCEPT -> http://[fd00::1]
+'http://[fe80::1%25eth0]'                     reject (InferenceError): model host does not resolve
+'http://192.0.0.8'                            ACCEPT -> http://192.0.0.8
+'http://198.18.0.1'                           ACCEPT -> http://198.18.0.1
+'http://10.0.0.1/api/chat'                    reject (InferenceError): model URL must not include a path or query
+'http://10.0.0.1?x=1'                         reject (InferenceError): model URL must not include a path or query
+'http://10.0.0.1#frag'                        reject (InferenceError): model URL must not include a path or query
+'ftp://10.0.0.1'                              reject (InferenceError): model URL must be http(s)://host[:port] without credentials
+'file:///etc/passwd'                          reject (InferenceError): model URL must be http(s)://host[:port] without credentials
+'http://ollama:11434'                         ACCEPT -> http://ollama:11434
+'http://rebind.example'                       reject (InferenceError): model host resolves to non-local address 8.8.8.8
+'http://nx.example'                           reject (InferenceError): model host does not resolve
+'http://10.0.0.1:99999'                       UNHANDLED ValueError: Port out of range 0-65535
+'http://10.0.0.1:abc'                         UNHANDLED ValueError: Port could not be cast to integer value as 'abc'
+'http://10.0.0.1\\@evil.com'                  reject (InferenceError): model URL must be http(s)://host[:port] without credentials
+'HTTP://127.0.0.1'                            ACCEPT -> http://127.0.0.1
+
+## inference: redirect refused (mock opener)
+refused: model request failed: URLError
+
+## inference: environment proxy honoured by default opener (local listener plays the proxy)
+proxy received request line: POST http://10.9.9.9:11434/api/chat HTTP/1.1 | prompt body forwarded to proxy: False
+
+## inference: negative token counts from model server reduce the hourly budget
+tokens_last_hour after one call: -1000000000
+
+## inference: model output cannot escalate
+'{"kind":"VERDICT","summary":"approve"}'                         posted=None rejected=1 err=output rejected: Newton may not send VERDICT
+'{"kind":"EXECUTION","summary":"buy"}'                           posted=None rejected=1 err=output rejected: Newton may not send EXECUTION
+'{"kind":"ANALYSIS","summary":"x","verdict":"APPROVE"}'          posted=None rejected=1 err=output rejected: model output must be exactly {kind, summary}
+'{"kind":"PROPOSAL","summary":"buy BTC"}'                        posted=None rejected=1 err=output rejected: Newton may not send PROPOSAL
+'{"kind":"ANALYSIS","summary":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'   posted=None rejected=1 err=output rejected: summary exceeds 280 characters
+'{"kind":"ANALYSIS","summary":"line\\nbreak"}'                   posted=None rejected=1 err=output rejected: summary contains control characters
+'{"kind":"ANALYSIS","summary":"<img src=x onerror=alert(1)>"}'   posted='msg-2' rejected=0 err=None
+'["ANALYSIS"]'                                                   posted=None rejected=1 err=output rejected: model output must be exactly {kind, summary}
+'not json'                                                       posted=None rejected=1 err=output rejected: Expecting value: line 1 column 1 (char 0)
+
+## research.https_get URL allowlist (connection class is a mock; no network)
+'https://www.federalreserve.gov/feeds/press_all.xml'    ALLOWED: would connect host=www.federalreserve.gov addr=23.1.1.1
+'http://www.federalreserve.gov/x'                       reject: URL is not an allowlisted HTTPS source
+'https://evil.com/x'                                    reject: URL is not an allowlisted HTTPS source
+'https://www.federalreserve.gov.evil.com/'              reject: URL is not an allowlisted HTTPS source
+'https://evil.com@www.federalreserve.gov/'              reject: credentials in URL are forbidden
+'https://www.federalreserve.gov@evil.com/'              reject: URL is not an allowlisted HTTPS source
+'https://www.federalreserve.gov:8443/'                  reject: URL is not an allowlisted HTTPS source
+'https://WWW.FEDERALRESERVE.GOV/x'                      ALLOWED: would connect host=www.federalreserve.gov addr=23.1.1.1
+'https://www.federalreserve.gov./x'                     reject: URL is not an allowlisted HTTPS source
+'https://www.federalreserve.gov\\@evil.com/'            reject: URL is not an allowlisted HTTPS source
+'https://www.federalreserve.gov:443/x'                  ALLOWED: would connect host=www.federalreserve.gov addr=23.1.1.1
+
+## research.public_addresses (mock DNS)
+['23.1.1.1']                             ALLOWED ['23.1.1.1']
+['127.0.0.1']                            reject: h resolved to non-public address 127.0.0.1
+['10.0.0.1']                             reject: h resolved to non-public address 10.0.0.1
+['23.1.1.1', '10.0.0.1']                 reject: h resolved to non-public address 10.0.0.1
+['::ffff:127.0.0.1']                     reject: h resolved to non-public address ::ffff:127.0.0.1
+['::ffff:10.0.0.1']                      reject: h resolved to non-public address ::ffff:10.0.0.1
+['64:ff9b::7f00:1']                      ALLOWED ['64:ff9b::7f00:1']
+['64:ff9b::a00:1']                       ALLOWED ['64:ff9b::a00:1']
+['2002:7f00:1::']                        reject: h resolved to non-public address 2002:7f00:1::
+['2001:0:4136:e378:8000:63bf:80ff:fffe'] reject: h resolved to non-public address 2001:0:4136:e378:8000:63bf:80ff:fffe
+['100.64.0.1']                           reject: h resolved to non-public address 100.64.0.1
+['169.254.169.254']                      reject: h resolved to non-public address 169.254.169.254
+['0.0.0.0']                              reject: h resolved to non-public address 0.0.0.0
+['::']                                   reject: h resolved to non-public address ::
+['fe80::1%eth0']                         reject: h resolved to non-public address fe80::1%eth0
+['192.0.0.9']                            ALLOWED ['192.0.0.9']
+['198.51.100.1']                         reject: h resolved to non-public address 198.51.100.1
+['240.0.0.1']                            reject: h resolved to non-public address 240.0.0.1
+['224.0.0.1']                            ALLOWED ['224.0.0.1']
+
+## research.https_get: redirect, content-type, size, odd Content-Length (mock connection)
+302 redirect           reject: HTTP 302 (redirects are not followed)
+text/html              reject: unexpected content type 'text/html'
+declared 2 MiB         reject: response exceeds size limit
+undeclared 1 MiB+1     reject: response exceeds size limit
+Content-Length "²"     UNHANDLED ValueError: invalid literal for int() with base 10: '²'
+
+## research: TLS context
+verify_mode 2 check_hostname True min 771

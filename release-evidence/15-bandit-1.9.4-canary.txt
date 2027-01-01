@@ -1,0 +1,2 @@
+medium_canary_exit=1
+errors 0 [('B311', 'LOW'), ('B405', 'LOW'), ('B608', 'MEDIUM'), ('B608', 'MEDIUM')]

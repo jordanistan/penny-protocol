@@ -1,0 +1,6 @@
+blocked: UPDATE ledger SET payload='{}' WHERE sequence=1 -> ledger is append-only
+blocked: DELETE FROM ledger WHERE sequence=1 -> ledger is append-only
+INSERT OR REPLACE (recursive_triggers off) rewrote row 1 -> {"pnl":"+500"}
+with recursive_triggers=ON: blocked -> ledger is append-only
+DROP TRIGGER: allowed (no protection from a process with file access; expected)
+app runtime SQL uses INSERT OR REPLACE / REPLACE / DROP anywhere: False

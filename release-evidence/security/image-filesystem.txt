@@ -1,0 +1,33 @@
+/app:
+total 216
+drwxr-xr-x 1 root  root      6 Jan  1 16:11 .
+drwxr-xr-x 1 root  root      0 Jan  1 16:24 ..
+-rw-r--r-- 1 root  root  23645 Dec 30 21:44 app.py
+-rw-r--r-- 1 root  root   2757 Dec 13 06:32 benchmarks.py
+-rw-r--r-- 1 root  root   3596 Dec 30 21:34 candles.py
+-rw-r--r-- 1 root  root  13406 Dec 13 06:32 competition.py
+drwxr-xr-x 1 penny penny     0 Jan  1 16:11 data
+-rw-r--r-- 1 root  root  16380 Dec 30 21:52 engine.py
+-rw-r--r-- 1 root  root   4328 Dec 30 21:11 execution.py
+-rw-r--r-- 1 root  root   2613 Dec 14 11:49 guardian.py
+-rw-r--r-- 1 root  root  11452 Dec 13 10:24 inference.py
+-rw-r--r-- 1 root  root   2177 Dec 13 06:32 marketdata.py
+-rw-r--r-- 1 root  root   7575 Dec 30 21:35 meeting.py
+-rw-r--r-- 1 root  root  10009 Dec 13 06:32 metrics.py
+-rw-r--r-- 1 root  root   5498 Dec 14 11:55 news.py
+-rw-r--r-- 1 root  root   4530 Dec 13 06:32 progression.py
+-rw-r--r-- 1 root  root  19642 Dec 30 21:32 protocol.py
+-rw-r--r-- 1 root  root  14693 Dec 30 21:32 redteam.py
+-rw-r--r-- 1 root  root   7241 Dec 30 21:33 replay.py
+-rw-r--r-- 1 root  root   8524 Dec 14 11:49 reports.py
+-rw-r--r-- 1 root  root  11667 Dec 13 06:32 research.py
+-rw-r--r-- 1 root  root   5445 Dec 13 10:24 storage.py
+drwxr-xr-x 1 root  root     20 Dec 14 11:55 web
+-rw-r--r-- 1 root  root   9503 Dec 13 06:32 websocket_feed.py
+
+/app/data:
+total 0
+drwxr-xr-x 1 penny penny 0 Jan  1 16:11 .
+drwxr-xr-x 1 root  root  6 Jan  1 16:11 ..
+ModuleNotFoundError: No module named 'pip'
+uid=10001(penny) gid=10001(penny) groups=10001(penny)

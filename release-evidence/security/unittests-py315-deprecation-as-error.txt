@@ -1,0 +1,4 @@
+ERROR: test_no_invisible_or_bidi_characters_in_source (test_repo_hygiene.HygieneTests.test_no_invisible_or_bidi_characters_in_source)
+ERROR: test_no_secrets_in_tracked_files (test_repo_hygiene.HygieneTests.test_no_secrets_in_tracked_files)
+Ran 252 tests in 7.572s
+FAILED (errors=2, skipped=6)
