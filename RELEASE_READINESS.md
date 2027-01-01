@@ -15,7 +15,7 @@
 | Target | Status |
 |---|---|
 | `main` @ `03b14d7` as it stands | **NO-GO** |
-| `claude/release-rehearsal` @ `6948105` | **CONDITIONAL GO** |
+| `claude/release-rehearsal` @ `6948105` | **CONDITIONAL GO → GO** (2027-01-01 17:16 UTC; conditions below met, owner approved the merge) |
 
 **Why `03b14d7` is NO-GO:**
 
@@ -26,9 +26,9 @@
 
 **Conditions for GO on `6948105`.** Each needs owner approval.
 
-1. Push the branch and open a PR. GitHub CI must pass on **Python 3.15**, with Bandit 1.9.4, the fail-closed guard, the Docker build and **Trivy 0 HIGH/CRITICAL** on the fixed image. None of these has run in GitHub yet: they were verified locally, except Trivy, which ran only in CI on `03b14d7`.
+1. **Met (PR #16, run 53171646696):** Python 3.15, 279 tests OK, Bandit 1.9.4 with 0 scan errors and the guard active, Docker build, Trivy 0 vulnerabilities (debian 13.8). Evidence: `release-evidence/32-ci-pr16-log.txt`. Original condition: push the branch and open a PR. GitHub CI must pass on **Python 3.15**, with Bandit 1.9.4, the fail-closed guard, the Docker build and **Trivy 0 HIGH/CRITICAL** on the fixed image. None of these has run in GitHub yet: they were verified locally, except Trivy, which ran only in CI on `03b14d7`.
 2. ~~The independent re-review of `6948105` has no REJECT.~~ **Met:** no REJECT remains (see [Independent review](#independent-review)).
-3. The owner accepts the remaining limitations below, or schedules them.
+3. **Met:** the owner approved the merge on 2027-01-01 and asked for the remaining bugs to be fixed next (follow-up branch).
 
 ## Executive summary
 
