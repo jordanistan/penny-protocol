@@ -312,6 +312,10 @@ def control(path, body, db=None, bus=None):
             for suffix in ('','-wal','-shm'):
                 source=Path(str(db)+suffix)
                 if source.exists(): target=archive/f'{db.stem}-{stamp_}{db.suffix}{suffix}'; source.rename(target); moved.append(target.name)
+            # Re-apply the stop before anything else can fail, so a fresh company never starts unhalted.
+            if halted:
+                s=load_state(db,initial); s['halted']=True; s['status']=STOPPED
+                event(s,'Guardian','New company started; the emergency stop stays engaged until released with RESUME.'); save_state(db,s)
             # Daily reports go with their ledger, so the new company neither overwrites nor lists them (QA-10).
             folder=reports_dir(db); notes=[p for p in folder.glob('*.md') if reports.DAY.match(p.stem)] if folder.is_dir() else []
             if notes:
@@ -319,9 +323,6 @@ def control(path, body, db=None, bus=None):
                 for p in notes: shutil.move(str(p),str(target/p.name))
                 moved.append(target.name)
             bus.clear(); NEWS_CACHE.update(at=None,body=None)  # the billboard must not show the archived company (QA-12)
-            if halted:
-                s=load_state(db,initial); s['halted']=True; s['status']=STOPPED
-                event(s,'Guardian','New company started; the emergency stop stays engaged until released with RESUME.'); save_state(db,s)
             return 200,{'ok':True,'archived':moved,'halted':halted}
     return 404,{'error':'unknown control'}
 class Handler(BaseHTTPRequestHandler):

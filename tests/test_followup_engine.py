@@ -180,9 +180,6 @@ class DailyNoteDocumentationTests(unittest.TestCase):
         self.assertRegex(section, r"(?i)restart")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class SandboxReviewReasonTests(unittest.TestCase):
     """QA-14 follow-up: sandboxes paused by the main wallet's drawdown latch recorded 'operator paused entries'."""
@@ -203,3 +200,7 @@ class SandboxReviewReasonTests(unittest.TestCase):
         self.assertTrue(reasons, "synthetic rising data should produce sandbox entry attempts")
         self.assertNotIn("operator paused entries", reasons)
         self.assertTrue(any(r.startswith("drawdown halt: owner review pending") for r in reasons), reasons)
+
+
+if __name__ == "__main__":
+    unittest.main()

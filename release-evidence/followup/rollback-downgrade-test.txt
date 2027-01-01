@@ -1,0 +1,3 @@
+old code on v2: RuntimeError database schema 2 is newer than 1
+after downgrade, old code loads: cash 100 rows 10321
+old code save ok

@@ -179,6 +179,19 @@ class HaltCarriesOverTests(unittest.TestCase):
             self.assertEqual(app.control("/api/resume-trading", {"confirm": "RESUME"}, db=db, bus=bus)[0], 200)
             self.assertFalse(storage.load(db, initial)["halted"])
 
+    def test_halt_survives_a_disk_error_while_moving_reports(self):
+        # Independent review: the stop was re-applied only after the report move, so a failed move
+        # left a fresh, unhalted company that would trade on the next cycle.
+        with tempfile.TemporaryDirectory() as d:
+            db, bus = Path(d) / "penny.sqlite3", MessageBus()
+            app.control("/api/halt", {}, db=db, bus=bus)
+            folder = app.reports_dir(db); folder.mkdir(parents=True, exist_ok=True)
+            (folder / "2027-01-01.md").write_text("synthetic report")
+            with mock.patch.object(app.shutil, "move", side_effect=OSError(28, "No space left on device")):
+                with self.assertRaises(OSError):
+                    app.control("/api/new-company", {"confirm": "NEW COMPANY"}, db=db, bus=bus)
+            self.assertTrue(storage.load(db, initial).get("halted"), "the new company must start halted")
+
     def test_new_company_without_a_halt_starts_normally(self):
         with tempfile.TemporaryDirectory() as d:
             db = Path(d) / "penny.sqlite3"
