@@ -1,0 +1,4 @@
+OK   https://www.federalreserve.gov/feeds/press_all.xml 14570 bytes b'\xef\xbb\xbf<?xml version="1.0" encoding="utf-8" ' -> tuple 2
+OK   https://status.coinbase.com/history.rss 40819 bytes b'<?xml version="1.0" encoding="UTF-8"' -> tuple 2
+OK   https://blog.ethereum.org/en/feed.xml 542108 bytes b'<?xml version="1.0" encoding="utf-8"' -> tuple 2
+OK   https://bitcoincore.org/en/rss.xml 625196 bytes b'<?xml version="1.0" encoding="UTF-8"' -> tuple 2
