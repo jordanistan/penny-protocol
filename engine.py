@@ -27,19 +27,24 @@ def record(s, kind, payload, decision_id=None, now=None):
     s.setdefault('_journal',[]).append(r)
     return record_id
 
+# A host clock slightly behind the exchange makes fresh quotes look a few seconds in the future.
+CLOCK_SKEW_SECONDS=5
+PRICE_FLOOR,PRICE_CEILING=D('1e-12'),D('1e12')
 def quote(raw, now=None):
     bid,ask=D(str(raw['bid'])),D(str(raw['ask']))
     if not bid.is_finite() or not ask.is_finite() or not (0<bid<=ask): raise ValueError('invalid quote')
+    # Absurd magnitudes are finite but overflow later Decimal arithmetic and would abort the whole cycle.
+    if not (PRICE_FLOOR<=bid and ask<=PRICE_CEILING): raise ValueError('quote outside plausible range')
     # last trade time is an additional conservative freshness proxy
     t=datetime.fromisoformat(raw['time'].replace('Z','+00:00'))
     if t.tzinfo is None: raise ValueError('quote time must include a timezone')
     age=(current_time(now)-t.astimezone(timezone.utc)).total_seconds()
-    if not -5<=age<=120: raise ValueError('stale ticker')
+    if not -CLOCK_SKEW_SECONDS<=age<=120: raise ValueError('stale ticker')
     result={'bid':str(bid),'ask':str(ask),'time':raw['time']}
     for name in ('bid_size','ask_size','base_increment','quote_increment','min_notional'):
         if name in raw:
             value=D(str(raw[name]))
-            if not value.is_finite() or value<=0: raise ValueError(f'invalid {name}')
+            if not value.is_finite() or not 0<value<=PRICE_CEILING: raise ValueError(f'invalid {name}')
             result[name]=str(value)
     if 'trading_enabled' in raw:
         if not isinstance(raw['trading_enabled'],bool): raise ValueError('trading_enabled must be boolean')
@@ -127,7 +132,7 @@ def step(s, quotes, now=None, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS):
         if quote_problem(market): continue
         try: observed=datetime.fromisoformat(str(market['time']).replace('Z','+00:00'))
         except (KeyError,ValueError): continue
-        if observed.tzinfo is not None and D(0)<=D(str((now-observed.astimezone(timezone.utc)).total_seconds()))<=D(config.max_quote_age_seconds): fresh[coin]=market
+        if observed.tzinfo is not None and -CLOCK_SKEW_SECONDS<=D(str((now-observed.astimezone(timezone.utc)).total_seconds()))<=D(config.max_quote_age_seconds): fresh[coin]=market
     quotes=fresh
     s['execution_assumptions']=dict(fee_rate=str(config.fee_rate),slippage_rate=str(config.slippage_rate),max_quote_age_seconds=config.max_quote_age_seconds)
     if not quotes:

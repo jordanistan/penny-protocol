@@ -21,7 +21,7 @@ import time
 from collections import deque
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from protocol import Message, ProtocolError
 
@@ -85,7 +85,8 @@ def ollama_chat(base_url, model, messages, opener=None):
                        "options": {"num_predict": MAX_OUTPUT_TOKENS, "temperature": 0.2}}).encode()
     request = Request(f"{base_url}/api/chat", data=body, method="POST",  # nosec B310 - validated local endpoint
                       headers={"Content-Type": "application/json"})
-    opener = opener or build_opener(_NoRedirect)
+    # ProxyHandler({}) ignores http_proxy: a proxy would carry prompts off the validated local endpoint.
+    opener = opener or build_opener(ProxyHandler({}), _NoRedirect)
     try:
         with opener.open(request, timeout=TIMEOUT_SECONDS) as response:  # nosec B310
             raw = response.read(MAX_RESPONSE_BYTES + 1)

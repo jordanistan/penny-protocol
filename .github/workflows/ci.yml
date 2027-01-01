@@ -11,12 +11,14 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.13'
+          python-version: '3.15'
       - run: python -m unittest discover -s tests -v
       - name: Static analysis (SAST)
         run: |
-          python -m pip install --disable-pip-version-check bandit==1.8.6
+          python -m pip install --disable-pip-version-check bandit==1.9.4
           bandit -q -r . -x ./tests,./tools --severity-level medium --confidence-level medium
+          # Bandit exits 0 when it cannot parse a file (1.8.x on Python 3.14+ skipped every file), so fail closed.
+          bandit -q -r . -x ./tests,./tools -f json --exit-zero | python -c 'import json,sys; e=json.load(sys.stdin)["errors"]; sys.exit(f"Bandit could not scan: {e}" if e else 0)'
       - name: Software bill of materials
         run: python tools/sbom.py > sbom.cdx.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

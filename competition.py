@@ -13,7 +13,7 @@ import sys
 from decimal import Decimal as D
 from pathlib import Path
 
-from engine import COINS, sell_value
+from engine import CLOCK_SKEW_SECONDS, COINS, sell_value
 from execution import DEFAULT_CONFIG, buy_fill, sell_fill
 from guardian import DEFAULT_LIMITS, entry_check, forced_exit
 from metrics import trade_stats
@@ -291,7 +291,7 @@ def promotion_report(row, rows, out_of_sample=None, rules=PROMOTION_RULES):
 
 
 def fresh_quotes(quotes, now, config=DEFAULT_CONFIG):
-    """Same freshness rule as the engine: 0 <= age <= max_quote_age."""
+    """Same freshness rule as the engine: -CLOCK_SKEW_SECONDS <= age <= max_quote_age."""
     from datetime import datetime, timezone
     fresh = {}
     for coin, q in quotes.items():
@@ -302,7 +302,7 @@ def fresh_quotes(quotes, now, config=DEFAULT_CONFIG):
         if observed.tzinfo is None:
             continue
         age = (now - observed.astimezone(timezone.utc)).total_seconds()
-        if 0 <= age <= config.max_quote_age_seconds:
+        if -CLOCK_SKEW_SECONDS <= age <= config.max_quote_age_seconds:
             fresh[coin] = q
     return fresh
 

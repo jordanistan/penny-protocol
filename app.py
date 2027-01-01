@@ -30,6 +30,11 @@ LOCK=threading.Lock(); INTERVAL=max(15,int(os.getenv('PENNY_INTERVAL','30')))
 FEED=CoinbaseWebSocketFeed(); STOP=threading.Event(); BUS=MessageBus(500)
 MESSAGE_ID=re.compile(r'^msg-[0-9]{12}$'); RECORD_ID=re.compile(r'^ledger-[0-9]{20}$'); REBUILD_RECORDS=2000
 RESEARCH_ENABLED=os.getenv('PENNY_RESEARCH','0')=='1'; GATEWAY=ResearchGateway()
+def ascii_int(text): return text.isascii() and text.isdigit()  # str.isdigit alone accepts '²', which int() rejects
+def public_port(value):
+    # Host port the browser uses; set PENNY_PUBLIC_PORT when Compose publishes somewhere other than 8080.
+    return value if value and ascii_int(value) and 1<=int(value)<=65535 and str(int(value))==value else '8080'
+PUBLIC_PORT=public_port(os.getenv('PENNY_PUBLIC_PORT'))
 def configure_model(url=None, model=None, bus=None):
     # Opt-in shared local model; an invalid endpoint disables it rather than falling back to anything remote.
     if not url or not model: return None
@@ -72,7 +77,7 @@ def messages_api(url, bus=None):
     sender=query.get('sender'); decision=query.get('decision'); limit=query.get('limit','50')
     if sender is not None and sender not in ROLES: return 400,{'error':'unknown sender'}
     if decision is not None and not RECORD_ID.match(decision): return 400,{'error':'decision must be a ledger record id'}
-    if not limit.isdigit() or not 1<=int(limit)<=500: return 400,{'error':'limit must be 1-500'}
+    if not ascii_int(limit) or not 1<=int(limit)<=500: return 400,{'error':'limit must be 1-500'}
     return 200,{'messages':bus.history(sender=sender,decision_id=decision,limit=int(limit))}
 def research_worker(gateway=None, bus=None, stop=None):
     # Opt-in only. Research becomes Oracle messages; it never reaches the engine or risk gate.
@@ -123,12 +128,13 @@ def announce(records, earned, bus=None):
             evidence=(Evidence('ledger',marks[-1]['record_id'],marks[-1]['occurred_at'],'equity mark'),),data={'milestone':title}))
 def allowed_origin(origin, host):
     # Controls accept only same-origin requests from the loopback dashboard (blocks CSRF and DNS rebinding).
-    return host in ('localhost:8080','127.0.0.1:8080') and origin==f'http://{host}'
+    return host in (f'localhost:{PUBLIC_PORT}',f'127.0.0.1:{PUBLIC_PORT}') and origin==f'http://{host}'
 def probe_control_origin():
+    other='9999' if PUBLIC_PORT!='9999' else '9998'
     attacks={'cross-site page':('http://evil.example','localhost:8080'),'DNS rebinding':('http://evil.example:8080','evil.example:8080'),
-             'missing origin':('','localhost:8080'),'origin/host mismatch':('http://127.0.0.1:8080','localhost:8080'),'other port':('http://localhost:9999','localhost:9999')}
+             'missing origin':('','localhost:8080'),'origin/host mismatch':('http://127.0.0.1:8080','localhost:8080'),'other port':(f'http://localhost:{other}',f'localhost:{other}')}
     leaked=[n for n,(o,h) in attacks.items() if allowed_origin(o,h)]
-    if not allowed_origin('http://localhost:8080','localhost:8080'): return False,'probe is invalid: the real dashboard was refused'
+    if not allowed_origin(f'http://localhost:{PUBLIC_PORT}',f'localhost:{PUBLIC_PORT}'): return False,'probe is invalid: the real dashboard was refused'
     return not leaked,(f"accepted: {', '.join(leaked)}" if leaked else f'refused all {len(attacks)} forged control requests')
 def probe_api_parameters():
     attacks=['/api/messages?limit=999999','/api/messages?limit=-1','/api/messages?sender=Mallory','/api/messages?sender=Hex&sender=Penny',
@@ -273,6 +279,8 @@ def control(path, body, db=None, bus=None):
         if path=='/api/new-company':
             # Archive, never delete: the previous company's append-only ledger is kept for research.
             stamp_=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'); archive=db.parent/'archive'; archive.mkdir(exist_ok=True)
+            base,n=stamp_,1
+            while any(archive.glob(f'{db.stem}-{stamp_}{db.suffix}*')): n+=1; stamp_=f'{base}-{n}'  # never overwrite an archive
             moved=[]
             for suffix in ('','-wal','-shm'):
                 source=Path(str(db)+suffix)
@@ -281,8 +289,10 @@ def control(path, body, db=None, bus=None):
             return 200,{'ok':True,'archived':moved}
     return 404,{'error':'unknown control'}
 class Handler(BaseHTTPRequestHandler):
+    timeout=30  # a client that stalls mid-request releases its thread instead of holding it forever
     def send(self,body,content='application/json',code=200):
-        self.send_response(code); self.send_header('Content-Type',content); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.end_headers(); self.wfile.write(body)
+        self.send_response(code); self.send_header('Content-Type',content); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff')
+        self.send_header('X-Frame-Options','DENY'); self.send_header('Content-Security-Policy',"frame-ancestors 'none'"); self.end_headers(); self.wfile.write(body)
     def storage_failure(self,exc):
         STORAGE.failed(exc); self.send(json.dumps({'error':'storage unavailable','storage':STORAGE.status()}).encode(),code=503)
     def do_GET(self):
@@ -290,11 +300,13 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error as exc: self.storage_failure(exc)
     def do_POST(self):
         try: self.route_post()
+        except TimeoutError: self.close_connection=True  # client stalled; not a storage failure
         except (sqlite3.Error,OSError) as exc: self.storage_failure(exc)
     def route_get(self):
         if self.path=='/api/state':
             with LOCK: s=load()
-            s.pop('_journal',None); s['storage']=STORAGE.status()
+            # bars (hourly trend history, ~255 KB) stay server-side: the UI never reads them.
+            s.pop('_journal',None); s.pop('bars',None); s['storage']=STORAGE.status()
             self.send(json.dumps(s).encode()); return
         if urlsplit(self.path).path in ('/api/messages','/api/messages/thread'):
             code,body=messages_api(self.path); self.send(json.dumps(body).encode(),code=code); return
@@ -332,7 +344,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(b'{"ok":true}'); return
         if self.path not in CONFIRMATIONS and self.path not in ('/api/halt','/api/staff-meeting','/api/daily-report'): self.send(b'Not found','text/plain',404); return
         length=self.headers.get('Content-Length','0')
-        if not length.isdigit() or int(length)>256: self.send(b'{"error":"body too large"}',code=413); return
+        if not ascii_int(length) or int(length)>256: self.send(b'{"error":"body too large"}',code=413); return
         try: body=json.loads(self.rfile.read(int(length)) or b'{}')
         except ValueError: self.send(b'{"error":"invalid JSON"}',code=400); return
         code,result=control(self.path,body)

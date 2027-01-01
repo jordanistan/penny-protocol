@@ -175,12 +175,13 @@ class CoinbaseWebSocketFeed:
             parsed = quote({"bid": message["best_bid"], "ask": message["best_ask"], "bid_size": message["best_bid_size"], "ask_size": message["best_ask_size"], "time": message["time"]})
         sequence = message["sequence"]
         with self.lock:
-            previous = self.sequences.get(product)
+            # Tickers and heartbeats are tracked separately: batched tickers trail the 1 s heartbeats.
+            previous = self.sequences.get((kind, product))
             if previous is not None and sequence <= previous:
                 return False
             if previous is not None and sequence > previous + 1:
                 self.sequence_gaps += 1
-            self.sequences[product] = sequence
+            self.sequences[(kind, product)] = sequence
             if kind == "heartbeat":
                 self.last_heartbeat[product] = self.clock()
                 return True

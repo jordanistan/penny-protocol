@@ -110,7 +110,11 @@ the ledger.** To start over, prefer **New company…** in the UI, which archives
   and wait for the engine. On Linux, check `sudo systemctl status docker`.
 - **WSL or virtualization error:** follow Docker's Windows requirements above
   and restart if requested. Then rerun `install.cmd`.
-- **Port 8080 already in use:** stop the conflicting service and rerun.
+- **Port 8080 already in use:** stop the conflicting service and rerun, or publish
+  another host port: change `127.0.0.1:8080:8080` in `compose.yaml` to, say,
+  `127.0.0.1:18080:8080` and set `PENNY_PUBLIC_PORT: "18080"` in the same file.
+  Without `PENNY_PUBLIC_PORT` the controls (including Emergency stop) refuse
+  requests from the new port.
   This project intentionally binds only to localhost.
 - **Build or network error:** check internet access (Docker image and Debian package
   downloads are needed on first build), then rerun the installer.
