@@ -1,0 +1,630 @@
+Python 3.14.10
+$ python3 -m unittest tests.test_followup_inputs tests.test_repo_hygiene -v   (on eb16b5c code, new tests only added)
+test_nat64_and_multicast_rejected (tests.test_followup_inputs.AddressCheckTests.test_nat64_and_multicast_rejected) ... FAIL
+test_one_bad_address_among_good_ones_rejects_the_host (tests.test_followup_inputs.AddressCheckTests.test_one_bad_address_among_good_ones_rejects_the_host) ... FAIL
+test_public_addresses_including_nat64_of_public_ipv4_allowed (tests.test_followup_inputs.AddressCheckTests.test_public_addresses_including_nat64_of_public_ipv4_allowed) ... ok
+test_entities_and_tags_still_cleaned (tests.test_followup_inputs.CleanTextTests.test_entities_and_tags_still_cleaned) ... FAIL
+test_escaped_markup_does_not_come_back (tests.test_followup_inputs.CleanTextTests.test_escaped_markup_does_not_come_back) ... FAIL
+test_escaped_script_in_feed_title_still_flagged (tests.test_followup_inputs.CleanTextTests.test_escaped_script_in_feed_title_still_flagged) ... FAIL
+test_every_connection_enables_recursive_triggers (tests.test_followup_inputs.LedgerReplaceTests.test_every_connection_enables_recursive_triggers) ... FAIL
+test_existing_version_1_database_is_migrated_and_keeps_loading (tests.test_followup_inputs.LedgerReplaceTests.test_existing_version_1_database_is_migrated_and_keeps_loading) ... FAIL
+test_insert_or_replace_cannot_rewrite_a_row (tests.test_followup_inputs.LedgerReplaceTests.test_insert_or_replace_cannot_rewrite_a_row) ... FAIL
+test_app_startup_disables_model_on_bad_port (tests.test_followup_inputs.ModelEndpointEdgeTests.test_app_startup_disables_model_on_bad_port) ... ERROR
+test_bad_ports_and_malformed_urls_are_inference_errors (tests.test_followup_inputs.ModelEndpointEdgeTests.test_bad_ports_and_malformed_urls_are_inference_errors) ... ERROR
+test_empty_userinfo_rejected (tests.test_followup_inputs.ModelEndpointEdgeTests.test_empty_userinfo_rejected) ... FAIL
+test_valid_endpoint_still_accepted (tests.test_followup_inputs.ModelEndpointEdgeTests.test_valid_endpoint_still_accepted) ... ok
+test_huge_counts_are_clamped (tests.test_followup_inputs.TokenUsageTests.test_huge_counts_are_clamped) ... ERROR
+test_negative_or_non_integer_counts_rejected (tests.test_followup_inputs.TokenUsageTests.test_negative_or_non_integer_counts_rejected) ... FAIL
+test_normal_counts_unchanged (tests.test_followup_inputs.TokenUsageTests.test_normal_counts_unchanged) ... ok
+test_service_never_records_negative_usage (tests.test_followup_inputs.TokenUsageTests.test_service_never_records_negative_usage) ... FAIL
+test_doctype_after_first_4kib_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_doctype_after_first_4kib_rejected) ... FAIL
+test_invalid_utf8_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_invalid_utf8_rejected) ... ok
+test_non_utf8_encoding_declaration_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_non_utf8_encoding_declaration_rejected) ... FAIL
+test_utf16_doctype_and_entity_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_utf16_doctype_and_entity_rejected) ... FAIL
+test_utf8_feeds_still_parse (tests.test_followup_inputs.XmlDeclarationGuardTests.test_utf8_feeds_still_parse) ... ok
+test_guard_fails_on_empty_or_garbage_output (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_on_empty_or_garbage_output) ... ok
+test_guard_fails_when_bandit_reports_errors (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_when_bandit_reports_errors) ... ok
+test_guard_passes_a_clean_scan (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_passes_a_clean_scan) ... ok
+test_ci_actions_pinned_by_commit (tests.test_repo_hygiene.HygieneTests.test_ci_actions_pinned_by_commit) ... ok
+test_ci_tests_the_python_version_the_image_ships (tests.test_repo_hygiene.HygieneTests.test_ci_tests_the_python_version_the_image_ships) ... ok
+test_compose_stays_loopback_and_unprivileged (tests.test_repo_hygiene.HygieneTests.test_compose_stays_loopback_and_unprivileged) ... ok
+test_image_contains_every_local_module_the_app_imports (tests.test_repo_hygiene.HygieneTests.test_image_contains_every_local_module_the_app_imports) ... ok
+test_no_invisible_or_bidi_characters_in_source (tests.test_repo_hygiene.HygieneTests.test_no_invisible_or_bidi_characters_in_source) ... ok
+test_no_secrets_in_tracked_files (tests.test_repo_hygiene.HygieneTests.test_no_secrets_in_tracked_files) ... ok
+test_runtime_code_has_no_authenticated_or_order_paths (tests.test_repo_hygiene.HygieneTests.test_runtime_code_has_no_authenticated_or_order_paths) ... ok
+test_sbom_covers_every_runtime_file (tests.test_repo_hygiene.HygieneTests.test_sbom_covers_every_runtime_file) ... ok
+test_compose_checker_catches_host_escapes (tests.test_repo_hygiene.StructuralGuardTests.test_compose_checker_catches_host_escapes) ... ERROR
+test_every_workflow_pins_actions_by_commit (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_pins_actions_by_commit) ... ERROR
+test_every_workflow_uses_the_python_version_the_image_ships (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_uses_the_python_version_the_image_ships) ... ERROR
+test_forbidden_api_checker_catches_evasions (tests.test_repo_hygiene.StructuralGuardTests.test_forbidden_api_checker_catches_evasions) ... ERROR
+test_non_stdlib_import_checker (tests.test_repo_hygiene.StructuralGuardTests.test_non_stdlib_import_checker) ... ERROR
+test_runtime_code_imports_only_stdlib_and_local_modules (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_code_imports_only_stdlib_and_local_modules) ... ERROR
+test_runtime_code_uses_no_dynamic_code_or_process_apis (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_code_uses_no_dynamic_code_or_process_apis) ... ERROR
+test_runtime_scan_includes_subpackages_but_not_tests_or_tools (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_scan_includes_subpackages_but_not_tests_or_tools) ... ERROR
+test_screenshots_job_with_write_token_runs_no_third_party_code (tests.test_repo_hygiene.StructuralGuardTests.test_screenshots_job_with_write_token_runs_no_third_party_code) ... ERROR
+
+======================================================================
+ERROR: test_app_startup_disables_model_on_bad_port (tests.test_followup_inputs.ModelEndpointEdgeTests.test_app_startup_disables_model_on_bad_port)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 152, in test_app_startup_disables_model_on_bad_port
+    self.assertIsNone(app.configure_model("http://10.0.0.1:99999", "llama3.2:3b", MessageBus()))
+                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/app.py", line 41, in configure_model
+    try: return InferenceService(validate_endpoint(url), model, bus or BUS)
+                                 ~~~~~~~~~~~~~~~~~^^^^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/inference.py", line 73, in validate_endpoint
+    infos = resolver(parts.hostname, parts.port or 80, type=socket.SOCK_STREAM)
+                                     ^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/parse.py", line 184, in port
+    raise ValueError("Port out of range 0-65535")
+ValueError: Port out of range 0-65535
+
+======================================================================
+ERROR: test_bad_ports_and_malformed_urls_are_inference_errors (tests.test_followup_inputs.ModelEndpointEdgeTests.test_bad_ports_and_malformed_urls_are_inference_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 138, in test_bad_ports_and_malformed_urls_are_inference_errors
+    validate_endpoint(url, resolver("127.0.0.1"))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/inference.py", line 73, in validate_endpoint
+    infos = resolver(parts.hostname, parts.port or 80, type=socket.SOCK_STREAM)
+                                     ^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/parse.py", line 184, in port
+    raise ValueError("Port out of range 0-65535")
+ValueError: Port out of range 0-65535
+
+======================================================================
+ERROR: test_huge_counts_are_clamped (tests.test_followup_inputs.TokenUsageTests.test_huge_counts_are_clamped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 189, in test_huge_counts_are_clamped
+    self.assertLessEqual(usage, 2 * inference.MAX_REPORTED_TOKENS)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'inference' has no attribute 'MAX_REPORTED_TOKENS'
+
+======================================================================
+ERROR: test_compose_checker_catches_host_escapes (tests.test_repo_hygiene.StructuralGuardTests.test_compose_checker_catches_host_escapes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 167, in test_compose_checker_catches_host_escapes
+    self.assertEqual(compose_problems(good), [])
+                     ^^^^^^^^^^^^^^^^
+NameError: name 'compose_problems' is not defined
+
+======================================================================
+ERROR: test_every_workflow_pins_actions_by_commit (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_pins_actions_by_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 195, in test_every_workflow_pins_actions_by_commit
+    workflows = workflow_files()
+                ^^^^^^^^^^^^^^
+NameError: name 'workflow_files' is not defined
+
+======================================================================
+ERROR: test_every_workflow_uses_the_python_version_the_image_ships (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_uses_the_python_version_the_image_ships)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 206, in test_every_workflow_uses_the_python_version_the_image_ships
+    for workflow in workflow_files():
+                    ^^^^^^^^^^^^^^
+NameError: name 'workflow_files' is not defined
+
+======================================================================
+ERROR: test_forbidden_api_checker_catches_evasions (tests.test_repo_hygiene.StructuralGuardTests.test_forbidden_api_checker_catches_evasions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 131, in test_forbidden_api_checker_catches_evasions
+    self.assertTrue(forbidden_apis(source), name)
+                    ^^^^^^^^^^^^^^
+NameError: name 'forbidden_apis' is not defined
+
+======================================================================
+ERROR: test_non_stdlib_import_checker (tests.test_repo_hygiene.StructuralGuardTests.test_non_stdlib_import_checker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 154, in test_non_stdlib_import_checker
+    self.assertEqual(non_stdlib_imports("import json, os.path\nfrom engine import x\nfrom . import y\n"
+                     ^^^^^^^^^^^^^^^^^^
+NameError: name 'non_stdlib_imports' is not defined
+
+======================================================================
+ERROR: test_runtime_code_imports_only_stdlib_and_local_modules (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_code_imports_only_stdlib_and_local_modules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 160, in test_runtime_code_imports_only_stdlib_and_local_modules
+    local = local_modules()
+            ^^^^^^^^^^^^^
+NameError: name 'local_modules' is not defined
+
+======================================================================
+ERROR: test_runtime_code_uses_no_dynamic_code_or_process_apis (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_code_uses_no_dynamic_code_or_process_apis)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 137, in test_runtime_code_uses_no_dynamic_code_or_process_apis
+    files = runtime_python_files()
+            ^^^^^^^^^^^^^^^^^^^^
+NameError: name 'runtime_python_files' is not defined
+
+======================================================================
+ERROR: test_runtime_scan_includes_subpackages_but_not_tests_or_tools (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_scan_includes_subpackages_but_not_tests_or_tools)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 149, in test_runtime_scan_includes_subpackages_but_not_tests_or_tools
+    found = {p.relative_to(root).as_posix() for p in runtime_python_files(root)}
+                                                     ^^^^^^^^^^^^^^^^^^^^
+NameError: name 'runtime_python_files' is not defined
+
+======================================================================
+ERROR: test_screenshots_job_with_write_token_runs_no_third_party_code (tests.test_repo_hygiene.StructuralGuardTests.test_screenshots_job_with_write_token_runs_no_third_party_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 214, in test_screenshots_job_with_write_token_runs_no_third_party_code
+    jobs = workflow_jobs(text)
+           ^^^^^^^^^^^^^
+NameError: name 'workflow_jobs' is not defined
+
+======================================================================
+FAIL: test_nat64_and_multicast_rejected (tests.test_followup_inputs.AddressCheckTests.test_nat64_and_multicast_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 94, in test_nat64_and_multicast_rejected
+    with self.assertRaises(ResearchError, msg=address):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised : 64:ff9b::7f00:1
+
+======================================================================
+FAIL: test_one_bad_address_among_good_ones_rejects_the_host (tests.test_followup_inputs.AddressCheckTests.test_one_bad_address_among_good_ones_rejects_the_host)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 98, in test_one_bad_address_among_good_ones_rejects_the_host
+    with self.assertRaises(ResearchError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised
+
+======================================================================
+FAIL: test_entities_and_tags_still_cleaned (tests.test_followup_inputs.CleanTextTests.test_entities_and_tags_still_cleaned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 122, in test_entities_and_tags_still_cleaned
+    self.assertEqual(research.clean_text("&lt;b&gt;Rates&lt;/b&gt; held"), "Rates held")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '<b>Rates</b> held' != 'Rates held'
+- <b>Rates</b> held
+? ---     ----
++ Rates held
+
+
+======================================================================
+FAIL: test_escaped_markup_does_not_come_back (tests.test_followup_inputs.CleanTextTests.test_escaped_markup_does_not_come_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 116, in test_escaped_markup_does_not_come_back
+    self.assertNotIn("<", cleaned, raw)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: '<' unexpectedly found in '<img src=x onerror=alert(1)> Fed holds rates' : &lt;img src=x onerror=alert(1)&gt; Fed holds rates
+
+======================================================================
+FAIL: test_escaped_script_in_feed_title_still_flagged (tests.test_followup_inputs.CleanTextTests.test_escaped_script_in_feed_title_still_flagged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 126, in test_escaped_script_in_feed_title_still_flagged
+    self.assertEqual(counts["suspicious"], 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_every_connection_enables_recursive_triggers (tests.test_followup_inputs.LedgerReplaceTests.test_every_connection_enables_recursive_triggers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 294, in test_every_connection_enables_recursive_triggers
+    self.assertEqual(connection.execute("PRAGMA recursive_triggers").fetchone()[0], 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_existing_version_1_database_is_migrated_and_keeps_loading (tests.test_followup_inputs.LedgerReplaceTests.test_existing_version_1_database_is_migrated_and_keeps_loading)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 278, in test_existing_version_1_database_is_migrated_and_keeps_loading
+    with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_insert_or_replace_cannot_rewrite_a_row (tests.test_followup_inputs.LedgerReplaceTests.test_insert_or_replace_cannot_rewrite_a_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 247, in test_insert_or_replace_cannot_rewrite_a_row
+    with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only", msg=sql):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised : INSERT OR REPLACE INTO ledger (sequence, record_id, kind, occurred_at, payload) VALUES (?, ?, 'equity', ?, '{"pnl":"+500"}')
+
+======================================================================
+FAIL: test_empty_userinfo_rejected (tests.test_followup_inputs.ModelEndpointEdgeTests.test_empty_userinfo_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 142, in test_empty_userinfo_rejected
+    with self.assertRaises(InferenceError, msg=url):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InferenceError not raised : http://@127.0.0.1
+
+======================================================================
+FAIL: test_negative_or_non_integer_counts_rejected (tests.test_followup_inputs.TokenUsageTests.test_negative_or_non_integer_counts_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 184, in test_negative_or_non_integer_counts_rejected
+    with self.assertRaises(InferenceError, msg=counts):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InferenceError not raised : {'eval_count': -1000000000}
+
+======================================================================
+FAIL: test_service_never_records_negative_usage (tests.test_followup_inputs.TokenUsageTests.test_service_never_records_negative_usage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 212, in test_service_never_records_negative_usage
+    self.assertGreaterEqual(svc.stats()["tokens_last_hour"], 0)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -1000000000 not greater than or equal to 0
+
+======================================================================
+FAIL: test_doctype_after_first_4kib_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_doctype_after_first_4kib_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 64, in test_doctype_after_first_4kib_rejected
+    with self.assertRaises(ResearchError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised
+
+======================================================================
+FAIL: test_non_utf8_encoding_declaration_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_non_utf8_encoding_declaration_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 70, in test_non_utf8_encoding_declaration_rejected
+    with self.assertRaises(ResearchError, msg=name):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised : ISO-8859-1
+
+======================================================================
+FAIL: test_utf16_doctype_and_entity_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_utf16_doctype_and_entity_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_followup_inputs.py", line 59, in test_utf16_doctype_and_entity_rejected
+    with self.assertRaises(ResearchError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised
+
+----------------------------------------------------------------------
+Ran 42 tests in 5.259s
+
+FAILED (failures=14, errors=12)
+
+=== SEC-8 test strength, mutation 1: reviewer sabotage "e=0; sys.exit(0)" in the ci.yml guard (new tests must fail) ===
+          bandit -q -r . -x ./tests,./tools -f json --exit-zero | python -c 'import json,sys; e=json.load(sys.stdin)["errors"]; e=0; sys.exit(0)'
+test_guard_fails_on_empty_or_garbage_output (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_on_empty_or_garbage_output) ... ok
+test_guard_fails_when_bandit_reports_errors (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_when_bandit_reports_errors) ... FAIL
+test_guard_passes_a_clean_scan (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_passes_a_clean_scan) ... ok
+
+======================================================================
+FAIL: test_guard_fails_when_bandit_reports_errors (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_when_bandit_reports_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 247, in test_guard_fails_when_bandit_reports_errors
+    self.assertNotEqual(self.run_guard(json.dumps(report)), 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.821s
+
+FAILED (failures=1)
+
+=== SEC-8 mutation 2: guard line commented out (new tests must fail) ===
+          # bandit -q -r . -x ./tests,./tools -f json --exit-zero | python -c 'import json,sys; e=json.load(sys.stdin)["errors"]; sys.exit(f"Bandit could not scan: {e}" if e else 0)'
+test_guard_fails_on_empty_or_garbage_output (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_on_empty_or_garbage_output) ... FAIL
+test_guard_fails_when_bandit_reports_errors (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_when_bandit_reports_errors) ... FAIL
+test_guard_passes_a_clean_scan (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_passes_a_clean_scan) ... FAIL
+
+======================================================================
+FAIL: test_guard_fails_on_empty_or_garbage_output (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_on_empty_or_garbage_output)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 251, in test_guard_fails_on_empty_or_garbage_output
+    self.assertNotEqual(self.run_guard(stdin), 0, repr(stdin))
+                        ~~~~~~~~~~~~~~^^^^^^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 242, in run_guard
+    return subprocess.run([sys.executable, "-c", self.guard()], input=stdin, capture_output=True,
+                                                 ~~~~~~~~~~^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 236, in guard
+    self.assertNotIn("#", lines[0].split("bandit", 1)[0], "guard line is commented out")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '#' unexpectedly found in '          # ' : guard line is commented out
+
+======================================================================
+FAIL: test_guard_fails_when_bandit_reports_errors (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_when_bandit_reports_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 247, in test_guard_fails_when_bandit_reports_errors
+    self.assertNotEqual(self.run_guard(json.dumps(report)), 0)
+                        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 242, in run_guard
+    return subprocess.run([sys.executable, "-c", self.guard()], input=stdin, capture_output=True,
+                                                 ~~~~~~~~~~^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 236, in guard
+    self.assertNotIn("#", lines[0].split("bandit", 1)[0], "guard line is commented out")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '#' unexpectedly found in '          # ' : guard line is commented out
+
+======================================================================
+FAIL: test_guard_passes_a_clean_scan (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_passes_a_clean_scan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 255, in test_guard_passes_a_clean_scan
+    self.assertEqual(self.run_guard(json.dumps(report)), 0)
+                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 242, in run_guard
+    return subprocess.run([sys.executable, "-c", self.guard()], input=stdin, capture_output=True,
+                                                 ~~~~~~~~~~^^
+  File "/home/jordan/Work/penny-protocol/.claude/worktrees/agent-a7369b6959fbb5dfe/tests/test_repo_hygiene.py", line 236, in guard
+    self.assertNotIn("#", lines[0].split("bandit", 1)[0], "guard line is commented out")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '#' unexpectedly found in '          # ' : guard line is commented out
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.035s
+
+FAILED (failures=3)
+
+=== Second before-run: FINAL versions of tests/test_followup_inputs.py and tests/test_repo_hygiene.py (incl. helpers) run against an untouched export of eb16b5c (git archive HEAD) ===
+$ python3 -m unittest tests.test_followup_inputs tests.test_repo_hygiene -v
+test_nat64_and_multicast_rejected (tests.test_followup_inputs.AddressCheckTests.test_nat64_and_multicast_rejected) ... FAIL
+test_one_bad_address_among_good_ones_rejects_the_host (tests.test_followup_inputs.AddressCheckTests.test_one_bad_address_among_good_ones_rejects_the_host) ... FAIL
+test_public_addresses_including_nat64_of_public_ipv4_allowed (tests.test_followup_inputs.AddressCheckTests.test_public_addresses_including_nat64_of_public_ipv4_allowed) ... ok
+test_entities_and_tags_still_cleaned (tests.test_followup_inputs.CleanTextTests.test_entities_and_tags_still_cleaned) ... FAIL
+test_escaped_markup_does_not_come_back (tests.test_followup_inputs.CleanTextTests.test_escaped_markup_does_not_come_back) ... FAIL
+test_escaped_script_in_feed_title_still_flagged (tests.test_followup_inputs.CleanTextTests.test_escaped_script_in_feed_title_still_flagged) ... FAIL
+test_every_connection_enables_recursive_triggers (tests.test_followup_inputs.LedgerReplaceTests.test_every_connection_enables_recursive_triggers) ... FAIL
+test_existing_version_1_database_is_migrated_and_keeps_loading (tests.test_followup_inputs.LedgerReplaceTests.test_existing_version_1_database_is_migrated_and_keeps_loading) ... FAIL
+test_insert_or_replace_cannot_rewrite_a_row (tests.test_followup_inputs.LedgerReplaceTests.test_insert_or_replace_cannot_rewrite_a_row) ... FAIL
+test_replace_blocked_even_on_a_connection_without_recursive_triggers (tests.test_followup_inputs.LedgerReplaceTests.test_replace_blocked_even_on_a_connection_without_recursive_triggers) ... FAIL
+test_app_startup_disables_model_on_bad_port (tests.test_followup_inputs.ModelEndpointEdgeTests.test_app_startup_disables_model_on_bad_port) ... ERROR
+test_bad_ports_and_malformed_urls_are_inference_errors (tests.test_followup_inputs.ModelEndpointEdgeTests.test_bad_ports_and_malformed_urls_are_inference_errors) ... ERROR
+test_empty_userinfo_rejected (tests.test_followup_inputs.ModelEndpointEdgeTests.test_empty_userinfo_rejected) ... FAIL
+test_valid_endpoint_still_accepted (tests.test_followup_inputs.ModelEndpointEdgeTests.test_valid_endpoint_still_accepted) ... ok
+test_huge_counts_are_clamped (tests.test_followup_inputs.TokenUsageTests.test_huge_counts_are_clamped) ... ERROR
+test_negative_or_non_integer_counts_rejected (tests.test_followup_inputs.TokenUsageTests.test_negative_or_non_integer_counts_rejected) ... FAIL
+test_normal_counts_unchanged (tests.test_followup_inputs.TokenUsageTests.test_normal_counts_unchanged) ... ok
+test_service_never_records_negative_usage (tests.test_followup_inputs.TokenUsageTests.test_service_never_records_negative_usage) ... FAIL
+test_doctype_after_first_4kib_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_doctype_after_first_4kib_rejected) ... FAIL
+test_invalid_utf8_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_invalid_utf8_rejected) ... ok
+test_non_utf8_encoding_declaration_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_non_utf8_encoding_declaration_rejected) ... FAIL
+test_utf16_doctype_and_entity_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_utf16_doctype_and_entity_rejected) ... FAIL
+test_utf8_feeds_still_parse (tests.test_followup_inputs.XmlDeclarationGuardTests.test_utf8_feeds_still_parse) ... ok
+test_guard_fails_on_empty_or_garbage_output (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_on_empty_or_garbage_output) ... ok
+test_guard_fails_when_bandit_reports_errors (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_when_bandit_reports_errors) ... ok
+test_guard_passes_a_clean_scan (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_passes_a_clean_scan) ... ok
+test_ci_actions_pinned_by_commit (tests.test_repo_hygiene.HygieneTests.test_ci_actions_pinned_by_commit) ... ok
+test_ci_tests_the_python_version_the_image_ships (tests.test_repo_hygiene.HygieneTests.test_ci_tests_the_python_version_the_image_ships) ... ok
+test_compose_stays_loopback_and_unprivileged (tests.test_repo_hygiene.HygieneTests.test_compose_stays_loopback_and_unprivileged) ... ok
+test_image_contains_every_local_module_the_app_imports (tests.test_repo_hygiene.HygieneTests.test_image_contains_every_local_module_the_app_imports) ... ok
+test_no_invisible_or_bidi_characters_in_source (tests.test_repo_hygiene.HygieneTests.test_no_invisible_or_bidi_characters_in_source) ... ok
+test_no_secrets_in_tracked_files (tests.test_repo_hygiene.HygieneTests.test_no_secrets_in_tracked_files) ... ok
+test_runtime_code_has_no_authenticated_or_order_paths (tests.test_repo_hygiene.HygieneTests.test_runtime_code_has_no_authenticated_or_order_paths) ... ok
+test_sbom_covers_every_runtime_file (tests.test_repo_hygiene.HygieneTests.test_sbom_covers_every_runtime_file) ... ok
+test_compose_checker_catches_host_escapes (tests.test_repo_hygiene.StructuralGuardTests.test_compose_checker_catches_host_escapes) ... ok
+test_every_workflow_pins_actions_by_commit (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_pins_actions_by_commit) ... ok
+test_every_workflow_uses_the_python_version_the_image_ships (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_uses_the_python_version_the_image_ships) ... FAIL
+test_forbidden_api_checker_catches_evasions (tests.test_repo_hygiene.StructuralGuardTests.test_forbidden_api_checker_catches_evasions) ... ok
+test_non_stdlib_import_checker (tests.test_repo_hygiene.StructuralGuardTests.test_non_stdlib_import_checker) ... ok
+test_runtime_code_imports_only_stdlib_and_local_modules (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_code_imports_only_stdlib_and_local_modules) ... ok
+test_runtime_code_uses_no_dynamic_code_or_process_apis (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_code_uses_no_dynamic_code_or_process_apis) ... ok
+test_runtime_scan_covers_everything_the_image_ships (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_scan_covers_everything_the_image_ships) ... ok
+test_runtime_scan_includes_subpackages_but_not_tests_or_tools (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_scan_includes_subpackages_but_not_tests_or_tools) ... ok
+test_screenshots_job_with_write_token_runs_no_third_party_code (tests.test_repo_hygiene.StructuralGuardTests.test_screenshots_job_with_write_token_runs_no_third_party_code) ... FAIL
+
+======================================================================
+ERROR: test_app_startup_disables_model_on_bad_port (tests.test_followup_inputs.ModelEndpointEdgeTests.test_app_startup_disables_model_on_bad_port)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 152, in test_app_startup_disables_model_on_bad_port
+    self.assertIsNone(app.configure_model("http://10.0.0.1:99999", "llama3.2:3b", MessageBus()))
+                      ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/app.py", line 41, in configure_model
+    try: return InferenceService(validate_endpoint(url), model, bus or BUS)
+                                 ~~~~~~~~~~~~~~~~~^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/inference.py", line 73, in validate_endpoint
+    infos = resolver(parts.hostname, parts.port or 80, type=socket.SOCK_STREAM)
+                                     ^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/parse.py", line 184, in port
+    raise ValueError("Port out of range 0-65535")
+ValueError: Port out of range 0-65535
+
+======================================================================
+ERROR: test_bad_ports_and_malformed_urls_are_inference_errors (tests.test_followup_inputs.ModelEndpointEdgeTests.test_bad_ports_and_malformed_urls_are_inference_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 138, in test_bad_ports_and_malformed_urls_are_inference_errors
+    validate_endpoint(url, resolver("127.0.0.1"))
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/inference.py", line 73, in validate_endpoint
+    infos = resolver(parts.hostname, parts.port or 80, type=socket.SOCK_STREAM)
+                                     ^^^^^^^^^^
+  File "/usr/lib/python3.14/urllib/parse.py", line 184, in port
+    raise ValueError("Port out of range 0-65535")
+ValueError: Port out of range 0-65535
+
+======================================================================
+ERROR: test_huge_counts_are_clamped (tests.test_followup_inputs.TokenUsageTests.test_huge_counts_are_clamped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 189, in test_huge_counts_are_clamped
+    self.assertLessEqual(usage, 2 * inference.MAX_REPORTED_TOKENS)
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'inference' has no attribute 'MAX_REPORTED_TOKENS'
+
+======================================================================
+FAIL: test_nat64_and_multicast_rejected (tests.test_followup_inputs.AddressCheckTests.test_nat64_and_multicast_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 94, in test_nat64_and_multicast_rejected
+    with self.assertRaises(ResearchError, msg=address):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised : 64:ff9b::7f00:1
+
+======================================================================
+FAIL: test_one_bad_address_among_good_ones_rejects_the_host (tests.test_followup_inputs.AddressCheckTests.test_one_bad_address_among_good_ones_rejects_the_host)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 98, in test_one_bad_address_among_good_ones_rejects_the_host
+    with self.assertRaises(ResearchError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised
+
+======================================================================
+FAIL: test_entities_and_tags_still_cleaned (tests.test_followup_inputs.CleanTextTests.test_entities_and_tags_still_cleaned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 122, in test_entities_and_tags_still_cleaned
+    self.assertEqual(research.clean_text("&lt;b&gt;Rates&lt;/b&gt; held"), "Rates held")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '<b>Rates</b> held' != 'Rates held'
+- <b>Rates</b> held
+? ---     ----
++ Rates held
+
+
+======================================================================
+FAIL: test_escaped_markup_does_not_come_back (tests.test_followup_inputs.CleanTextTests.test_escaped_markup_does_not_come_back)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 116, in test_escaped_markup_does_not_come_back
+    self.assertNotIn("<", cleaned, raw)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: '<' unexpectedly found in '<img src=x onerror=alert(1)> Fed holds rates' : &lt;img src=x onerror=alert(1)&gt; Fed holds rates
+
+======================================================================
+FAIL: test_escaped_script_in_feed_title_still_flagged (tests.test_followup_inputs.CleanTextTests.test_escaped_script_in_feed_title_still_flagged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 126, in test_escaped_script_in_feed_title_still_flagged
+    self.assertEqual(counts["suspicious"], 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_every_connection_enables_recursive_triggers (tests.test_followup_inputs.LedgerReplaceTests.test_every_connection_enables_recursive_triggers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 306, in test_every_connection_enables_recursive_triggers
+    self.assertEqual(connection.execute("PRAGMA recursive_triggers").fetchone()[0], 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_existing_version_1_database_is_migrated_and_keeps_loading (tests.test_followup_inputs.LedgerReplaceTests.test_existing_version_1_database_is_migrated_and_keeps_loading)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 278, in test_existing_version_1_database_is_migrated_and_keeps_loading
+    with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_insert_or_replace_cannot_rewrite_a_row (tests.test_followup_inputs.LedgerReplaceTests.test_insert_or_replace_cannot_rewrite_a_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 247, in test_insert_or_replace_cannot_rewrite_a_row
+    with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only", msg=sql):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised : INSERT OR REPLACE INTO ledger (sequence, record_id, kind, occurred_at, payload) VALUES (?, ?, 'equity', ?, '{"pnl":"+500"}')
+
+======================================================================
+FAIL: test_replace_blocked_even_on_a_connection_without_recursive_triggers (tests.test_followup_inputs.LedgerReplaceTests.test_replace_blocked_even_on_a_connection_without_recursive_triggers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 296, in test_replace_blocked_even_on_a_connection_without_recursive_triggers
+    with self.assertRaisesRegex(sqlite3.IntegrityError, "append-only"):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: IntegrityError not raised
+
+======================================================================
+FAIL: test_empty_userinfo_rejected (tests.test_followup_inputs.ModelEndpointEdgeTests.test_empty_userinfo_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 142, in test_empty_userinfo_rejected
+    with self.assertRaises(InferenceError, msg=url):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InferenceError not raised : http://@127.0.0.1
+
+======================================================================
+FAIL: test_negative_or_non_integer_counts_rejected (tests.test_followup_inputs.TokenUsageTests.test_negative_or_non_integer_counts_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 184, in test_negative_or_non_integer_counts_rejected
+    with self.assertRaises(InferenceError, msg=counts):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: InferenceError not raised : {'eval_count': -1000000000}
+
+======================================================================
+FAIL: test_service_never_records_negative_usage (tests.test_followup_inputs.TokenUsageTests.test_service_never_records_negative_usage)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 212, in test_service_never_records_negative_usage
+    self.assertGreaterEqual(svc.stats()["tokens_last_hour"], 0)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: -1000000000 not greater than or equal to 0
+
+======================================================================
+FAIL: test_doctype_after_first_4kib_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_doctype_after_first_4kib_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 64, in test_doctype_after_first_4kib_rejected
+    with self.assertRaises(ResearchError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised
+
+======================================================================
+FAIL: test_non_utf8_encoding_declaration_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_non_utf8_encoding_declaration_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 70, in test_non_utf8_encoding_declaration_rejected
+    with self.assertRaises(ResearchError, msg=name):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised : ISO-8859-1
+
+======================================================================
+FAIL: test_utf16_doctype_and_entity_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_utf16_doctype_and_entity_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_followup_inputs.py", line 59, in test_utf16_doctype_and_entity_rejected
+    with self.assertRaises(ResearchError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+AssertionError: ResearchError not raised
+
+======================================================================
+FAIL: test_every_workflow_uses_the_python_version_the_image_ships (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_uses_the_python_version_the_image_ships)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_repo_hygiene.py", line 320, in test_every_workflow_uses_the_python_version_the_image_ships
+    self.assertEqual(version, image, f"{workflow.name} tests Python {version}, image ships {image}")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '3.13' != '3.15'
+- 3.13
+?    ^
++ 3.15
+?    ^
+ : screenshots.yml tests Python 3.13, image ships 3.15
+
+======================================================================
+FAIL: test_screenshots_job_with_write_token_runs_no_third_party_code (tests.test_repo_hygiene.StructuralGuardTests.test_screenshots_job_with_write_token_runs_no_third_party_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/152203149174/scratchpad/old/tests/test_repo_hygiene.py", line 327, in test_screenshots_job_with_write_token_runs_no_third_party_code
+    self.assertGreaterEqual(len(jobs), 2)
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 1 not greater than or equal to 2
+
+----------------------------------------------------------------------
+Ran 44 tests in 2.092s
+
+FAILED (failures=17, errors=3)

@@ -1,0 +1,70 @@
+Python 3.14.10
+$ python3 -m unittest tests.test_followup_inputs tests.test_repo_hygiene -v   (after fixes)
+test_nat64_and_multicast_rejected (tests.test_followup_inputs.AddressCheckTests.test_nat64_and_multicast_rejected) ... ok
+test_one_bad_address_among_good_ones_rejects_the_host (tests.test_followup_inputs.AddressCheckTests.test_one_bad_address_among_good_ones_rejects_the_host) ... ok
+test_public_addresses_including_nat64_of_public_ipv4_allowed (tests.test_followup_inputs.AddressCheckTests.test_public_addresses_including_nat64_of_public_ipv4_allowed) ... ok
+test_entities_and_tags_still_cleaned (tests.test_followup_inputs.CleanTextTests.test_entities_and_tags_still_cleaned) ... ok
+test_escaped_markup_does_not_come_back (tests.test_followup_inputs.CleanTextTests.test_escaped_markup_does_not_come_back) ... ok
+test_escaped_script_in_feed_title_still_flagged (tests.test_followup_inputs.CleanTextTests.test_escaped_script_in_feed_title_still_flagged) ... ok
+test_every_connection_enables_recursive_triggers (tests.test_followup_inputs.LedgerReplaceTests.test_every_connection_enables_recursive_triggers) ... ok
+test_existing_version_1_database_is_migrated_and_keeps_loading (tests.test_followup_inputs.LedgerReplaceTests.test_existing_version_1_database_is_migrated_and_keeps_loading) ... ok
+test_insert_or_replace_cannot_rewrite_a_row (tests.test_followup_inputs.LedgerReplaceTests.test_insert_or_replace_cannot_rewrite_a_row) ... ok
+test_replace_blocked_even_on_a_connection_without_recursive_triggers (tests.test_followup_inputs.LedgerReplaceTests.test_replace_blocked_even_on_a_connection_without_recursive_triggers) ... ok
+test_app_startup_disables_model_on_bad_port (tests.test_followup_inputs.ModelEndpointEdgeTests.test_app_startup_disables_model_on_bad_port) ... ok
+test_bad_ports_and_malformed_urls_are_inference_errors (tests.test_followup_inputs.ModelEndpointEdgeTests.test_bad_ports_and_malformed_urls_are_inference_errors) ... ok
+test_empty_userinfo_rejected (tests.test_followup_inputs.ModelEndpointEdgeTests.test_empty_userinfo_rejected) ... ok
+test_valid_endpoint_still_accepted (tests.test_followup_inputs.ModelEndpointEdgeTests.test_valid_endpoint_still_accepted) ... ok
+test_huge_counts_are_clamped (tests.test_followup_inputs.TokenUsageTests.test_huge_counts_are_clamped) ... ok
+test_negative_or_non_integer_counts_rejected (tests.test_followup_inputs.TokenUsageTests.test_negative_or_non_integer_counts_rejected) ... ok
+test_normal_counts_unchanged (tests.test_followup_inputs.TokenUsageTests.test_normal_counts_unchanged) ... ok
+test_service_never_records_negative_usage (tests.test_followup_inputs.TokenUsageTests.test_service_never_records_negative_usage) ... ok
+test_doctype_after_first_4kib_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_doctype_after_first_4kib_rejected) ... ok
+test_invalid_utf8_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_invalid_utf8_rejected) ... ok
+test_non_utf8_encoding_declaration_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_non_utf8_encoding_declaration_rejected) ... ok
+test_utf16_doctype_and_entity_rejected (tests.test_followup_inputs.XmlDeclarationGuardTests.test_utf16_doctype_and_entity_rejected) ... ok
+test_utf8_feeds_still_parse (tests.test_followup_inputs.XmlDeclarationGuardTests.test_utf8_feeds_still_parse) ... ok
+test_guard_fails_on_empty_or_garbage_output (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_on_empty_or_garbage_output) ... ok
+test_guard_fails_when_bandit_reports_errors (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_fails_when_bandit_reports_errors) ... ok
+test_guard_passes_a_clean_scan (tests.test_repo_hygiene.BanditGuardExecutionTests.test_guard_passes_a_clean_scan) ... ok
+test_ci_actions_pinned_by_commit (tests.test_repo_hygiene.HygieneTests.test_ci_actions_pinned_by_commit) ... ok
+test_ci_tests_the_python_version_the_image_ships (tests.test_repo_hygiene.HygieneTests.test_ci_tests_the_python_version_the_image_ships) ... ok
+test_compose_stays_loopback_and_unprivileged (tests.test_repo_hygiene.HygieneTests.test_compose_stays_loopback_and_unprivileged) ... ok
+test_image_contains_every_local_module_the_app_imports (tests.test_repo_hygiene.HygieneTests.test_image_contains_every_local_module_the_app_imports) ... ok
+test_no_invisible_or_bidi_characters_in_source (tests.test_repo_hygiene.HygieneTests.test_no_invisible_or_bidi_characters_in_source) ... ok
+test_no_secrets_in_tracked_files (tests.test_repo_hygiene.HygieneTests.test_no_secrets_in_tracked_files) ... ok
+test_runtime_code_has_no_authenticated_or_order_paths (tests.test_repo_hygiene.HygieneTests.test_runtime_code_has_no_authenticated_or_order_paths) ... ok
+test_sbom_covers_every_runtime_file (tests.test_repo_hygiene.HygieneTests.test_sbom_covers_every_runtime_file) ... ok
+test_compose_checker_catches_host_escapes (tests.test_repo_hygiene.StructuralGuardTests.test_compose_checker_catches_host_escapes) ... ok
+test_every_workflow_pins_actions_by_commit (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_pins_actions_by_commit) ... ok
+test_every_workflow_uses_the_python_version_the_image_ships (tests.test_repo_hygiene.StructuralGuardTests.test_every_workflow_uses_the_python_version_the_image_ships) ... ok
+test_forbidden_api_checker_catches_evasions (tests.test_repo_hygiene.StructuralGuardTests.test_forbidden_api_checker_catches_evasions) ... ok
+test_non_stdlib_import_checker (tests.test_repo_hygiene.StructuralGuardTests.test_non_stdlib_import_checker) ... ok
+test_runtime_code_imports_only_stdlib_and_local_modules (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_code_imports_only_stdlib_and_local_modules) ... ok
+test_runtime_code_uses_no_dynamic_code_or_process_apis (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_code_uses_no_dynamic_code_or_process_apis) ... ok
+test_runtime_scan_covers_everything_the_image_ships (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_scan_covers_everything_the_image_ships) ... ok
+test_runtime_scan_includes_subpackages_but_not_tests_or_tools (tests.test_repo_hygiene.StructuralGuardTests.test_runtime_scan_includes_subpackages_but_not_tests_or_tools) ... ok
+test_screenshots_job_with_write_token_runs_no_third_party_code (tests.test_repo_hygiene.StructuralGuardTests.test_screenshots_job_with_write_token_runs_no_third_party_code) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 1.786s
+
+OK
+
+=== Full suite after fixes ===
+$ python3 -m unittest discover -s tests
+...............127.0.0.1 - - [01/Jan/2027 11:29:27] "GET /api/state HTTP/1.1" 200 -
+.127.0.0.1 - - [01/Jan/2027 11:29:28] "GET /api/state HTTP/1.1" 200 -
+.127.0.0.1 - - [01/Jan/2027 11:29:28] "GET /api/state HTTP/1.1" 503 -
+/usr/lib/python3.14/tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 503: 'Service Unavailable'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+127.0.0.1 - - [01/Jan/2027 11:29:28] "GET /api/competition HTTP/1.1" 503 -
+127.0.0.1 - - [01/Jan/2027 11:29:28] "GET /api/progress HTTP/1.1" 503 -
+..........................................................................................................................................................................................................127.0.0.1 - - [01/Jan/2027 11:29:38] "GET / HTTP/1.1" 200 -
+ERROR:root:storage unavailable; simulation paused until it recovers: unable to open database file
+127.0.0.1 - - [01/Jan/2027 11:29:38] "GET /api/state HTTP/1.1" 503 -
+........127.0.0.1 - - [01/Jan/2027 11:29:41] "POST /api/halt HTTP/1.1" 413 -
+........................................................................................
+----------------------------------------------------------------------
+Ran 315 tests in 19.346s
+
+OK
