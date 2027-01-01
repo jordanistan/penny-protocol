@@ -22,6 +22,14 @@ Earlier single samples: 28.65 MiB / 0.09% (message bus), 32.62 MiB / 0.06% (rese
 - Office frame cost, measured 2026-12-13 in headless Chromium with software rendering (`--disable-gpu`, so an upper bound) over 300 frames: 1.0–1.2 ms at 2× with no speech bubbles, and 1.3–1.6 ms with all 8 bubbles open. At 4× (HiDPI): 3.1 ms and 3.4–4.3 ms, mostly the final upscale, which a GPU-composited browser does almost for free. Before line caching, 8 bubbles cost 4.4 ms (2×) and 7.7 ms (4×).
 
 ## Not measured yet
+- Hi-bit office (decision 0007, 2027-01-01): measured in headless Chromium (`--disable-gpu`, 1280×1100, DPR 1) with Chrome's `TaskDuration` over 10 s of natural running, on the same machine:
+
+  | Build | Busy, idle | Busy, everyone walking | Script time, walking | JS heap |
+  |---|---|---|---|---|
+  | Old NES renderer | 16.9% | 24.4% | 6.0% | 2.3 MB |
+  | Hi-bit renderer | 18.1% | 25.4% | 12.0% | 2.5–3.2 MB |
+
+  Most of the busy time is headless software compositing of the whole page, and it is common to both builds. Synthetic `frame()` timing (`tools/office-shot.mjs`, all 9 bubbles open) rose from 0.9 ms to 3–5 ms median, but it is dominated by forced rasterization and is noisy, so the `TaskDuration` numbers above are the ones to compare.
 - Browser CPU while viewing the office (needs a real, non-headless session).
 - Long-run growth: the ledger grows by about 4 records per cycle (~11.5k/day) and has no rotation yet. A restart reads only the newest 2,000 rows.
 - Model inference: one observed review took 37 s on the owner's 3.6B F16 model on this machine. Ollama's own CPU/RAM is outside the container and was not sampled.

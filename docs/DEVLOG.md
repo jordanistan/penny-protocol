@@ -390,3 +390,18 @@
 - **Migration:** ledger schema v1 → v2 adds a trigger that blocks `INSERT OR REPLACE`. Tested on a copy of the owner's 10,321-row ledger: row hash identical before/after, save and reload work, UPDATE and REPLACE rejected. **Rollback to an older build needs a step** (see `RELEASE_READINESS.md`, Rollback): the old code refuses schema 2.
 - **Tests:** 356 OK on host Python 3.14.10 (plus the disk-error test: 357). In the 3.15 image 342 OK, 12 skipped (no `node`), 2 errors (no `git`). E2E against the rebuilt container 34/34. My first E2E payload bound (40 KB) was wrong: the 720-point equity curve legitimately reaches ~46 KB; bound corrected to 80 KB.
 - **Not done:** SEC-10 items 2, 4 and 7 (URL/host allowlist scan, request-method scan, Bearer/JWT ban) and string-splitting evasions of the hygiene test; the compose port check pins `127.0.0.1:8080:8080`, so a user following the remap instructions will see that hygiene test fail locally; Playwright on Python 3.15 in `screenshots.yml` is unproven until its first run; sandboxes are not re-valued during a halt; the drawdown-latch event says "exits continue" even during a stop.
+
+## 2027-01-01 — Hi-bit office redesign (Claude Code, branch `claude/modern-office`)
+
+- **Owner request:** replace the "too old school NES" look with a more modern video-game look for the office and the agents, without using much CPU or RAM. The owner chose hi-bit pixel art (decision 0007).
+- **Change:** only the renderer block of `web/index.html` changed, plus the canvas size and CSS:
+  - a 960×540 buffer over the unchanged 480×270 layout;
+  - new palette and shading, textured floors, windows, cached furniture shadows and lighting;
+  - new 32×44 employee sprites with faces, blinking, role accessories, a 6-frame walk and breathing;
+  - rounded plates, bubbles and stop banner.
+
+  Routing, hit testing and the `<office-paths>` and `<ui-logic>` blocks are untouched.
+- **Failures found while building:** the first build's window panes overlapped the room names ("RESEARCH LAB"); they are now narrower and set further right. Synthetic frame timing rose from 0.9 ms to 3.2 ms. Measuring per-part cost showed the rasterization happens at the blit, so animated props are now composed into a base image at most 8 times a second.
+- **Measured:** see `docs/PERFORMANCE.md`: renderer busy time +1.2 points idle and +1.0 walking; JS heap 2.5–3.2 MB, up from 2.3 MB. Screenshots: `docs/screenshots/redesign/before-nes.png` and `after-hibit.png`. No console errors in headless Chromium.
+- **Tests:** `tests/test_hibit_renderer.py` adds 6 tests. 4 of them (3 failures and 1 error) failed against the old page; the other 2 already held there. **363 tests OK** on host Python 3.14.10.
+- **Not done:** no check yet in a visible, GPU-composited browser or on a HiDPI screen. The screen-reader text is unchanged apart from the canvas label.
