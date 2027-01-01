@@ -44,7 +44,7 @@ def quote(raw, now=None):
     for name in ('bid_size','ask_size','base_increment','quote_increment','min_notional'):
         if name in raw:
             value=D(str(raw[name]))
-            if not value.is_finite() or not 0<value<=PRICE_CEILING: raise ValueError(f'invalid {name}')
+            if not value.is_finite() or not PRICE_FLOOR<=value<=PRICE_CEILING: raise ValueError(f'invalid {name}')
             result[name]=str(value)
     if 'trading_enabled' in raw:
         if not isinstance(raw['trading_enabled'],bool): raise ValueError('trading_enabled must be boolean')

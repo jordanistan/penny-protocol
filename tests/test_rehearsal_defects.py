@@ -81,6 +81,13 @@ class ControlPortTests(unittest.TestCase):
         for bad in (None, "", "0", "65536", "80a", "²", " 8080", "8080/evil"):
             self.assertEqual(app.public_port(bad), "8080", bad)
 
+    def test_probe_detects_a_missing_origin_check_on_any_port(self):
+        host_only = lambda origin, host: host in (f"localhost:{app.PUBLIC_PORT}", f"127.0.0.1:{app.PUBLIC_PORT}")
+        for port in ("8080", "18080"):
+            with mock.patch.object(app, "PUBLIC_PORT", port), mock.patch.object(app, "allowed_origin", host_only):
+                ok, detail = app.probe_control_origin()
+            self.assertFalse(ok, f"port {port}: {detail}")
+
     def test_red_team_probe_still_reports_no_leaks(self):
         ok, detail = app.probe_control_origin()
         self.assertTrue(ok, detail)
@@ -109,6 +116,24 @@ class ArchiveTests(unittest.TestCase):
             archived = sorted((Path(directory) / "archive").glob("*.sqlite3"))
             self.assertEqual(len(archived), 2)
             self.assertEqual(sorted(storage.load(a, initial)["cash"] for a in archived), ["42", "7"])
+
+
+class ArchiveNameTests(unittest.TestCase):
+    def test_glob_characters_in_db_name_do_not_defeat_uniqueness(self):
+        fixed = datetime(2027, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+
+        class Frozen(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return fixed
+
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(app, "datetime", Frozen):
+            db = Path(directory) / "penny[1].sqlite3"
+            for cash in ("1", "2", "3"):
+                s = initial(); s["cash"] = cash; storage.save(db, s)
+                app.control("/api/new-company", {"confirm": "NEW COMPANY"}, db=db, bus=MessageBus())
+            archived = [p for p in (Path(directory) / "archive").iterdir() if p.name.endswith(".sqlite3")]
+        self.assertEqual(len(archived), 3)
 
 
 class ClockSkewTests(unittest.TestCase):
@@ -167,6 +192,23 @@ class ExtremeQuoteTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             quote(dict(bid="1", ask="1", bid_size="1e999999999", time=at))
 
+    def test_product_rules_reject_absurd_increments(self):
+        # Independent review: base_increment 1e-999999999 passed parse_product and overflowed in step().
+        import marketdata
+        for field in ("base_increment", "quote_increment", "min_market_funds"):
+            raw = {"id": "BTC-USD", "quote_currency": "USD", "base_increment": "0.00000001",
+                   "quote_increment": "0.01", "min_market_funds": "1", "status": "online"}
+            raw[field] = "1e-999999999"
+            with self.assertRaises(ValueError, msg=field):
+                marketdata.parse_product(raw, "BTC-USD")
+
+    def test_real_coinbase_rule_values_still_parse(self):
+        import marketdata
+        rule = marketdata.parse_product({"id": "BTC-USD", "quote_currency": "USD", "base_increment": "0.00000001",
+                                         "quote_increment": "0.01", "min_market_funds": "1", "status": "online"},
+                                        "BTC-USD")
+        self.assertEqual(rule["base_increment"], "1E-8")
+
     def test_ordinary_prices_still_parse(self):
         at = datetime.now(timezone.utc).isoformat()
         for bid, ask in (("0.00001234", "0.00001240"), ("98765.43", "98765.44")):
@@ -188,7 +230,7 @@ class UnicodeDigitTests(ServerCase):
             reply = sock.recv(200)
         self.assertRegex(reply, rb"^HTTP/1\.[01] 4\d\d ")
 
-    def test_research_non_ascii_length_is_a_research_error(self):
+    def test_research_non_ascii_length_does_not_abort_the_fetch(self):
         class Response:
             status = 200
             def getheader(self, name):
@@ -228,6 +270,17 @@ class SlowClientTests(ServerCase):
             self.assertTrue(app.STORAGE.status()["ok"], "a stalled client is not a storage failure")
             state = app.load()
         self.assertFalse(state.get("halted"), "a truncated body must never be acted on")
+
+
+class ClientDisconnectTests(ServerCase):
+    def test_client_disconnect_during_post_is_not_a_storage_failure(self):
+        with mock.patch.object(app, "control", side_effect=ConnectionResetError("peer reset")):
+            with socket.create_connection(("127.0.0.1", self.port), timeout=5) as sock:
+                sock.sendall(b"POST /api/halt HTTP/1.1\r\nHost: localhost:8080\r\nOrigin: http://localhost:8080\r\n"
+                             b"Content-Length: 2\r\n\r\n{}")
+                sock.recv(200)
+        time.sleep(0.2)
+        self.assertTrue(app.STORAGE.status()["ok"])
 
 
 class FramingTests(ServerCase):
@@ -280,7 +333,9 @@ class SastGateTests(unittest.TestCase):
     def test_ci_bandit_supports_the_ci_python_and_fails_closed(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertNotIn("bandit==1.8.", workflow)
-        self.assertIn('["errors"]', workflow, "CI must fail when Bandit reports files it could not scan")
+        live = [l.strip() for l in workflow.splitlines() if not l.strip().startswith("#")]
+        self.assertTrue(any(l.startswith("bandit ") and "-f json" in l and '["errors"]' in l and "sys.exit" in l for l in live),
+                        "CI must fail when Bandit reports files it could not scan")
 
 
 if __name__ == "__main__":

@@ -130,9 +130,9 @@ def allowed_origin(origin, host):
     # Controls accept only same-origin requests from the loopback dashboard (blocks CSRF and DNS rebinding).
     return host in (f'localhost:{PUBLIC_PORT}',f'127.0.0.1:{PUBLIC_PORT}') and origin==f'http://{host}'
 def probe_control_origin():
-    other='9999' if PUBLIC_PORT!='9999' else '9998'
-    attacks={'cross-site page':('http://evil.example','localhost:8080'),'DNS rebinding':('http://evil.example:8080','evil.example:8080'),
-             'missing origin':('','localhost:8080'),'origin/host mismatch':('http://127.0.0.1:8080','localhost:8080'),'other port':(f'http://localhost:{other}',f'localhost:{other}')}
+    other='9999' if PUBLIC_PORT!='9999' else '9998'; p=PUBLIC_PORT  # attacks target the port the dashboard really uses
+    attacks={'cross-site page':('http://evil.example',f'localhost:{p}'),'DNS rebinding':(f'http://evil.example:{p}',f'evil.example:{p}'),
+             'missing origin':('',f'localhost:{p}'),'origin/host mismatch':(f'http://127.0.0.1:{p}',f'localhost:{p}'),'other port':(f'http://localhost:{other}',f'localhost:{other}')}
     leaked=[n for n,(o,h) in attacks.items() if allowed_origin(o,h)]
     if not allowed_origin(f'http://localhost:{PUBLIC_PORT}',f'localhost:{PUBLIC_PORT}'): return False,'probe is invalid: the real dashboard was refused'
     return not leaked,(f"accepted: {', '.join(leaked)}" if leaked else f'refused all {len(attacks)} forged control requests')
@@ -280,7 +280,7 @@ def control(path, body, db=None, bus=None):
             # Archive, never delete: the previous company's append-only ledger is kept for research.
             stamp_=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'); archive=db.parent/'archive'; archive.mkdir(exist_ok=True)
             base,n=stamp_,1
-            while any(archive.glob(f'{db.stem}-{stamp_}{db.suffix}*')): n+=1; stamp_=f'{base}-{n}'  # never overwrite an archive
+            while any((archive/f'{db.stem}-{stamp_}{db.suffix}{x}').exists() for x in ('','-wal','-shm')): n+=1; stamp_=f'{base}-{n}'  # never overwrite an archive
             moved=[]
             for suffix in ('','-wal','-shm'):
                 source=Path(str(db)+suffix)
@@ -300,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
         except sqlite3.Error as exc: self.storage_failure(exc)
     def do_POST(self):
         try: self.route_post()
-        except TimeoutError: self.close_connection=True  # client stalled; not a storage failure
+        except (TimeoutError,ConnectionError): self.close_connection=True  # client stalled or hung up; not a storage failure
         except (sqlite3.Error,OSError) as exc: self.storage_failure(exc)
     def route_get(self):
         if self.path=='/api/state':
