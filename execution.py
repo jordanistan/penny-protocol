@@ -79,12 +79,27 @@ def buy_fill(market, budget, config=DEFAULT_CONFIG):
     }
 
 
+def sell_price(market, values, config=DEFAULT_CONFIG):
+    return rounded_price(D(market["bid"]) * (1 - config.slippage_rate), values["quote_increment"], "SELL")
+
+
+def below_sell_minimum(market, quantity, config=DEFAULT_CONFIG):
+    """True when the whole quantity could never meet the product minimum, whatever the depth.
+
+    Uses sell_fill's own price and rounding. False when product rules are missing or trading
+    is disabled: that is temporary, not proof the position is unsellable."""
+    available, values = rules_available(market)
+    if not available:
+        return False
+    gross = round_down(D(quantity), values["base_increment"]) * sell_price(market, values, config)
+    return gross < values["min_notional"]
+
+
 def sell_fill(market, requested_quantity, config=DEFAULT_CONFIG):
     available, values = rules_available(market)
     if not available:
         return {"filled": False, "reason": values}
-    bid = D(market["bid"])
-    execution_price = rounded_price(bid * (1 - config.slippage_rate), values["quote_increment"], "SELL")
+    execution_price = sell_price(market, values, config)
     requested = round_down(D(requested_quantity), values["base_increment"])
     quantity = round_down(min(requested, values["bid_size"]), values["base_increment"])
     gross = quantity * execution_price

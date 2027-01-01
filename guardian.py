@@ -42,8 +42,13 @@ def quote_problem(quote):
 
 
 def entry_check(equity, cash, peak, day_start, positions, entries_today, quote, complete_feed, paused,
-                limits=DEFAULT_LIMITS, budget=None):
-    """Return (approved_budget, None) or (None, reason). Order of checks is fixed."""
+                limits=DEFAULT_LIMITS, budget=None, risk_review=None):
+    """Return (approved_budget, None) or (None, reason). Order of checks is fixed.
+
+    `risk_review` is the latched drawdown-halt note: it pauses entries too, but the ledger must
+    not blame the operator for it."""
+    if risk_review:
+        return None, f"drawdown halt: owner review pending ({risk_review})"
     if paused:
         return None, "operator paused entries"
     if not complete_feed:
