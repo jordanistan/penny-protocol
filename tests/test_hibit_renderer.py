@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-SCRIPT = re.search(r"<script>(.*)</script>", HTML, re.S).group(1)
+SCRIPT = HTML[HTML.index("<script>") + len("<script>"):HTML.rindex("</script>")]  # our own page, not filtering
 NODE = shutil.which("node")
 
 
