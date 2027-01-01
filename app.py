@@ -97,7 +97,7 @@ def run_sandboxes(s, quotes, now, bus=None):
     # Isolated strategy portfolios on the same fresh observations; never touches the main wallet.
     try:
         comp=s.setdefault('competition',comp_mod.new_competition(now.isoformat()))
-        comp_mod.step_competition(comp,comp_mod.fresh_quotes(quotes,now,CONFIG),now.isoformat(),CONFIG,paused=s['paused'])
+        comp_mod.step_competition(comp,comp_mod.fresh_quotes(quotes,now,CONFIG),now.isoformat(),CONFIG,paused=s['paused'],risk_review=s.get('risk_review'))
         if comp['ticks']%REPORT_EVERY==0:
             top=comp_mod.leaderboard(comp)[0]
             (bus or BUS).post(Message('Architect','REPORT',now.isoformat(),

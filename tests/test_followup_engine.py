@@ -8,7 +8,7 @@ import re
 import sys
 import tempfile
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal as D
 from pathlib import Path
 
@@ -182,3 +182,24 @@ class DailyNoteDocumentationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SandboxReviewReasonTests(unittest.TestCase):
+    """QA-14 follow-up: sandboxes paused by the main wallet's drawdown latch recorded 'operator paused entries'."""
+
+    def test_sandbox_rejections_name_the_drawdown_review(self):
+        import competition
+        from guardian import DEFAULT_LIMITS
+        from execution import DEFAULT_CONFIG
+        now = datetime(2027, 1, 1, 6, 0, 30, tzinfo=timezone.utc)
+        comp = competition.new_competition(now.isoformat())
+        rising = lambda i: {c: dict(bid=str(100 + i), ask=str(D(100 + i) * D("1.0001")), bid_size="100", ask_size="100",
+                                    base_increment="0.00000001", quote_increment="0.01", min_notional="1",
+                                    trading_enabled=True, time=now.isoformat()) for c in COINS}
+        for i in range(40):  # synthetic rising prices so momentum sandboxes want to buy
+            competition.step_competition(comp, rising(i), now.isoformat(), DEFAULT_CONFIG, DEFAULT_LIMITS, paused=True,
+                                         risk_review="drawdown 10.5% from peak $100.00")
+        reasons = {r for sb in comp["sandboxes"].values() for r in sb.get("rejections", {})}
+        self.assertTrue(reasons, "synthetic rising data should produce sandbox entry attempts")
+        self.assertNotIn("operator paused entries", reasons)
+        self.assertTrue(any(r.startswith("drawdown halt: owner review pending") for r in reasons), reasons)

@@ -165,7 +165,7 @@ def _equity(sb, quotes, config):
     return value
 
 
-def _step_sandbox(strategy, sb, comp, quotes, now_iso, config, limits, paused):
+def _step_sandbox(strategy, sb, comp, quotes, now_iso, config, limits, paused, risk_review=None):
     complete = len(quotes) == len(COINS)
     memory = sb["memory"]
     memory["observations"] = memory.get("observations", 0) + 1
@@ -204,7 +204,7 @@ def _step_sandbox(strategy, sb, comp, quotes, now_iso, config, limits, paused):
             continue
         budget, reason = entry_check(equity, D(sb["cash"]), D(sb["peak"]), D(sb["day_start"]),
                                      len(sb["positions"]), sb["entries_today"], quotes[coin], complete, paused,
-                                     limits, strategy.budget(equity, D(sb["cash"]), memory))
+                                     limits, strategy.budget(equity, D(sb["cash"]), memory), risk_review=risk_review)
         fill = None if reason else buy_fill(quotes[coin], budget, config)
         if fill is not None and not fill["filled"]:
             reason = fill["reason"]
@@ -227,7 +227,7 @@ def _step_sandbox(strategy, sb, comp, quotes, now_iso, config, limits, paused):
 
 
 def step_competition(comp, quotes, now_iso, config=DEFAULT_CONFIG, limits=DEFAULT_LIMITS, paused=False,
-                     strategies=STRATEGIES):
+                     strategies=STRATEGIES, risk_review=None):
     """Advance every sandbox by one observation. `quotes` must already be fresh and validated."""
     comp["ticks"] += 1
     for coin, q in quotes.items():
@@ -236,7 +236,7 @@ def step_competition(comp, quotes, now_iso, config=DEFAULT_CONFIG, limits=DEFAUL
         del h[:-HISTORY]
     for strategy in strategies:
         sb = comp["sandboxes"].setdefault(strategy.name, new_sandbox(now_iso))
-        _step_sandbox(strategy, sb, comp, quotes, now_iso, config, limits, paused)
+        _step_sandbox(strategy, sb, comp, quotes, now_iso, config, limits, paused, risk_review)
 
 
 def leaderboard(comp, strategies=STRATEGIES):
