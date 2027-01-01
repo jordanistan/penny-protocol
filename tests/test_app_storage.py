@@ -10,7 +10,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 _TMP = tempfile.TemporaryDirectory()
@@ -78,7 +78,9 @@ class HandlerTests(unittest.TestCase):
 
     def get(self, path):
         try:
-            with urlopen(self.base + path, timeout=5) as response:  # nosec B310 - loopback test server
+            # SEC-3: GETs must name the dashboard host, as the browser does; the test server's random port is not it.
+            request = Request(self.base + path, headers={"Host": f"localhost:{app.PUBLIC_PORT}"})
+            with urlopen(request, timeout=5) as response:  # nosec B310 - loopback test server
                 return response.status, json.loads(response.read())
         except HTTPError as error:
             return error.code, json.loads(error.read())

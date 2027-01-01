@@ -287,10 +287,16 @@ class FramingTests(ServerCase):
     """SEC-2: the dashboard could be framed by another site (clickjacking the controls)."""
 
     def test_responses_forbid_framing(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(app, "DB", Path(directory) / "frame.sqlite3"):
+            self.check_framing_headers()
+
+    def check_framing_headers(self):
         for path in ("/", "/api/state"):
             conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
-            conn.request("GET", path)
+            # SEC-3: send the dashboard Host, so this checks the real page rather than the 403 refusal.
+            conn.request("GET", path, headers={"Host": f"localhost:{app.PUBLIC_PORT}"})
             response = conn.getresponse(); response.read(); conn.close()
+            self.assertEqual(response.status, 200, path)
             self.assertEqual(response.getheader("X-Frame-Options"), "DENY", path)
             self.assertIn("frame-ancestors 'none'", response.getheader("Content-Security-Policy") or "", path)
 
