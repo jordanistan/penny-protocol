@@ -253,7 +253,7 @@ Headlines are computed by code (`news.py`), never written by a model. Missing da
 
 ## Daily reports (Obsidian)
 
-Penny writes one Markdown note per day, `data/reports/YYYY-MM-DD.md`, right after the daily staff meeting. The meeting and report happen at the first cycle of each UTC day: 6 PM US Central, 7 PM in summer. A note is also written at start-up.
+Penny writes one Markdown note per day, `data/reports/YYYY-MM-DD.md`, right after the daily staff meeting. The meeting and report happen at the first cycle of each UTC day: 6 PM US Central, 7 PM in summer. If the app was not running then, they happen at the first cycle after start-up that day. A restart later the same day writes no new note, because the day's meeting is remembered; use `POST /api/daily-report` to rewrite it.
 
 Each note covers:
 - the main company and the last 24 hours of decisions and paper fills;

@@ -111,7 +111,8 @@ def cycle(s, quotes, now, bus=None):
     # One engine cycle. Emergency stop skips every simulated order path, main and sandbox.
     bus=bus or BUS
     if s.get('halted'):
-        s['status']='EMERGENCY STOP — no simulated orders'; return []
+        from engine import mark  # valuation only: quotes, equity and curve stay live, no order of any kind
+        mark(s,quotes,now,CONFIG); return []
     step(s,quotes,now,CONFIG); run_sandboxes(s,quotes,now,bus)
     records=list(s['_journal'])
     sandboxes=(s.get('competition') or {}).get('sandboxes',{})
