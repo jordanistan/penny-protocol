@@ -44,6 +44,30 @@ class HiBitRendererTests(unittest.TestCase):
             self.assertNotRegex(HTML, pattern)
 
     @unittest.skipUnless(NODE, "node is not installed")
+    def test_office_keeps_the_old_on_screen_size_at_every_pixel_ratio(self):
+        # Same size as the NES renderer: whole 480-device-pixel steps, so every logical pixel is a whole number of
+        # device pixels (review finding A: 960-px steps made the office a third smaller at 150% and 250% scaling).
+        fit = re.search(r"function fit\(\)\{.*?schedule\(\)\}", SCRIPT, re.S).group(0)
+        probe = "const BW=960,BH=540;let scale=1,lastFrame=0;const schedule=()=>{};" + fit + r"""
+const cases = [[1,1132],[1.25,1132],[1.5,1132],[2,1132],[2.5,1132],[3,1132],[1,700],[1,300],[2,300]], out = [];
+for (const [dpr, width] of cases) {
+  globalThis.window = {devicePixelRatio: dpr};
+  globalThis.canvas = {parentElement: {clientWidth: width + 8}, style: {}};
+  globalThis.view = {};
+  fit();
+  out.push({dpr, width, px: canvas.width, h: canvas.height, css: parseFloat(canvas.style.width), scale});
+}
+console.log(JSON.stringify(out));
+"""
+        rows = json.loads(subprocess.run([NODE, "-e", probe], capture_output=True, text=True, check=True, timeout=30).stdout)
+        for r in rows:
+            old = max(1, int(max(240, r["width"]) * r["dpr"] // 480))  # the NES renderer's device-pixel scale
+            with self.subTest(dpr=r["dpr"], width=r["width"]):
+                self.assertEqual((r["px"], r["h"]), (480 * old, 270 * old))
+                self.assertAlmostEqual(r["css"], 480 * old / r["dpr"])
+                self.assertLessEqual(r["css"], max(480, r["width"]) + 1e-9)
+
+    @unittest.skipUnless(NODE, "node is not installed")
     def test_colour_helpers_are_pure_and_bounded(self):
         block = re.search(r"const shades=new Map\(\);.*?\n(?=function px\()", SCRIPT, re.S).group(0)
         probe = block + r"""

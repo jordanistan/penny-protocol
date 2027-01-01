@@ -13,5 +13,5 @@ Status: accepted (2027-01-01). It supersedes the NES-palette art direction in `G
 
 **Consequences:**
 - The buffer has 4× the pixels, so each blit costs more.
-- Measured in headless Chromium with software rendering (`docs/PERFORMANCE.md`), total renderer-process busy time rose by about 1 percentage point, both idle and walking. JS heap went from about 2.3 MB to 2.5–3.2 MB.
+- Measured in headless Chromium with software rendering (`docs/PERFORMANCE.md`), total renderer-process busy time rose by about 1 percentage point, both idle and walking. JS heap went from about 2.3 MB to 2.5–3.2 MB, and canvas memory rose by about 5–6 MB (larger buffer, scenery and base images).
 - Going back to the old look means reverting `web/index.html`; no data is involved.

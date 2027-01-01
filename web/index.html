@@ -430,7 +430,7 @@ function drawAgent(a,t){const moving=(a.path&&a.path.length)||Math.hypot(a.tx-a.
  const x=Math.round(a.x),y=Math.round(a.y),set=sprites[a.name];
  ctx.fillStyle='rgba(12,8,24,.34)';ctx.beginPath();ctx.ellipse(x+8,y+21.5,lift?4.5:6,1.8,0,0,Math.PI*2);ctx.fill();
  if(selected===a.name){ctx.strokeStyle=P.gold;ctx.lineWidth=.5;ctx.beginPath();ctx.ellipse(x+8,y+21.5,7,2.3,0,0,Math.PI*2);ctx.stroke()}
- let img;if(moving)img=set.walk[Math.floor(t/100)%6];else if((t+a.phase*1700)%4200<140)img=set.blink;else img=set.idle[reduceMotion?0:Math.floor(t/900+a.phase)%2];
+ let img;if(moving)img=set.walk[Math.floor(t/100)%6];else if(!reduceMotion&&(t+a.phase*1700)%4200<140)img=set.blink;else img=set.idle[reduceMotion?0:Math.floor(t/900+a.phase)%2];
  ctx.drawImage(img,x,y+lift,16,22);
  if(selected===a.name){const b=reduceMotion?0:Math.round(Math.sin(t/200)*1.5),ax=x+5,ay=y+lift-9+b;hp(ax,ay,6,1.5,P.k);hp(ax+.5,ay+.5,5,1,P.gold);hp(ax+1.5,ay+2,3,1,P.gold);hp(ax+2.5,ay+3,1,1,P.gold);hp(ax+1,ay+.5,1.5,.5,'#fff2b0')}}
 // Name plates never overlap: a plate that would collide shrinks to the employee's initial, or is skipped.
@@ -444,8 +444,10 @@ function drawBubble(a,t){if(t>a.bubbleUntil||t<(a.bubbleFrom||0)||!a.bubble)retu
  box(ctx,x,y,w,h,'rgba(16,12,30,.94)',a.bubbleColor);hp(x+1.5,y+1,w-3,1,a.bubbleColor);
  const tx=Math.max(x+3,Math.min(x+w-6,cx-1));if(below){hp(tx,y-2,3,2,a.bubbleColor);hp(tx+1,y-3,1,1,a.bubbleColor)}else{hp(tx,y+h,3,1.5,a.bubbleColor);hp(tx+.5,y+h+1.5,2,1,a.bubbleColor);hp(tx+1,y+h+2.5,1,.5,a.bubbleColor)}
  lines.forEach((l,i)=>text(ctx,l,x+4,y+3.5+i*9,P.w))}
-function fit(){const dpr=window.devicePixelRatio||1,avail=Math.max(240,canvas.parentElement.clientWidth-8),s=Math.floor(avail*dpr/BW);scale=Math.max(1,s);
- canvas.width=BW*scale;canvas.height=BH*scale;const cssW=s>=1?BW*scale/dpr:avail;canvas.style.width=cssW+'px';canvas.style.height=cssW*BH/BW+'px';
+// scale = device pixels per logical pixel, a whole number as before (2 at 1080p, 3 at 150%, 4 on HiDPI), so the office
+// keeps its old on-screen size. The 960x540 buffer is blitted once at that size: exact at even scales, nearest-neighbour otherwise.
+function fit(){const dpr=window.devicePixelRatio||1,avail=Math.max(240,canvas.parentElement.clientWidth-8);scale=Math.max(1,Math.floor(avail*dpr/480));
+ canvas.width=480*scale;canvas.height=270*scale;canvas.style.width=480*scale/dpr+'px';canvas.style.height=270*scale/dpr+'px';
  view.imageSmoothingEnabled=false;lastFrame=0;schedule()}
 addEventListener('resize',()=>requestAnimationFrame(fit));
 // ~30 FPS while anyone walks or jumps; ~8 FPS otherwise (blinking lights, breathing and the ticker change only a few times a second).
@@ -465,7 +467,7 @@ function frame(t){rafId=null;if(document.hidden)return;if(t-lastFrame>=frameGap(
  if(halted){ctx.fillStyle='rgba(40,0,10,.35)';ctx.fillRect(0,0,480,270);const pulse=reduceMotion?1:.75+.25*Math.sin(t/300);
   box(ctx,60,108,360,54,'rgba(20,8,14,.95)',P.red);ctx.globalAlpha=pulse;hp(61,109,358,2,P.red);ctx.globalAlpha=1;
   text(ctx,'EMERGENCY STOP',240-14*6,118,P.w,2);text(ctx,'NO SIMULATED ORDERS',240-19*3,141,P.orange)}
- view.drawImage(buffer,0,0,BW*scale,BH*scale)}
+ view.drawImage(buffer,0,0,480*scale,270*scale)}
  schedule()}
 function schedule(){if(rafId===null&&!document.hidden)rafId=requestAnimationFrame(frame)}
 // ---- interaction ----

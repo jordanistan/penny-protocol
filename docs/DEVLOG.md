@@ -405,3 +405,8 @@
 - **Measured:** see `docs/PERFORMANCE.md`: renderer busy time +1.2 points idle and +1.0 walking; JS heap 2.5–3.2 MB, up from 2.3 MB. Screenshots: `docs/screenshots/redesign/before-nes.png` and `after-hibit.png`. No console errors in headless Chromium.
 - **Tests:** `tests/test_hibit_renderer.py` adds 6 tests. 4 of them (3 failures and 1 error) failed against the old page; the other 2 already held there. **363 tests OK** on host Python 3.14.10.
 - **Not done:** no check yet in a visible, GPU-composited browser or on a HiDPI screen. The screen-reader text is unchanged apart from the canvas label.
+- **Independent review** (approve with nits) found 2 must-fix items, both now fixed:
+  - A: `fit()` stepped in 960 device pixels, so at 150% and 250% scaling the office was a third smaller than before. It is back to 480-px steps. A new Node test checks every pixel ratio against the old sizes; it failed at DPR 1.5, 2.5, 3 and for a 700 px window before the fix.
+  - B: PERFORMANCE.md listed the new figures under "Not measured yet" and left out about 5–6 MB of canvas memory.
+
+  Also fixed: blinking now stops with reduced motion; design-doc wording on outlines and walk poses. A CodeQL alert (`py/bad-tag-filter`) on the new test's `<script>` regex was fixed by slicing instead. **364 tests OK.**
