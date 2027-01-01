@@ -1,0 +1,10 @@
+before  rows/hash/schema (10321, '41f263bcd82da025', 1)
+load ok: cash 100 ledger_seq 10321
+after load rows/hash/schema (10321, '41f263bcd82da025', 2)
+save ok
+reload ok: cash 100
+after save rows/hash/schema (10321, '41f263bcd82da025', 2)
+insert-or-replace on existing row rejected: ledger is append-only
+update rejected: ledger is append-only
+integrity ok
+iter_ledger rows 10321

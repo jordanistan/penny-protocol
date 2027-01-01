@@ -45,7 +45,7 @@
   - The 6 skips and 2 errors are environment-only. The runtime image has no `node` (office-routing tests) and no `git` (repo-hygiene tests), and those same tests pass on the host.
   - **27 new regression tests**, each confirmed failing before its fix.
 - **End-to-end** against the rebuilt hardened container: **29/29**, covering the controls on a remapped port, negative cases, archiving and restart recovery.
-- **Performance:** `/api/state` went from **270 KB to 12 KB** per 2 s poll. The p50 fell from 25.5 ms to 9.1 ms (single client) and from 375 ms to 169 ms (10 concurrent). Idle CPU is 0.05–0.17% of a core.
+- **Performance:** `/api/state` went from **270 KB to 12 KB** per 2 s poll (up to ~60 KB once the 720-point equity curve is full). The p50 fell from 25.5 ms to 9.1 ms (single client) and from 375 ms to 169 ms (10 concurrent). Idle CPU is 0.05–0.17% of a core.
 - **The owner's live game** (`penny-protocol-penny-1` on port 8080, volume `penny-protocol_ledger`) was **not touched**. All testing used ports 18080, 18081 and 18090 with throwaway volumes.
 
 ## What was tested, inferred, or unknown
