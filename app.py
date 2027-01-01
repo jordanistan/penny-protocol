@@ -1,4 +1,4 @@
-import json, os, re, sqlite3, threading, time, logging
+import json, os, re, shutil, sqlite3, threading, time, logging
 from datetime import datetime, timezone
 from decimal import Decimal as D
 from urllib.parse import parse_qs, urlsplit
@@ -44,14 +44,19 @@ MODEL=None; REVIEWS=ReviewScheduler()
 CONFIG=ExecutionConfig(fee_rate=os.getenv('PENNY_FEE_RATE','0.006'),slippage_rate=os.getenv('PENNY_SLIPPAGE_RATE','0.001'),max_quote_age_seconds=int(os.getenv('PENNY_MAX_QUOTE_AGE','90')))
 def load(): return load_state(DB,initial)
 def save(s): save_state(DB,s)
+MAX_REST_BYTES=1<<20  # book and product replies are a few KB; a larger body is refused, not parsed
+def read_json(r):
+    body=r.read(MAX_REST_BYTES+1)
+    if len(body)>MAX_REST_BYTES: raise ValueError(f'response larger than {MAX_REST_BYTES} bytes')
+    return json.loads(body)
 def fetch(c):
     try:
         with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}/book?level=1',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r:  # nosec B310 - fixed HTTPS host, allowlisted product
-            return c,parse_book(json.load(r))
+            return c,parse_book(read_json(r))
     except Exception as exc: logging.warning('%s: %s',c,exc); return c,None
 def fetch_rule(c):
     try:
-        with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r: raw=json.load(r)  # nosec B310 - fixed HTTPS host
+        with urlopen(Request(f'https://api.exchange.coinbase.com/products/{c}',headers={'User-Agent':'PennyProtocol/0.2','Cache-Control':'no-cache'}),timeout=8) as r: raw=read_json(r)  # nosec B310 - fixed HTTPS host
         return c,parse_product(raw,c)
     except Exception as exc: logging.warning('%s rules: %s',c,exc); return c,None
 def publish(records, bus=None, model=None, reviews=None):
@@ -107,12 +112,13 @@ def competition_api(s):
     rows=comp_mod.leaderboard(comp)
     return {'leaderboard':rows,'promotion':[comp_mod.promotion_report(r,rows) for r in rows if not r['benchmark']],
             'disclaimer':'Paper sandboxes on live public data; not evidence of an edge. Promotion needs owner approval and reviewed code.'}
+STOPPED='EMERGENCY STOP — no simulated orders'
 def cycle(s, quotes, now, bus=None):
     # One engine cycle. Emergency stop skips every simulated order path, main and sandbox.
     bus=bus or BUS
     if s.get('halted'):
         from engine import mark  # valuation only: quotes, equity and curve stay live, no order of any kind
-        mark(s,quotes,now,CONFIG); return []
+        mark(s,quotes,now,CONFIG); return []  # mark() sets a status starting with STOPPED
     step(s,quotes,now,CONFIG); run_sandboxes(s,quotes,now,bus)
     records=list(s['_journal'])
     sandboxes=(s.get('competition') or {}).get('sandboxes',{})
@@ -127,16 +133,20 @@ def announce(records, earned, bus=None):
         (bus or BUS).post(Message('Penny','REPORT',marks[-1]['occurred_at'],
             (f'Company level reached: {title}.' if kind=='level' else f'Achievement earned: {title}.')+' A game milestone, not a forecast.',
             evidence=(Evidence('ledger',marks[-1]['record_id'],marks[-1]['occurred_at'],'equity mark'),),data={'milestone':title}))
+def allowed_host(host):
+    # Every request must name the loopback dashboard; a DNS-rebinding page sends its own name and is refused.
+    return host in (f'localhost:{PUBLIC_PORT}',f'127.0.0.1:{PUBLIC_PORT}')
 def allowed_origin(origin, host):
     # Controls accept only same-origin requests from the loopback dashboard (blocks CSRF and DNS rebinding).
-    return host in (f'localhost:{PUBLIC_PORT}',f'127.0.0.1:{PUBLIC_PORT}') and origin==f'http://{host}'
+    return allowed_host(host) and origin==f'http://{host}'
 def probe_control_origin():
     other='9999' if PUBLIC_PORT!='9999' else '9998'; p=PUBLIC_PORT  # attacks target the port the dashboard really uses
     attacks={'cross-site page':('http://evil.example',f'localhost:{p}'),'DNS rebinding':(f'http://evil.example:{p}',f'evil.example:{p}'),
              'missing origin':('',f'localhost:{p}'),'origin/host mismatch':(f'http://127.0.0.1:{p}',f'localhost:{p}'),'other port':(f'http://localhost:{other}',f'localhost:{other}')}
     leaked=[n for n,(o,h) in attacks.items() if allowed_origin(o,h)]
+    if allowed_host(f'evil.example:{p}'): leaked.append('GET via rebinding host')  # reads are Host-checked too (SEC-3)
     if not allowed_origin(f'http://localhost:{PUBLIC_PORT}',f'localhost:{PUBLIC_PORT}'): return False,'probe is invalid: the real dashboard was refused'
-    return not leaked,(f"accepted: {', '.join(leaked)}" if leaked else f'refused all {len(attacks)} forged control requests')
+    return not leaked,(f"accepted: {', '.join(leaked)}" if leaked else f'refused all {len(attacks)+1} forged control and read requests')
 def probe_api_parameters():
     attacks=['/api/messages?limit=999999','/api/messages?limit=-1','/api/messages?sender=Mallory','/api/messages?sender=Hex&sender=Penny',
              '/api/messages?decision=../../etc/passwd','/api/messages/thread?id=msg-1%27%20OR%201=1','/api/messages?unknown=1']
@@ -257,40 +267,67 @@ def set_paused(s, paused):
         s['peak']=s['equity']
     event(s,'Penny','Operator '+('paused new entries.' if paused else 'resumed new entries.'))
 CONFIRMATIONS={'/api/resume-trading':'RESUME','/api/new-company':'NEW COMPANY'}
+REVIEW_CONFIRMATION='REVIEWED'  # /api/resume needs it only while a latched drawdown halt awaits review (SEC-1)
+def reports_dir(db): return REPORTS if Path(db)==DB else Path(db).parent/'reports'
+def confirmed(body, phrase): return isinstance(body,dict) and body.get('confirm')==phrase
 def control(path, body, db=None, bus=None):
     # Operator safety controls. Destructive or risk-raising actions need a typed confirmation phrase.
     db=Path(db or DB); bus=bus or BUS
-    if path in CONFIRMATIONS and (not isinstance(body,dict) or body.get('confirm')!=CONFIRMATIONS[path]):
+    if path in CONFIRMATIONS and not confirmed(body,CONFIRMATIONS[path]):
         return 400,{'error':f'confirmation required: send {{"confirm": "{CONFIRMATIONS[path]}"}}'}
     with LOCK:
+        if path in ('/api/pause','/api/resume'):
+            s=load_state(db,initial)
+            if path=='/api/resume' and s.get('risk_review') and not confirmed(body,REVIEW_CONFIRMATION):
+                return 400,{'error':f'drawdown halt awaits review ({s["risk_review"]}): send {{"confirm": "{REVIEW_CONFIRMATION}"}}','risk_review':s['risk_review']}
+            set_paused(s,path=='/api/pause'); save_state(db,s)
+            return 200,{'ok':True,'paused':s['paused']}
         if path=='/api/halt':
-            s=load_state(db,initial); s['halted']=True; s['status']='EMERGENCY STOP — no simulated orders'
-            event(s,'Guardian','Emergency stop engaged by operator. No simulated orders of any kind.'); save_state(db,s)
+            # Idempotent: stopping twice changes nothing and logs nothing.
+            s=load_state(db,initial)
+            if not s.get('halted'):
+                s['halted']=True; s['status']=STOPPED
+                event(s,'Guardian','Emergency stop engaged by operator. No simulated orders of any kind.'); save_state(db,s)
             return 200,{'ok':True,'halted':True}
         if path=='/api/resume-trading':
-            s=load_state(db,initial); s['halted']=False
-            event(s,'Guardian','Emergency stop released by operator.'); save_state(db,s)
+            s=load_state(db,initial)
+            if s.get('halted'):
+                s['halted']=False; s['status']='emergency stop released — trading resumes next cycle'
+                event(s,'Guardian','Emergency stop released by operator.'); save_state(db,s)
             return 200,{'ok':True,'halted':False}
         if path=='/api/staff-meeting':
             s=load_state(db,initial); ids=staff_meeting(s,datetime.now(timezone.utc),bus)
             return 200,{'ok':True,'messages':len(ids)}
         if path=='/api/daily-report':
-            s=load_state(db,initial); written=daily_report(s,datetime.now(timezone.utc),bus=bus,db=db,directory=REPORTS if db==DB else db.parent/'reports')
+            s=load_state(db,initial); written=daily_report(s,datetime.now(timezone.utc),bus=bus,db=db,directory=reports_dir(db))
             return 200,{'ok':True,'report':written.name}
         if path=='/api/new-company':
             # Archive, never delete: the previous company's append-only ledger is kept for research.
+            # An engaged emergency stop carries over: only a typed RESUME releases it (QA-11).
+            halted=db.exists() and bool(load_state(db,initial).get('halted'))
             stamp_=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ'); archive=db.parent/'archive'; archive.mkdir(exist_ok=True)
             base,n=stamp_,1
-            while any((archive/f'{db.stem}-{stamp_}{db.suffix}{x}').exists() for x in ('','-wal','-shm')): n+=1; stamp_=f'{base}-{n}'  # never overwrite an archive
+            while any((archive/f'{db.stem}-{stamp_}{x}').exists() for x in (db.suffix,db.suffix+'-wal',db.suffix+'-shm','-reports')): n+=1; stamp_=f'{base}-{n}'  # never overwrite an archive
             moved=[]
             for suffix in ('','-wal','-shm'):
                 source=Path(str(db)+suffix)
                 if source.exists(): target=archive/f'{db.stem}-{stamp_}{db.suffix}{suffix}'; source.rename(target); moved.append(target.name)
-            bus.clear()
-            return 200,{'ok':True,'archived':moved}
+            # Daily reports go with their ledger, so the new company neither overwrites nor lists them (QA-10).
+            folder=reports_dir(db); notes=[p for p in folder.glob('*.md') if reports.DAY.match(p.stem)] if folder.is_dir() else []
+            if notes:
+                target=archive/f'{db.stem}-{stamp_}-reports'; target.mkdir()
+                for p in notes: shutil.move(str(p),str(target/p.name))
+                moved.append(target.name)
+            bus.clear(); NEWS_CACHE.update(at=None,body=None)  # the billboard must not show the archived company (QA-12)
+            if halted:
+                s=load_state(db,initial); s['halted']=True; s['status']=STOPPED
+                event(s,'Guardian','New company started; the emergency stop stays engaged until released with RESUME.'); save_state(db,s)
+            return 200,{'ok':True,'archived':moved,'halted':halted}
     return 404,{'error':'unknown control'}
 class Handler(BaseHTTPRequestHandler):
     timeout=30  # a client that stalls mid-request releases its thread instead of holding it forever
+    server_version='PennyProtocol'; sys_version=''  # no Python version in the Server header (SEC-20)
+    def version_string(self): return self.server_version
     def send(self,body,content='application/json',code=200):
         self.send_response(code); self.send_header('Content-Type',content); self.send_header('Content-Length',str(len(body))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('X-Frame-Options','DENY'); self.send_header('Content-Security-Policy',"frame-ancestors 'none'"); self.end_headers(); self.wfile.write(body)
@@ -304,10 +341,13 @@ class Handler(BaseHTTPRequestHandler):
         except (TimeoutError,ConnectionError): self.close_connection=True  # client stalled or hung up; not a storage failure
         except (sqlite3.Error,OSError) as exc: self.storage_failure(exc)
     def route_get(self):
+        # Reads are local-only too: a DNS-rebinding page names its own host and is refused (SEC-3).
+        if not allowed_host(self.headers.get('Host','')): self.send(b'Forbidden','text/plain',403); return
         if self.path=='/api/state':
             with LOCK: s=load()
             # bars (hourly trend history, ~255 KB) stay server-side: the UI never reads them.
             s.pop('_journal',None); s.pop('bars',None); s['storage']=STORAGE.status()
+            s.setdefault('execution_assumptions',{'max_quote_age_seconds':CONFIG.max_quote_age_seconds})  # the UI's STALE limit before the first cycle
             self.send(json.dumps(s).encode()); return
         if urlsplit(self.path).path in ('/api/messages','/api/messages/thread'):
             code,body=messages_api(self.path); self.send(json.dumps(body).encode(),code=code); return
@@ -339,13 +379,10 @@ class Handler(BaseHTTPRequestHandler):
         origin=self.headers.get('Origin',''); host=self.headers.get('Host','')
         if not allowed_origin(origin,host):
             self.send(b'Forbidden','text/plain',403); return
-        if self.path in ('/api/pause','/api/resume'):
-            with LOCK:
-                s=load(); set_paused(s,self.path.endswith('pause')); save(s)
-            self.send(b'{"ok":true}'); return
-        if self.path not in CONFIRMATIONS and self.path not in ('/api/halt','/api/staff-meeting','/api/daily-report'): self.send(b'Not found','text/plain',404); return
+        if self.path not in CONFIRMATIONS and self.path not in ('/api/pause','/api/resume','/api/halt','/api/staff-meeting','/api/daily-report'): self.send(b'Not found','text/plain',404); return
         length=self.headers.get('Content-Length','0')
-        if not ascii_int(length) or int(length)>256: self.send(b'{"error":"body too large"}',code=413); return
+        if not ascii_int(length): self.send(b'{"error":"invalid Content-Length"}',code=400); return
+        if int(length)>256: self.send(b'{"error":"body too large"}',code=413); return
         try: body=json.loads(self.rfile.read(int(length)) or b'{}')
         except ValueError: self.send(b'{"error":"invalid JSON"}',code=400); return
         code,result=control(self.path,body)
