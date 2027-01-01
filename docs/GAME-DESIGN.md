@@ -11,15 +11,16 @@
 - **Model output:** violet speech bubbles.
 - **Staff meeting** (daily, or the button): everyone walks to the conference room and speaks in turn, Penny first. Each says their status and need, then Penny closes with open items and staffing gaps. About 45 s later, everyone returns to their desk.
 
-**Art direction (NES-style, original art):** the look of an 8-bit home console, with no characters, fonts or graphics taken from any existing game.
-- **Rendering:** 480×270 logical pixels, always shown at a whole-number scale (2× at 1080p; 3–4× on HiDPI), so every game pixel is the same size. Each frame is drawn at 1× into a buffer, then scaled once with nearest-neighbour sampling.
-- **Colours:** only the NES hardware palette.
-- **Text:** an original 5×7 uppercase bitmap font on a 6×8 cell, used for room names on the wall bands, name plates and dialog boxes.
-- **Employees:** 16×22 sprites with black outlines, a per-employee shirt, hair and skin, and a two-frame walk.
-- **Rooms:** tiled floors (carpet, tile, checker, wood, grate), a 12 px wall band, and doorways in every shared wall. Top-wall doorways sit at the right end, clear of the room names.
-- **Name plates:** they never overlap. In a crowd, a plate shrinks to the employee's initial, and the selected or hovered employee wins the full name.
-- **Speech:** black dialog boxes with white text, at most 3 lines of 26 characters, with a coloured border for the message type.
-- **Emergency stop:** a full-width banner.
+**Art direction (hi-bit pixel art, original art; decision 0007):** a modern pixel-art look in the style of current indie games, drawn entirely in code, with no characters, fonts or graphics taken from any existing game. This replaces the earlier NES-palette look at the owner's request (2027-01-01).
+- **Rendering:** the layout stays 480×270 logical pixels, drawn into a 960×540 buffer (2 buffer pixels per logical pixel), so art can use half-pixel detail. The office keeps its old on-screen size: each logical pixel is a whole number of device pixels (2 at 1080p, 3 at 150% scaling, 4 on HiDPI), and the buffer is blitted once with nearest-neighbour sampling. At even scales every half-pixel detail is exact; at odd scales (and in windows under about 960 device pixels) some half-pixel details are rounded.
+- **Colours:** a muted modern palette with shading ramps. Employee outlines are a darker shade of each colour, not black; furniture keeps a near-black outline (#17131f). Light falls from the top left.
+- **Lighting:** computed once when the scenery is cached: a soft shadow under every piece of furniture, a warm light pool in each room, ambient occlusion along the walls, a light vignette, and window light that follows the viewer's clock (day, dusk, night or dawn).
+- **Text:** an original 5×7 uppercase bitmap font on a 6×8 cell, used for room names, name plates and dialog boxes.
+- **Employees:** 32×44 sprites shown at 16×22 logical pixels. Each has a distinct hairstyle or hat, a role outfit and accessory (Penny's collar, Newton's glasses and lab coat, Scout's headset, Guardian's high-vis vest, Architect's hard hat and tool belt), and a face that blinks (not with reduced motion). They have a 6-step walk cycle (5 distinct poses), idle breathing and a soft floor shadow.
+- **Rooms:** textured floors (carpet, tile, checker, parquet, grate), wall bands with windows on the outside wall, and doorways onto the halls. Top-wall doorways sit at the right end, clear of the room names.
+- **Name plates:** rounded pills with the employee's colour. They never overlap: in a crowd, a plate shrinks to the employee's initial, and the selected or hovered employee wins the full name.
+- **Speech:** rounded, shadowed dialog boxes with white text, at most 3 lines of 26 characters, with a coloured border for the message type.
+- **Emergency stop:** a dimmed office with a pulsing red banner.
 
 **Inspection:** click (or arrow-key to) an employee to see their activity, messages and evidence, then trace any message's reply thread.
 
